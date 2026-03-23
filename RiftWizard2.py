@@ -6583,28 +6583,29 @@ def load_mods():
 		import_module(p)
 		loaded_mods.append(f)
 
-load_mods()
+if __name__ == "__main__":
+	load_mods()
 
-# Manually call this after loading mods as mods may impact the bestiary
-make_bestiary()
+	# Manually call this after loading mods as mods may impact the bestiary
+	make_bestiary()
 
 
-import traceback
-try:
-	set_visual_mode(True)
-	main_view = PyGameView()
-	main_view.run()
-except:
-	traceback.print_exc(file=sys.stdout)
-	print('')
-	if loaded_mods:
-		print("Loaded mods:")
-		for mod in loaded_mods:
-			print(mod)
-
-	with open('crash.txt', 'w') as file:
-		traceback.print_exc(file=file)
+	import traceback
+	try:
+		set_visual_mode(True)
+		main_view = PyGameView()
+		main_view.run()
+	except:
+		traceback.print_exc(file=sys.stdout)
+		print('')
 		if loaded_mods:
-			file.write("Loaded mods:\n")
+			print("Loaded mods:")
 			for mod in loaded_mods:
-				file.write(mod + '\n')
+				print(mod)
+
+		with open('crash.txt', 'w') as file:
+			traceback.print_exc(file=file)
+			if loaded_mods:
+				file.write("Loaded mods:\n")
+				for mod in loaded_mods:
+					file.write(mod + '\n')
