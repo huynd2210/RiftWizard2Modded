@@ -33,7 +33,7 @@ def get_min_angle(A_x, A_y, B_x, B_y, C_x, C_y):
 	cos_theta = max(-1.0, cos_theta)
 	
 	theta = math.acos(cos_theta)
-	return theta;
+	return theta
 
 # Return the point adjacent to point 1 closest to point 2 
 def get_cast_point(x1, y1, x2, y2):
