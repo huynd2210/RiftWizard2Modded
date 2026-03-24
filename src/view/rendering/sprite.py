@@ -1,0 +1,508 @@
+"""Sprite rendering: SpriteSheet, UnitSprite, SimpleSprite, EffectRect, Star."""
+import pygame
+import math
+from Game import *
+from image_utils import get_image, get_glow, pixel_is_empty
+import RiftWizard2
+
+# Re-import constants from RiftWizard2 at module level
+# These will be set up when RiftWizard2 finishes loading
+def _get_constants():
+	"""Lazy-load constants from RiftWizard2 to avoid circular imports."""
+	return (
+		RiftWizard2.SPRITE_SIZE,
+		RiftWizard2.ANIM_FLINCH,
+		RiftWizard2.ANIM_ATTACK,
+		RiftWizard2.ANIM_IDLE,
+		RiftWizard2.SUB_FRAMES,
+		RiftWizard2.ATTACK_FINISHED_FRAME,
+		RiftWizard2.main_view,
+	)
+
+COLOR_LAIR_PRIMARY = (255, 0, 0, 255)
+COLOR_LAIR_SECONDARY = (0, 255, 0, 255)
+
+class SpriteSheet(object):
+
+	def __init__(self, param, color=None, lair_colors=None, radius=0, recolor_primary=None):
+		self.color = color
+		self.param = param
+		self.radius = radius
+		self.recolor_primary = recolor_primary
+
+		assert(param)       
+
+		if isinstance(param, Sprite):
+			self.image = self.make_ascii_sprite(param)
+		elif isinstance(param, list):
+			self.image = get_image(param, recolor_primary=recolor_primary)
+		else:
+			# Unsupported sprite sheet param type
+			assert(False)
+
+		frame_size = SPRITE_SIZE * (1 + (radius*2))
+		assert(self.image.get_width() % frame_size == 0)
+
+		if self.color:
+			self.image.fill(color, special_flags=pygame.BLEND_RGBA_MIN)
+		
+		# For lair colors- replace (255, 0, 0) with first, replace (0, 255, 0) with second
+		if lair_colors:
+			self.image = self.image.copy()
+			for i in range(self.image.get_width()):
+				for j in range(self.image.get_height()):
+					cur_color = self.image.get_at((i, j)) 
+					if cur_color == COLOR_LAIR_PRIMARY:
+						self.image.set_at((i, j), lair_colors[0])
+					elif cur_color == COLOR_LAIR_SECONDARY:
+						self.image.set_at((i, j), lair_colors[1])
+
+		self.anim_frames = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+		self.anim_frames_flipped = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+
+		self.glow_frames = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+		self.glow_frames_flipped = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+
+		self.ally_frames = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+		self.ally_frames_flipped = {k: [] for k in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]}
+
+		self.anim_lengths = {}
+
+		image_anims = self.image.get_height() // frame_size
+
+		for anim in [ANIM_ATTACK, ANIM_FLINCH, ANIM_IDLE]:
+
+			frames = 0
+			for i in range(self.image.get_width() // frame_size):
+				subimage_y = min(anim, image_anims - 1) * frame_size   
+				subimage = self.image.subsurface(pygame.Rect(frame_size * frames, subimage_y, frame_size, frame_size))
+				pixels = [subimage.get_at((i, j)) for i in range(0, frame_size) for j in range(0, frame_size)]
+				if all(p.a == 0 for p in pixels):
+					break
+				frames += 1
+				self.anim_frames[anim].append(subimage)
+				self.anim_frames_flipped[anim].append(pygame.transform.flip(subimage, True, False))
+
+			self.anim_lengths[anim] = frames
+
+		self.glow_cache = {}
+
+	
+
+	def get_glow_frame(self, anim, frame, color, flipped, outline=False):
+		key = (anim, frame, color, flipped, outline) 
+		if key in self.glow_cache:
+			return self.glow_cache[key]
+
+		frame_dict = self.anim_frames if not flipped else self.anim_frames_flipped
+
+		# Default to idle frame 1 if requested frame does not exist
+		if anim not in frame_dict or len(frame_dict[anim]) <= frame:
+			frame = self.anim_frames[ANIM_IDLE][0]
+		else:
+			frame = frame_dict[anim][frame]
+
+		glow_frame = get_glow(frame, color, outline, radius=self.radius)
+		self.glow_cache[key] = glow_frame
+
+		return glow_frame
+
+	def make_ascii_sprite(self, ascii_sprite):
+		image = pygame.Surface((SPRITE_SIZE, SPRITE_SIZE*3))
+		image.fill((0, 0, 0, 0))
+		color = ascii_sprite.color.to_tup()
+		if color == (0, 0, 0):
+			color = (255, 255, 255)
+
+		flinch = main_view.font.render(ascii_sprite.char, False, color)
+		attack = main_view.font.render(ascii_sprite.char, False, color)
+		idle = main_view.font.render(ascii_sprite.char, False, color)
+
+		for cur_image, anim in [(flinch, ANIM_FLINCH), (idle, ANIM_IDLE), (attack, ANIM_ATTACK)]:
+			x_margin = (SPRITE_SIZE - cur_image.get_width()) // 2 + 1
+			y_margin = SPRITE_SIZE - cur_image.get_height()
+			image.blit(cur_image, (x_margin, SPRITE_SIZE*anim))
+		return image
+
+	def get_lair_colors(self):
+
+		pixels = []
+		image = self.anim_frames[ANIM_IDLE][0]
+		for i in range(image.get_width()):
+			for j in range(image.get_height()):
+				pixel = image.get_at((i, j))
+				if pixel[3]:
+					pixels.append(pixel)
+
+
+		first = max(pixels, key = pixels.count)
+		other_colors = [p for p in pixels if p != first]
+		if other_colors:
+			second = max([p for p in pixels if p != first], key = pixels.count)
+		else:
+			second = first
+
+		return tuple(first), tuple(second)
+
+	def __reduce__(self):
+		return (SpriteSheet, (self.param, self.color))
+
+class LeapEffect(object):
+
+	def __init__(self, x, y, unit, color, duration=7):
+		colors = [tween_color(color, Color(0, 0, 0), i / duration) for i in range(duration)]
+
+		anim = unit.Transform_Anim or unit.Anim 
+		if anim:
+			self.sprites = [anim.sheet.get_glow_frame(ANIM_ATTACK, 0, color, flipped=unit.sprite.face_left, outline=True) for color in colors]
+		else:
+			self.sprites = None
+			self.finished = True
+		self.frame = 0
+		self.duration = duration
+		self.finished = False
+		self.x = x
+		self.y = y
+
+	def draw(self, display):
+		if self.sprites:
+			display.blit(self.sprites[self.frame], (self.x * SPRITE_SIZE, self.y * SPRITE_SIZE))
+		self.frame += 1
+		if self.frame >= self.duration:
+			self.finished = True
+
+class ProjectileEffect(object):
+
+	def __init__(self, x, y, sprite, origin, dest, proj_color=None, duration=4):
+		# Todo: rotate sprite
+
+		if proj_color and proj_color != Color(0, 0, 0):
+			sprite = sprite.copy()
+			sprite.fill(proj_color.to_tup(), special_flags=pygame.BLEND_RGBA_MIN)
+
+		flip_x = origin.x > dest.x
+		flip_y = origin.y < dest.y
+
+		rotate = abs(origin.y - dest.y) > abs(origin.x - dest.x)
+
+		def get_faded(sprite, i):
+
+			s = sprite
+			if rotate:
+				s = pygame.transform.rotate(sprite, 90)
+
+			s = pygame.transform.flip(s, flip_x, flip_y)
+			
+			# Fade the sprite to the requested level
+			fade_color = tween_color(Color(255, 255, 255), Color(0, 0, 0), i / duration) 
+			s.fill(fade_color.to_tup(), special_flags=pygame.BLEND_RGB_MIN)
+			
+			return s
+
+		self.sprites = [get_faded(sprite, i) for i in range(duration)]
+		self.frame = 0
+		self.duration = duration
+		self.finished = False
+		self.x = x
+		self.y = y
+
+	def draw(self, display):
+		display.blit(self.sprites[self.frame], (self.x * SPRITE_SIZE, self.y * SPRITE_SIZE))
+		self.frame += 1
+		if self.frame >= self.duration:
+			self.finished = True
+
+class UnitSprite(object):
+
+	def __init__(self, unit, sprite_sheet, view, boss_glow=False):
+		self.anim = ANIM_IDLE
+		self.anim_frame = 0
+		self.anim_subframe = 0
+		self.unit = unit
+
+		# Register for events if the unit is on a level otherwise do not
+		if hasattr(unit, "level"):
+			self.unit.level.event_manager.register_entity_trigger(EventOnSpellCast, unit, self.on_attack)
+			self.unit.level.event_manager.register_entity_trigger(EventOnItemUsed, unit, self.on_item_used)
+			self.unit.level.event_manager.register_entity_trigger(EventOnDamaged, unit, self.on_damaged)
+			self.unit.level.event_manager.register_entity_trigger(EventOnMoved, unit, self.on_moved)
+			self.unit.level.event_manager.register_entity_trigger(EventOnDeath, unit, self.on_death)
+			self.unit.level.event_manager.register_entity_trigger(EventOnItemPickup, unit, self.on_item)
+
+		self.sheet = sprite_sheet
+		self.slide_frames = 0
+
+		self.hit_flashes_shown = 0
+		self.hit_flash_sub_frame = 0
+		self.hit_flash_colors = []
+
+		self.boss_glow = boss_glow
+
+		self.finished = False
+
+		self.is_death_flash = False
+ 
+	def unregister(self):
+		self.unit.level.event_manager.unregister_entity_trigger(EventOnSpellCast, self.unit, self.on_attack)
+		self.unit.level.event_manager.unregister_entity_trigger(EventOnDamaged, self.unit, self.on_damaged)
+		self.unit.level.event_manager.unregister_entity_trigger(EventOnMoved, self.unit, self.on_moved)
+		self.unit.level.event_manager.unregister_entity_trigger(EventOnDeath, self.unit, self.on_death)
+		self.unit.level.event_manager.unregister_entity_trigger(EventOnItemPickup, self.unit, self.on_item)
+
+	def advance(self):
+		self.anim_subframe += 1
+
+		if self.anim_subframe >= SUB_FRAMES[self.anim]:
+			self.anim_subframe = 0
+			self.anim_frame += 1
+			if self.anim_frame >= self.sheet.anim_lengths[self.anim]:
+				# For now always go back to idle.  So idle loops, and other anims return to idle.
+				self.anim = ANIM_IDLE
+				self.anim_frame = 0
+
+
+		# Synchronize idle anims
+		if self.anim == ANIM_IDLE:
+			self.anim_frame = idle_frame  % self.sheet.anim_lengths[self.anim]
+			# Prevent flashing of placeholders
+			if self.anim_frame >= self.sheet.anim_lengths[self.anim]:
+				self.anim_frame = 0
+			# freeze stunned creature
+			if self.unit.anim_is_frozen():
+				self.anim_frame = 0
+
+		if hasattr(self.unit, 'level'):
+			self.last_position = Point(self.unit.x, self.unit.y)
+		if self.slide_frames:
+			self.slide_frames -= 1
+
+		# Channelers always in attack, and always ready to snap out of it
+		if self.unit.has_buff(ChannelBuff):
+			self.anim == ANIM_ATTACK
+			self.anim_subframe = SUB_FRAMES[ANIM_ATTACK] - 2
+
+	def on_item_used(self, evt):
+		main_view.play_sound("item_use")
+
+	def on_attack(self, evt):
+
+		if not evt.spell.animate:
+			return
+
+		# Do not try to play attack anim if it does not exist
+		if not self.sheet.anim_lengths.get(ANIM_ATTACK, None):
+			return
+
+		self.anim = ANIM_ATTACK
+		self.anim_frame = 0
+		self.anim_subframe = 0
+
+		if type(evt.spell) not in [SimpleMeleeAttack]:
+			if self.unit.is_player_controlled:
+				if Tags.Conjuration in evt.spell.tags:
+					main_view.play_sound("summon_3")
+				elif Tags.Translocation in evt.spell.tags:
+					main_view.play_sound("teleport_3")
+				elif Tags.Word in evt.spell.tags:
+					main_view.play_sound("sorcery_5")
+				elif Tags.Sorcery in evt.spell.tags:
+					main_view.play_sound("sorcery_ally")
+				elif Tags.Enchantment in evt.spell.tags:
+					main_view.play_sound("enchant_2")
+
+			else:
+				main_view.play_sound("sorcery_enemy")
+
+
+	def on_damaged(self, evt):
+		color = Color(255, 255, 255) if self.unit.is_alive() else Color(255, 0, 0)
+		self.hit_flash_colors = [color]
+		self.hit_flash_sub_frame = 0
+		self.hit_flashes_shown = 0
+
+		# sound
+		if self.unit.is_player_controlled:
+			main_view.play_sound("hit_4")
+		else:
+			main_view.play_sound("hit_enemy")
+
+	def on_moved(self, evt):
+		# Dont slide teleports
+		if evt.teleport:
+			return
+		self.old_pos = self.last_position
+		self.slide_frames = SLIDE_FRAMES
+
+	def on_death(self, evt):
+		# On death, make a copy of self, add it to the list of effects, and trigger its on damaged
+		if evt.damage_event:
+			s = copy(self)
+			s.x = self.unit.x
+			s.y = self.unit.y
+			s.is_death_flash = True
+
+			if not self.unit.is_player_controlled and not self.unit.name == "Mordred":
+				main_view.queue_effect(s)
+			else:
+				# Clear all effects on the square except last death
+				main_view.effects = [e for e in main_view.effects if not ((e.x == self.unit.x) and (e.y == self.unit.y))]
+				main_view.effects.append(s)
+
+		if self.unit.is_player_controlled:
+			# Streak back to 0
+			SteamAdapter.set_stat('s', 0)
+			# 1 more loss
+			losses = SteamAdapter.get_stat('l')
+			SteamAdapter.set_stat('l', losses + 1)
+			main_view.play_music('lose_theme')
+			main_view.play_sound("death_player")
+
+		else:
+			if self.unit.is_boss:
+				main_view.play_sound("death_boss")
+			else:
+				main_view.play_sound("death_enemy")
+
+		SteamAdapter.unlock_bestiary(self.unit.name)
+		if self.unit.parent:
+			SteamAdapter.unlock_bestiary(self.unit.parent.name)
+		
+
+	def on_item(self, evt):
+		main_view.play_sound("item_pickup")
+
+	def draw(self, surface, no_pos=False):
+		self.advance()
+
+		if not no_pos:
+			x = SPRITE_SIZE * (self.unit.x-self.unit.radius)
+			y = SPRITE_SIZE * (self.unit.y-self.unit.radius)
+		elif no_pos:
+
+			x_offset_cells = 4 - (2*self.unit.radius)
+			x = x_offset_cells * SPRITE_SIZE
+			y = 0
+
+		if self.hit_flash_colors and self.hit_flash_sub_frame < HIT_FLASH_SUBFRAMES:
+			flash_image = self.sheet.get_glow_frame(self.anim, self.anim_frame, self.hit_flash_colors[0], self.unit.sprite.face_left)
+			surface.blit(flash_image, (x, y))
+		elif not self.unit.killed:
+			frame_dict = self.sheet.anim_frames_flipped if self.unit.sprite.face_left else self.sheet.anim_frames
+
+			frame = frame_dict[self.anim]
+			if self.anim_frame >= len(frame):
+				assert False, "Trying to render frame %d of anim %d on %s, impossible" % (self.anim_frame, self.anim, self.unit.name)
+			to_draw = frame[self.anim_frame]
+			surface.blit(to_draw, (x, y))
+		
+		if self.unit.outline_color:
+			glow_image = self.sheet.get_glow_frame(self.anim, self.anim_frame, self.unit.outline_color, self.unit.sprite.face_left, outline=True)
+			surface.blit(glow_image, (x-1, y-1))
+			
+		if self.hit_flash_colors:
+			self.hit_flash_sub_frame += 1
+			if self.hit_flash_sub_frame >= HIT_FLASH_SUBFRAMES * 2:
+				self.hit_flashes_shown += 1
+				self.hit_flash_sub_frame = 0
+				if self.hit_flashes_shown == HIT_FLASH_FLASHES:
+					self.hit_flash_colors = self.hit_flash_colors[1:]
+					self.hit_flashes_shown = 0
+					if not self.hit_flash_colors:
+						self.finished = self.is_death_flash
+
+	def is_idle(self):
+		#if self.slide_frames:
+		#   return False
+		if self.anim == ANIM_ATTACK:
+			return self.anim_frame >= ATTACK_FINISHED_FRAME
+		else:
+			return self.anim == ANIM_IDLE
+
+class SimpleSprite(object):
+
+	def __init__(self, x, y, image, speed=1, loop=False, sync=False):
+		self.image = image
+		self.speed = speed
+		self.x = x
+		self.y = y
+		self.loop = loop
+
+		self.finished = False
+		self.frame = 0
+		self.subframe = 0
+		self.sync = sync
+
+	def draw(self, surface):
+		self.advance()
+
+		x = SPRITE_SIZE * self.x
+		y = SPRITE_SIZE * self.y
+		sourcerect = (SPRITE_SIZE * self.frame, 0, SPRITE_SIZE, SPRITE_SIZE)
+		surface.blit(self.image, (x, y), sourcerect)
+
+	def advance(self):
+		if self.sync:
+			if idle_subframe == 0:
+				self.frame += 1
+
+		else:
+			self.subframe += 1
+
+			if self.subframe == self.speed:
+				self.subframe = 0
+				self.frame += 1
+
+		if self.frame >= (self.image.get_width() // SPRITE_SIZE):
+			if not self.loop:
+				self.finished = True
+			else:
+				self.frame = 0
+				self.subframe = 0
+
+
+class EffectRect(object):
+
+	def __init__(self, x, y, color, frames):
+		self.color = color
+		self.total_frames = frames
+		self.finished = False
+		self.frame = 0
+
+		self.x = x
+		self.y = y
+
+	def draw(self, surface):
+		x = SPRITE_SIZE * self.x
+		y = SPRITE_SIZE * self.y
+		rect = (x, y, SPRITE_SIZE, SPRITE_SIZE)
+		t = (self.total_frames - self.frame) / float(self.total_frames)
+		color = tween_color(self.color, Color(0, 0, 0), t)
+		pygame.draw.rect(surface, color.to_tup(), rect)
+		self.advance()
+
+	def advance(self):
+		self.frame += 1
+		if self.frame == self.total_frames:
+			self.finished = True
+
+class Star(object):
+
+	def __init__(self, image):
+		self.orig_image = image
+		self.image = image.copy()
+		self.frame = 0
+		self.lifetime = 1200
+
+	def advance(self):
+		self.frame += 1
+		high_point = self.lifetime // 2
+		intensity = (high_point - abs(self.frame - high_point)) / high_point
+		intensity = math.pow(intensity, 2)
+		v = math.ceil(255 * intensity)
+
+
+		self.image.blit(self.orig_image, (0, 0))
+		self.image.fill((v, v, v), special_flags=pygame.BLEND_RGB_MULT)
+
+	def is_finished(self):
+		return self.frame >= self.lifetime
