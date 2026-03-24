@@ -18,6 +18,8 @@ STACK_INTENSITY = 2
 STACK_REPLACE = 3
 STACK_TYPE_TRANSFORM = 4
 
+ABORT_BUFF_APPLY = 99
+
 class Buff(object):
 
 	def __init__(self):

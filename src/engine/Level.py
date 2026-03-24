@@ -27,8 +27,6 @@ LAST_LEVEL = 21
 
 # RANGE_GLOBAL moved to Spell.py
 
-# Special value for on_apply
-ABORT_BUFF_APPLY = 99
 
 # Max advance time = 20 milliseconds
 MAX_ADVANCE_TIME = .02
