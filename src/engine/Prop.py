@@ -2,7 +2,7 @@ import random
 from collections import namedtuple
 import Level as _Level
 from Level import Sprite, Color, LAST_LEVEL, TEAM_PLAYER, EventOnItemPickup, COLOR_MANA
-from Level import Upgrade, Item, Equipment, Buff, Spell, Unit
+from Level import Upgrade, Item, Equipment, Buff, Spell
 from Level import tween_color, CHAR_SMALL_DOT
 
 class Prop(object):
@@ -196,7 +196,7 @@ class Shop(Prop):
 
 	def buy(self, shopper, item):
 
-		assert(isinstance(shopper, Unit))
+		assert(isinstance(shopper, _Level.Unit))
 		assert(item in self.items)
 
 		self.on_buy(shopper, item)
@@ -235,7 +235,7 @@ class Shop(Prop):
 		if item not in self.items:
 			return False
 
-		assert(isinstance(shopper, Unit))
+		assert(isinstance(shopper, _Level.Unit))
 
 		if self.currency == CURRENCY_GOLD:
 			return shopper.gold >= item.cost

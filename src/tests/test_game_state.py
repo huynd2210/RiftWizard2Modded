@@ -54,7 +54,7 @@ class TestGameState(unittest.TestCase):
         enemy.cur_hp = 10
         enemy.team = TEAM_ENEMY
         # Give enemy a simple melee attack
-        enemy.spells.append(SimpleMeleeAttack(damage=5))
+        enemy.add_spell(SimpleMeleeAttack(damage=5))
         self.level.add_obj(enemy, 1, 2)
         
         # Advancing a full turn should trigger AI
