@@ -8,20 +8,21 @@ we can safely import Level here and subclass Level.Buff.
 import os
 import Level as _Level
 import Spell as _Spell
+import Buff as _Buff
 
-class Upgrade(_Level.Buff):
+class Upgrade(_Buff.Buff):
 
 	def __init__(self):
-		_Level.Buff.__init__(self)
+		_Buff.Buff.__init__(self)
 		self.level = 0
 		self.tags = []
 		self.description = ""
 		self.prereq = None
 		self.on_init()
 		self.keystone = False
-		self.stack_type = _Level.STACK_INTENSITY
+		self.stack_type = _Buff.STACK_INTENSITY
 		self.max_stacks = 1
-		self.buff_type = _Level.BUFF_TYPE_PASSIVE
+		self.buff_type = _Buff.BUFF_TYPE_PASSIVE
 		self.shrine_name = None
 
 	def fmt_dict(self):
@@ -39,7 +40,7 @@ class Upgrade(_Level.Buff):
 		else:
 			return base
 
-class Equipment(_Level.Buff):
+class Equipment(_Buff.Buff):
 
 	def __init__(self):
 
@@ -49,10 +50,10 @@ class Equipment(_Level.Buff):
 		self.recolor_primary = False
 		self.recolor_secondary = False
 
-		_Level.Buff.__init__(self)
+		_Buff.Buff.__init__(self)
 		
-		self.buff_type = _Level.BUFF_TYPE_ITEM
-		self.stack_type = _Level.STACK_INTENSITY  # Allow multiples of same item to stack
+		self.buff_type = _Buff.BUFF_TYPE_ITEM
+		self.stack_type = _Buff.STACK_INTENSITY  # Allow multiples of same item to stack
 
 	def __str__(self):
 		return "Equipment: %s" % self.name
