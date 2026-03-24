@@ -7,9 +7,13 @@ import tcod as libtcod
 import time
 import os
 
-logger = None
+# Extracted modules
+from Geometry import *
+from Color import *
+from Event import *
+from Effect import *
 
-Point = namedtuple("Point", "x y")
+logger = None
 
 import heapq
 
@@ -56,13 +60,7 @@ class PriorityQueue:
 	def get(self):
 		return heapq.heappop(self.elements)[1]
 
-def distance(p1, p2, diag=False, euclidean=True):
-	if diag:
-		return max(abs(p1.x - p2.x), abs(p1.y - p2.y))
-	if euclidean:
-		return math.sqrt(math.pow((p1.x - p2.x), 2) + math.pow((p1.y - p2.y), 2))
-	
-	return abs(p1.x - p2.x) + abs(p1.y - p2.y)
+# distance() moved to Geometry.py
 
 
 def are_hostile(unit1, unit2):
@@ -101,92 +99,15 @@ def explain_attr(attr):
 	else:
 		return format_attr(attr)
 
-def dot_product(x1, y1, x2, y2):
-	return x1 * x2 + y1 * y2
+# dot_product() moved to Geometry.py
 
-# Returns the minimum angle between the lines AB and AC
-def get_min_angle(A_x, A_y, B_x, B_y, C_x, C_y):
-	AB_x = B_x - A_x
-	AB_y = B_y - A_y
-	AC_x = C_x - A_x
-	AC_y = C_y - A_y
+# get_min_angle() moved to Geometry.py
 
-	len_AB = math.sqrt(dot_product(AB_x, AB_y, AB_x, AB_y))
-	len_AC = math.sqrt(dot_product(AC_x, AC_y, AC_x, AC_y))
+# get_cast_point() moved to Geometry.py
 
-	# return 0 if 2 of the points are the same
-	if len_AB == 0 or len_AC == 0:
-		return 0
+# Event namedtuples moved to Event.py
 
-	cos_theta = dot_product(AB_x, AB_y, AC_x, AC_y) / (len_AB * len_AC)
-	cos_theta = min(1.0, cos_theta)
-	cos_theta = max(-1.0, cos_theta)
-	
-	theta = math.acos(cos_theta)
-	return theta;
-
-# Return the point adjacent to point 1 closest to point 2 
-def get_cast_point(x1, y1, x2, y2):
-	adjacents = []
-	for xmod in [-1, 0, 1]:
-		for ymod in [-1, 0, 1]:
-			if xmod == ymod == 0:
-				continue
-			adjacents.append(Point(x1 + xmod, y1 + ymod))
-	return min(adjacents, key=lambda p: distance(p, Point(x2, y2)))
-
-EventOnSpellCast = namedtuple("EventOnSpellCast", "spell caster x y pay_costs")
-EventOnItemUsed = namedtuple("EventOnItemUsed", "unit item")
-EventOnDeath = namedtuple("EventOnDeath", "unit damage_event")
-EventOnPropEnter = namedtuple("EventOnPropEnter", "unit prop")
-EventOnPreDamaged = namedtuple("EventOnPreDamaged", "unit damage unresisted_damage damage_type source")
-EventOnDamaged = namedtuple("EventOnDamaged", "unit damage damage_type source")
-EventOnHealed = namedtuple("EventOnHealed", "unit heal source")
-EventOnItemPickup = namedtuple("EventOnItemPickup", "item")
-EventOnBuffApply = namedtuple("EventOnBuffApply", "buff unit")
-EventOnBuffRemove = namedtuple("EventOnBuffRemove", "buff unit")
-EventOnMoved = namedtuple("EventOnMoved", "unit x y teleport")
-EventOnUnitAdded = namedtuple("EventOnUnitAdded", "unit")
-EventOnUnitPreAdded = namedtuple("EventOnUnitPreAdded", "unit")
-EventOnPass = namedtuple("EventOnPass", "unit")
-EventOnSpendHP = namedtuple("EventOnSpendHP", "unit hp")
-EventOnShieldRemoved = namedtuple("EventOnShieldRemoved", "unit")
-
-class EventHandler():
-	# A system for dynamically registering and unregistering from global or entity scoped events
-	# This is meant for flexible content like spells and buffs
-	# Global game rules should not use dynamic subscriptions, they should be static in code.
-	# We only need this because iterating over every buff on every character every time anything happened would be impractical
-
-	def __init__(self):
-		self._queue = []
-		self._handlers = defaultdict(lambda : defaultdict(list))
-
-	def register_global_trigger(self, event_type, handler):
-		assert(isinstance(event_type, type))
-		self._handlers[event_type][None].append(handler)
-
-	def unregister_global_trigger(self, event_type, handler):
-		assert(isinstance(event_type, type))
-		self._handlers[event_type][None].remove(handler)
-
-	def register_entity_trigger(self, event_type, entity, handler):
-		assert(isinstance(event_type, type))
-		self._handlers[event_type][entity].append(handler)
-
-	def unregister_entity_trigger(self, event_type, entity, handler):
-		assert(isinstance(event_type, type))
-		self._handlers[event_type][entity].remove(handler)
-
-	def raise_event(self, event, entity=None):
-		# Record state of list once to ignore changes to the list caused by subscriptions
-		if entity:
-			for handler in list(self._handlers[type(event)][entity]):
-				handler(event)
-
-		global_handlers = list(self._handlers[type(event)][None])
-		for handler in global_handlers:
-			handler(event)
+# EventHandler moved to Event.py
 
 
 class Bolt():
@@ -282,47 +203,8 @@ class Burst():
 			yield next_stage
 			last_stage = next_stage
 
-def tween(start, end, t):
-	return (1 - t) * start + t * end
-
-class Color:
-	def __init__(self, r=255, g=255, b=255):
-		self.r = int(r)
-		self.g = int(g)
-		self.b = int(b)
-
-	def __hash__(self):
-		return hash((self.r, self.b, self.g))
-
-	def __eq__(self, other):
-		return self.r == other.r and self.g == other.g and self.b == other.b
-
-	def __str__(self):
-		return "<Color %d %d %d>" % (self.r, self.g, self.b)
-
-	def to_tup(self):
-		return (self.r, self.g, self.b)
-
-def random_color(min=0, max=255):
-	return Color(random.randint(min, max), random.randint(min, max), random.randint(min, max))
-
-def tween_color(start, end, t):
-	return Color(
-			tween(start.r, end.r, t),
-			tween(start.g, end.g, t),
-			tween(start.b, end.b, t)
-		)
-COLOR_BLACK = Color(0, 0, 0)
-COLOR_ARTIFACT = Color(252, 186, 3)
-COLOR_CONSUMABLE = Color(31, 255, 75)
-COLOR_MANA = Color(125, 125, 255)
-COLOR_OMEGA = Color(255, 217, 102)
-
-COLOR_DAMAGE = Color(215, 0, 0)
-COLOR_CHARGES = Color(255, 128, 0)
-COLOR_RANGE = Color(180, 100, 255)
-
-COLOR_SHIELD = Color(77, 253, 252)
+# Color, tween, tween_color, random_color moved to Color.py
+# Color constants moved to Color.py
 
 class Sprite:
 	def __init__(self, char, color=Color()):
@@ -332,61 +214,10 @@ class Sprite:
 		self.face_left = False
 
 
-class Effect(object):
-	def __init__(self, x, y, start_color, end_color, frames):
-		self.x = x
-		self.y = y
-		self.start_color = start_color
-		self.end_color = end_color
-		self.color = start_color
-		self.frames = frames
-		self.frames_left = frames
-		self.minor = False
-		self.speed = 1
-
-	def advance(self):
-		t = (self.frames - self.frames_left) / float(self.frames)
-		self.color = tween_color(self.start_color, self.end_color, t)
-		self.frames_left = self.frames_left - 1
-
-	def __reduce__(self):
-		assert(False)
+# Effect class moved to Effect.py
 
 
-class Cloud():
-	def __init__(self):
-		self.is_player_controlled = False
-		self.is_alive = True
-		self.asset = None
-		pass
-
-	def advance(self):
-		self.duration -= 1
-		self.on_advance()
-		if self.duration <= 0 and self.is_alive:
-			self.kill()
-		return True
-
-	def kill(self):
-		assert(self.is_alive)
-		self.on_expire()
-		self.level.remove_obj(self)
-		self.is_alive = False
-
-	def can_be_replaced_by(self, new_cloud):
-		return True
-
-	def on_advance(self):
-		pass
-
-	def on_expire(self):
-		pass
-
-	def on_unit_enter(self, unit):
-		pass
-
-	def on_damage(self, dtype):
-		pass
+# Cloud class moved to Effect.py
 
 def is_stat_pct(stat):
 	return False
