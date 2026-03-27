@@ -1,7 +1,7 @@
 import Level as _Level
 import Spell as _Spell
 from Level import TEAM_ENEMY, TEAM_PLAYER, ITEM_SLOT_AMULET, tween_color
-from Buff import Buff, BUFF_TYPE_PASSIVE, BUFF_TYPE_CURSE, BUFF_TYPE_BLESS, Stun, Silence, FearBuff, BlindBuff, ChannelBuff, ABORT_BUFF_APPLY
+from Buff import Buff, BUFF_TYPE_PASSIVE, BUFF_TYPE_CURSE, BUFF_TYPE_BLESS, Stun, Silence, FearBuff, BlindBuff, ChannelBuff, ABORT_BUFF_APPLY, STACK_NONE, STACK_DURATION, STACK_REPLACE, STACK_TYPE_TRANSFORM
 from Event import EventOnPass, EventOnBuffApply, EventOnBuffRemove, EventOnDeath, EventOnUnitAdded
 from Item import MoveAction, CastAction, PassAction, StunnedAction, Sprite
 from Geometry import Point, distance
@@ -101,6 +101,13 @@ class Unit(object):
 
 		self.quick_cast_used = False
 
+	def __getstate__(self):
+		state = self.__dict__.copy()
+		state['Anim'] = None
+		state['Transform_Anim'] = None
+		state['glow'] = None
+		return state
+
 	def iter_occupied_points(self):
 		for i in range(-self.radius, self.radius+1):
 			for j in range(-self.radius, self.radius+1):
@@ -146,13 +153,6 @@ class Unit(object):
 			value = max(value, 1)
 
 		return value
-
-	def __reduce__(self):
-		if self.Anim:
-			self.Anim.unregister()
-			self.Anim = None
-		self.glow = None
-		return object.__reduce__(self)
 
 	def equip(self, item):
 		assert(item.slot >= 0)
@@ -422,7 +422,7 @@ class Unit(object):
 	def get_flee_target(self):
 
 		# Try to find 
-		enemies = [u for u in self.level.units if self.level._Level.are_hostile(self, u)]
+		enemies = [u for u in self.level.units if _Level.are_hostile(self, u)]
 		if enemies:
 			enemies.sort(key = lambda u: distance(self, u))
 			closest = enemies[0]
@@ -749,6 +749,3 @@ class Unit(object):
 		self.level.remove_obj(self)
 		self.cur_hp = 0
 		self.killed = True
-
-
-

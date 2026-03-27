@@ -27,6 +27,27 @@ class EventHandler():
 		self._queue = []
 		self._handlers = defaultdict(lambda : defaultdict(list))
 
+	def __getstate__(self):
+		# Rebuild handlers without UI objects (sprites, ect)
+		# UI objects are recreated on load and will re-register themselves
+		new_handlers = defaultdict(lambda : defaultdict(list))
+		for evt_type, entities in self._handlers.items():
+			for entity, handlers in entities.items():
+				for h in handlers:
+					is_ui = False
+					if hasattr(h, '__self__'):
+						obj = h.__self__
+						module = obj.__class__.__module__
+						if module.startswith('ui') or module.startswith('view') or module == 'sprite' or module == 'visual_effects':
+							is_ui = True
+					
+					if not is_ui:
+						new_handlers[evt_type][entity].append(h)
+		
+		state = self.__dict__.copy()
+		state['_handlers'] = new_handlers
+		return state
+
 	def register_global_trigger(self, event_type, handler):
 		assert(isinstance(event_type, type))
 		self._handlers[event_type][None].append(handler)

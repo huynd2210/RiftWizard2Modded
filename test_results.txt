@@ -1,0 +1,32 @@
+test_combat_basic (test_game_state.TestGameState.test_combat_basic) ... ok
+test_death_logic (test_game_state.TestGameState.test_death_logic) ... ok
+test_deterministic_spells (test_game_state.TestGameState.test_deterministic_spells) ... ok
+test_turn_advancement (test_game_state.TestGameState.test_turn_advancement) ... FAIL
+test_unit_placement (test_game_state.TestGameState.test_unit_placement) ... ok
+test_mouse_click_move (test_input_handling.TestInputHandling.test_mouse_click_move) ... ok
+test_move_up (test_input_handling.TestInputHandling.test_move_up) ... ok
+test_pass_turn (test_input_handling.TestInputHandling.test_pass_turn) ... ok
+test_clear_path (test_pathfinding.TestPathfinding.test_clear_path) ... ok
+test_flying_vs_chasm (test_pathfinding.TestPathfinding.test_flying_vs_chasm) ... ok
+test_unit_blocking (test_pathfinding.TestPathfinding.test_unit_blocking) ... ok
+test_wall_obstacle (test_pathfinding.TestPathfinding.test_wall_obstacle) ... ok
+test_save_load_basic (test_save_load.TestSaveLoad.test_save_load_basic) ... ok
+test_save_load_complex_state (test_save_load.TestSaveLoad.test_save_load_complex_state) ... ok
+test_spell_costs (test_spell_mechanics.TestSpellMechanics.test_spell_costs) ... ok
+test_spell_effect_damage (test_spell_mechanics.TestSpellMechanics.test_spell_effect_damage) ... ok
+test_spell_initialization (test_spell_mechanics.TestSpellMechanics.test_spell_initialization) ... ok
+test_spell_radius_damage (test_spell_mechanics.TestSpellMechanics.test_spell_radius_damage) ... ok
+test_spell_targeting (test_spell_mechanics.TestSpellMechanics.test_spell_targeting) ... ok
+
+======================================================================
+FAIL: test_turn_advancement (test_game_state.TestGameState.test_turn_advancement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_game_state.py", line 63, in test_turn_advancement
+    self.assertEqual(self.player.cur_hp, 95)
+AssertionError: 100 != 95
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.003s
+
+FAILED (failures=1)

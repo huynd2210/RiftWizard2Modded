@@ -122,6 +122,18 @@ class Game():
 
 		self.cur_level.setup_logging(logdir=self.logdir, level_num=self.level_num)
 
+		if not hasattr(self, 'rift_rerolls'):
+			self.rift_rerolls = 0
+
+		if not hasattr(self, 'recent_upgrades'):
+			self.recent_upgrades = []
+
+		if not hasattr(self, 'total_turns'):
+			self.total_turns = 0
+
+		if not hasattr(self, 'victory_evt'):
+			self.victory_evt = False
+
 	def finalize_save(self, victory):
 
 		# Finalize current level first

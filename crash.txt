@@ -1,8 +1,164 @@
 Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 6595, in <module>
-    main_view = PyGameView()
-                ^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 1205, in __init__
-    assert(False)
-           ^^^^^
-AssertionError
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5563, in <module>
+    main_view.run()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5461, in run
+    self.on_level_finish()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 641, in on_level_finish
+    self.game.save_game()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Game.py", line 80, in save_game
+    pickle.dump(self, file=save)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 260, in dump
+    Pickler(file, protocol, **_kwds).dump(obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 428, in dump
+    StockPickler.dump(self, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 487, in dump
+    self.save(obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 713, in save_reduce
+    self._batch_setitems(dictitems)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 713, in save_reduce
+    self._batch_setitems(dictitems)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 1003, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 932, in save_list
+    self._batch_appends(obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 959, in _batch_appends
+    save(tmp[0])
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1526, in save_instancemethod0
+    pickler.save_reduce(MethodType, (obj.__func__, obj.__self__), obj=obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 692, in save_reduce
+    save(args)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 887, in save_tuple
+    save(element)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 603, in save
+    self.save_reduce(obj=obj, *rv)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 717, in save_reduce
+    save(state)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 560, in save
+    f(self, obj)  # Call unbound method with explicit self
+    ^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 1262, in save_module_dict
+    StockPickler.save_dict(pickler, obj)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 972, in save_dict
+    self._batch_setitems(obj.items())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 998, in _batch_setitems
+    save(v)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\dill\_dill.py", line 422, in save
+    StockPickler.save(self, obj, save_persistent_id)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\pickle.py", line 578, in save
+    rv = reduce(self.proto)
+         ^^^^^^^^^^^^^^^^^^
+TypeError: cannot pickle 'pygame.surface.Surface' object

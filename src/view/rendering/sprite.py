@@ -1,7 +1,12 @@
 """Sprite rendering: SpriteSheet, UnitSprite, SimpleSprite, EffectRect, Star."""
 import pygame
 import math
+from copy import copy
+import SteamAdapter
+import UIConstants
+from UIConstants import *
 from Game import *
+from CommonContent import SimpleMeleeAttack
 from image_utils import get_image, get_glow, pixel_is_empty
 import RiftWizard2
 
@@ -19,8 +24,12 @@ def _get_constants():
 		RiftWizard2.main_view,
 	)
 
-COLOR_LAIR_PRIMARY = (255, 0, 0, 255)
-COLOR_LAIR_SECONDARY = (0, 255, 0, 255)
+COLOR_VICTORY = Tags.Ice.color.to_tup()
+
+def get_main_view():
+	if UIConstants.main_view:
+		return UIConstants.main_view
+	return RiftWizard2.main_view
 
 class SpriteSheet(object):
 
@@ -114,9 +123,9 @@ class SpriteSheet(object):
 		if color == (0, 0, 0):
 			color = (255, 255, 255)
 
-		flinch = main_view.font.render(ascii_sprite.char, False, color)
-		attack = main_view.font.render(ascii_sprite.char, False, color)
-		idle = main_view.font.render(ascii_sprite.char, False, color)
+		flinch = get_main_view().font.render(ascii_sprite.char, False, color)
+		attack = get_main_view().font.render(ascii_sprite.char, False, color)
+		idle = get_main_view().font.render(ascii_sprite.char, False, color)
 
 		for cur_image, anim in [(flinch, ANIM_FLINCH), (idle, ANIM_IDLE), (attack, ANIM_ATTACK)]:
 			x_margin = (SPRITE_SIZE - cur_image.get_width()) // 2 + 1
@@ -219,6 +228,7 @@ class UnitSprite(object):
 		self.anim_frame = 0
 		self.anim_subframe = 0
 		self.unit = unit
+		self.view = view
 
 		# Register for events if the unit is on a level otherwise do not
 		if hasattr(unit, "level"):
@@ -263,7 +273,7 @@ class UnitSprite(object):
 
 		# Synchronize idle anims
 		if self.anim == ANIM_IDLE:
-			self.anim_frame = idle_frame  % self.sheet.anim_lengths[self.anim]
+			self.anim_frame = UIConstants.idle_frame  % self.sheet.anim_lengths[self.anim]
 			# Prevent flashing of placeholders
 			if self.anim_frame >= self.sheet.anim_lengths[self.anim]:
 				self.anim_frame = 0
@@ -282,7 +292,7 @@ class UnitSprite(object):
 			self.anim_subframe = SUB_FRAMES[ANIM_ATTACK] - 2
 
 	def on_item_used(self, evt):
-		main_view.play_sound("item_use")
+		get_main_view().play_sound("item_use")
 
 	def on_attack(self, evt):
 
@@ -300,18 +310,18 @@ class UnitSprite(object):
 		if type(evt.spell) not in [SimpleMeleeAttack]:
 			if self.unit.is_player_controlled:
 				if Tags.Conjuration in evt.spell.tags:
-					main_view.play_sound("summon_3")
+					get_main_view().play_sound("summon_3")
 				elif Tags.Translocation in evt.spell.tags:
-					main_view.play_sound("teleport_3")
+					get_main_view().play_sound("teleport_3")
 				elif Tags.Word in evt.spell.tags:
-					main_view.play_sound("sorcery_5")
+					get_main_view().play_sound("sorcery_5")
 				elif Tags.Sorcery in evt.spell.tags:
-					main_view.play_sound("sorcery_ally")
+					get_main_view().play_sound("sorcery_ally")
 				elif Tags.Enchantment in evt.spell.tags:
-					main_view.play_sound("enchant_2")
+					get_main_view().play_sound("enchant_2")
 
 			else:
-				main_view.play_sound("sorcery_enemy")
+				get_main_view().play_sound("sorcery_enemy")
 
 
 	def on_damaged(self, evt):
@@ -322,9 +332,9 @@ class UnitSprite(object):
 
 		# sound
 		if self.unit.is_player_controlled:
-			main_view.play_sound("hit_4")
+			get_main_view().play_sound("hit_4")
 		else:
-			main_view.play_sound("hit_enemy")
+			get_main_view().play_sound("hit_enemy")
 
 	def on_moved(self, evt):
 		# Dont slide teleports
@@ -342,11 +352,11 @@ class UnitSprite(object):
 			s.is_death_flash = True
 
 			if not self.unit.is_player_controlled and not self.unit.name == "Mordred":
-				main_view.queue_effect(s)
+				get_main_view().queue_effect(s)
 			else:
 				# Clear all effects on the square except last death
-				main_view.effects = [e for e in main_view.effects if not ((e.x == self.unit.x) and (e.y == self.unit.y))]
-				main_view.effects.append(s)
+				get_main_view().effects = [e for e in get_main_view().effects if not ((e.x == self.unit.x) and (e.y == self.unit.y))]
+				get_main_view().effects.append(s)
 
 		if self.unit.is_player_controlled:
 			# Streak back to 0
@@ -354,14 +364,14 @@ class UnitSprite(object):
 			# 1 more loss
 			losses = SteamAdapter.get_stat('l')
 			SteamAdapter.set_stat('l', losses + 1)
-			main_view.play_music('lose_theme')
-			main_view.play_sound("death_player")
+			get_main_view().play_music('lose_theme')
+			get_main_view().play_sound("death_player")
 
 		else:
 			if self.unit.is_boss:
-				main_view.play_sound("death_boss")
+				get_main_view().play_sound("death_boss")
 			else:
-				main_view.play_sound("death_enemy")
+				get_main_view().play_sound("death_enemy")
 
 		SteamAdapter.unlock_bestiary(self.unit.name)
 		if self.unit.parent:
@@ -369,7 +379,7 @@ class UnitSprite(object):
 		
 
 	def on_item(self, evt):
-		main_view.play_sound("item_pickup")
+		get_main_view().play_sound("item_pickup")
 
 	def draw(self, surface, no_pos=False):
 		self.advance()
@@ -442,7 +452,7 @@ class SimpleSprite(object):
 
 	def advance(self):
 		if self.sync:
-			if idle_subframe == 0:
+			if UIConstants.idle_subframe == 0:
 				self.frame += 1
 
 		else:

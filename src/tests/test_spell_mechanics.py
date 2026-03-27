@@ -27,18 +27,27 @@ class TestSpellMechanics(unittest.TestCase):
         self.spell = FireballSpell()
         self.caster.add_spell(self.spell)
 
-    def test_spell_initialization(self):
+    def test_given_fireball_spell_when_initialized_then_attributes_are_correct(self):
+        # Given / When
+        # (Spell initialized in setUp)
+        
+        # Then
         self.assertEqual(self.spell.name, "Fireball")
         self.assertIn(Tags.Fire, self.spell.tags)
         self.assertGreater(self.spell.range, 0)
 
-    def test_spell_targeting(self):
+    def test_given_spell_when_checking_cast_range_then_returns_correct_can_cast_status(self):
+        # Given / When
+        # (Spell and caster initialized in setUp)
+        
+        # Then
         # Target within range
         self.assertTrue(self.spell.can_cast(5, 10))
         # Target out of range
         self.assertFalse(self.spell.can_cast(5, 14))
 
-    def test_spell_effect_damage(self):
+    def test_given_target_unit_when_spell_cast_on_target_then_target_takes_damage(self):
+        # Given
         target_unit = Unit()
         target_unit.name = "Target"
         target_unit.max_hp = 20
@@ -48,14 +57,17 @@ class TestSpellMechanics(unittest.TestCase):
         # Initial HP
         self.assertEqual(target_unit.cur_hp, 20)
         
+        # When
         # Cast spell (Fireball is a generator)
         for _ in self.spell.cast(5, 8):
             pass
             
+        # Then
         # Target should have taken damage
         self.assertLess(target_unit.cur_hp, 20)
 
-    def test_spell_radius_damage(self):
+    def test_given_multiple_units_in_radius_when_spell_cast_then_all_units_in_radius_take_damage(self):
+        # Given
         # Center target
         self.level.add_obj(Unit(), 5, 8)
         # Adjacent target (within radius 2)
@@ -64,17 +76,22 @@ class TestSpellMechanics(unittest.TestCase):
         side_unit.cur_hp = 20
         self.level.add_obj(side_unit, 6, 8)
         
+        # When
         for _ in self.spell.cast(5, 8):
             pass
             
+        # Then
         self.assertLess(side_unit.cur_hp, 20)
 
-    def test_spell_costs(self):
+    def test_given_spell_with_charges_when_spell_cast_then_charges_are_decremented(self):
+        # Given
         initial_charges = self.spell.cur_charges
         
+        # When
         # Cast spell through act_cast to handle costs
         self.level.act_cast(self.caster, self.spell, 5, 8)
         
+        # Then
         # Charges should be reduced
         self.assertEqual(self.spell.cur_charges, initial_charges - 1)
 

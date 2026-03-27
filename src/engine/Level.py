@@ -1911,6 +1911,10 @@ class NameLookupCollection():
 		self.elements = elements
 
 	def __getattr__(self, attr_name):
+		if attr_name == 'elements':
+			raise AttributeError()
+		if 'elements' not in self.__dict__:
+			raise AttributeError()
 		candidates = [t for t in self.elements if t.name == attr_name]
 		assert(len(candidates) == 1)
 		return candidates[0]

@@ -27,17 +27,26 @@ class TestSaveLoad(unittest.TestCase):
 
     def cleanup_logging(self):
         import logging
-        logger = logging.getLogger("damage")
-        for handler in list(logger.handlers):
-            handler.close()
-            logger.removeHandler(handler)
+        for name in ["damage", "Level"]:
+            logger = logging.getLogger(name)
+            for handler in list(logger.handlers):
+                handler.close()
+                logger.removeHandler(handler)
 
     def tearDown(self):
         self.cleanup_logging()
         if os.path.exists(self.test_save_dir):
-            shutil.rmtree(self.test_save_dir)
+            import time
+            # Retry rmtree a few times for Windows
+            for i in range(5):
+                try:
+                    shutil.rmtree(self.test_save_dir)
+                    break
+                except PermissionError:
+                    time.sleep(0.1)
 
-    def test_save_load_basic(self):
+    def test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved(self):
+        # Given
         # Create a game state
         game = Game(generate_level=False)
         game.p1.max_hp = 123
@@ -50,12 +59,14 @@ class TestSaveLoad(unittest.TestCase):
         game.p1.add_spell(spell)
         spell.cur_charges = 7
         
+        # When
         # Save game
         game.save_game(self.save_file)
         
         # Load game
         loaded_game = continue_game(self.save_file)
         
+        # Then
         # Verify attributes
         self.assertEqual(loaded_game.p1.max_hp, 123)
         self.assertEqual(loaded_game.p1.mana, 456)
@@ -64,15 +75,18 @@ class TestSaveLoad(unittest.TestCase):
         self.assertEqual(loaded_game.p1.spells[0].name, "Fireball")
         self.assertEqual(loaded_game.p1.spells[0].cur_charges, 7)
 
-    def test_save_load_complex_state(self):
+    def test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are_preserved(self):
+        # Given
         game = Game(generate_level=True, seed=0.12345)
         original_hp = game.p1.cur_hp
         original_pos = (game.p1.x, game.p1.y)
         original_level_id = game.cur_level.gen_params.level_id if game.cur_level.gen_params else None
         
+        # When
         game.save_game(self.save_file)
         loaded_game = continue_game(self.save_file)
         
+        # Then
         self.assertEqual(loaded_game.p1.cur_hp, original_hp)
         self.assertEqual((loaded_game.p1.x, loaded_game.p1.y), original_pos)
         if original_level_id:

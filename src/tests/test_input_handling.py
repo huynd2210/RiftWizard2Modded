@@ -24,12 +24,20 @@ sys.modules['pygame.locals'] = MagicMock()
 sys.modules['dill'] = MagicMock()
 sys.modules['SteamAdapter'] = MagicMock()
 
+# Clear cached modules to ensure they pick up the mock
+_to_clear = ['UIConstants', 'RiftWizard2', 'sprite', 'visual_effects', 'image_utils']
+for mod in _to_clear:
+    if mod in sys.modules:
+        del sys.modules[mod]
+
 import RiftWizard2
 from Level import Point
+import UIConstants
 
 class TestInputHandling(unittest.TestCase):
 
     def setUp(self):
+        # print(f"DEBUG: RENDER_WIDTH={UIConstants.RENDER_WIDTH}, RENDER_HEIGHT={UIConstants.RENDER_HEIGHT}")
         # Reset mock pygame to clear state between tests
         mock_pygame.reset_mock()
         
@@ -85,7 +93,8 @@ class TestInputHandling(unittest.TestCase):
         self.view.abort_cur_spell = MagicMock()
         self.view.cast_cur_spell = MagicMock()
 
-    def test_move_up(self):
+    def test_given_view_when_up_key_pressed_then_try_move_called_with_up_direction(self):
+        # Given
         # Simulate pressing UP key
         mock_event = MagicMock()
         mock_event.type = RiftWizard2.pygame.KEYDOWN
@@ -96,26 +105,31 @@ class TestInputHandling(unittest.TestCase):
         # Mock key pressed to return False for modifiers
         RiftWizard2.pygame.key.get_pressed.return_value = [False] * 1000
         
-        self.view.process_level_input()
-        
-        # Verify try_move was called with (0, -1)
-        # Note: process_level_input calls self.try_move(movedir)
-        # We should check if view.try_move was called (which we need to mock too)
+        # When
         self.view.try_move = MagicMock()
         self.view.process_level_input()
+        
+        # Then
+        # Verify try_move was called with (0, -1)
+        # Note: process_level_input calls self.try_move(movedir)
         self.view.try_move.assert_called_with(Point(0, -1))
 
-    def test_pass_turn(self):
+    def test_given_view_when_space_key_pressed_then_game_try_pass_called(self):
+        # Given
         mock_event = MagicMock()
         mock_event.type = RiftWizard2.pygame.KEYDOWN
         mock_event.key = RiftWizard2.pygame.K_SPACE
         self.view.events = [mock_event]
         RiftWizard2.pygame.key.get_pressed.return_value = [False] * 1000
         
+        # When
         self.view.process_level_input()
+        
+        # Then
         self.view.game.try_pass.assert_called_once()
 
-    def test_mouse_click_move(self):
+    def test_given_view_when_mouse_clicked_on_adjacent_tile_then_try_move_called_with_correct_direction(self):
+        # Given
         # Simulate left click on adjacent tile
         click_event = MagicMock()
         click_event.type = RiftWizard2.pygame.MOUSEBUTTONDOWN
@@ -131,10 +145,12 @@ class TestInputHandling(unittest.TestCase):
         self.view.game.cur_level.find_path.return_value = [Point(5, 6)]
         self.view.game.cur_level.units = [] # No enemies to allow pathing logic
         
+        # When
         self.view.try_move = MagicMock()
         self.view.process_level_input() # Processes click, sets self.path
         self.view.process_level_input() # Processes self.path, calls try_move
         
+        # Then
         self.view.try_move.assert_called_with(Point(0, 1))
 
 if __name__ == "__main__":
