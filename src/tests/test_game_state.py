@@ -22,9 +22,11 @@ class TestGameState(unittest.TestCase):
         self.player = Unit()
         self.player.name = "Player"
         self.player.team = TEAM_PLAYER
+        self.player.is_player_controlled = True
         self.player.max_hp = 100
         self.player.cur_hp = 100
         self.level.add_obj(self.player, 1, 1)
+        self.level.player_unit = self.player
 
     def test_given_level_and_unit_when_unit_added_to_level_then_unit_is_at_correct_position(self):
         # Given
@@ -69,6 +71,7 @@ class TestGameState(unittest.TestCase):
         
         # When
         # Advancing a full turn should trigger AI
+        self.level.requested_action = PassAction()
         self.level.advance(full_turn=True)
         
         # Then
@@ -107,6 +110,7 @@ class TestGameState(unittest.TestCase):
         
         # When
         # Cast at (4,4)
+        self.level.requested_action = PassAction()
         self.level.act_cast(self.player, spell, 4, 4)
         self.level.advance(full_turn=True)
         

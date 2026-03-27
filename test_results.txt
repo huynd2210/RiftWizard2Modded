@@ -1,32 +1,50 @@
-test_combat_basic (test_game_state.TestGameState.test_combat_basic) ... ok
-test_death_logic (test_game_state.TestGameState.test_death_logic) ... ok
-test_deterministic_spells (test_game_state.TestGameState.test_deterministic_spells) ... ok
-test_turn_advancement (test_game_state.TestGameState.test_turn_advancement) ... FAIL
-test_unit_placement (test_game_state.TestGameState.test_unit_placement) ... ok
-test_mouse_click_move (test_input_handling.TestInputHandling.test_mouse_click_move) ... ok
-test_move_up (test_input_handling.TestInputHandling.test_move_up) ... ok
-test_pass_turn (test_input_handling.TestInputHandling.test_pass_turn) ... ok
-test_clear_path (test_pathfinding.TestPathfinding.test_clear_path) ... ok
-test_flying_vs_chasm (test_pathfinding.TestPathfinding.test_flying_vs_chasm) ... ok
-test_unit_blocking (test_pathfinding.TestPathfinding.test_unit_blocking) ... ok
-test_wall_obstacle (test_pathfinding.TestPathfinding.test_wall_obstacle) ... ok
-test_save_load_basic (test_save_load.TestSaveLoad.test_save_load_basic) ... ok
-test_save_load_complex_state (test_save_load.TestSaveLoad.test_save_load_complex_state) ... ok
-test_spell_costs (test_spell_mechanics.TestSpellMechanics.test_spell_costs) ... ok
-test_spell_effect_damage (test_spell_mechanics.TestSpellMechanics.test_spell_effect_damage) ... ok
-test_spell_initialization (test_spell_mechanics.TestSpellMechanics.test_spell_initialization) ... ok
-test_spell_radius_damage (test_spell_mechanics.TestSpellMechanics.test_spell_radius_damage) ... ok
-test_spell_targeting (test_spell_mechanics.TestSpellMechanics.test_spell_targeting) ... ok
+test_given_bolt_effect_when_collected_then_path_includes_intermediate_points (test_aoe_mechanics.TestAoEMechanics.test_given_bolt_effect_when_collected_then_path_includes_intermediate_points) ... ok
+test_given_burst_effect_when_collected_then_includes_points_within_radius (test_aoe_mechanics.TestAoEMechanics.test_given_burst_effect_when_collected_then_includes_points_within_radius) ... ok
+test_given_burst_with_wall_when_collected_then_excludes_wall_tile (test_aoe_mechanics.TestAoEMechanics.test_given_burst_with_wall_when_collected_then_excludes_wall_tile) ... ok
+test_given_cone_effect_when_collected_then_includes_points_within_sweep (test_aoe_mechanics.TestAoEMechanics.test_given_cone_effect_when_collected_then_includes_points_within_sweep) ... ok
+test_given_unit_with_buff_when_saved_and_loaded_then_buff_persists (test_buff_persistence.TestBuffPersistence.test_given_unit_with_buff_when_saved_and_loaded_then_buff_persists) ... ok
+test_game_on_loaded_robustness (test_bug_regressions.TestBugRegressions.test_game_on_loaded_robustness)
+2. Game.on_loaded robustness: Verify missing attributes are initialized. ... ok
+test_riftwizard2_draw_title_logic (test_bug_regressions.TestBugRegressions.test_riftwizard2_draw_title_logic)
+4. RiftWizard2.draw_title logic: Verify SIZE constant is expected. ... ok
+test_uiconstants_initialization (test_bug_regressions.TestBugRegressions.test_uiconstants_initialization)
+1. UIConstants initialization: Verify constants are defined. ... ok
+test_unitsprite_nameerrors_rendering (test_bug_regressions.TestBugRegressions.test_unitsprite_nameerrors_rendering)
+3. UnitSprite NameErrors (view.rendering.sprite): Verify on_attack/on_damaged work without NameError. ... ok
+test_unitsprite_nameerrors_ui (test_bug_regressions.TestBugRegressions.test_unitsprite_nameerrors_ui)
+3. UnitSprite NameErrors (ui.sprite): Verify on_attack/on_damaged work without NameError. ... ok
+test_given_enemies_in_radius_when_fireball_cast_then_all_enemies_take_damage (test_game_state.TestGameState.test_given_enemies_in_radius_when_fireball_cast_then_all_enemies_take_damage) ... ok
+test_given_enemy_near_player_when_turn_advances_then_enemy_attacks_player (test_game_state.TestGameState.test_given_enemy_near_player_when_turn_advances_then_enemy_attacks_player) ... ok
+test_given_enemy_on_level_when_enemy_killed_then_enemy_removed_from_level (test_game_state.TestGameState.test_given_enemy_on_level_when_enemy_killed_then_enemy_removed_from_level) ... ok
+test_given_level_and_unit_when_unit_added_to_level_then_unit_is_at_correct_position (test_game_state.TestGameState.test_given_level_and_unit_when_unit_added_to_level_then_unit_is_at_correct_position) ... ok
+test_given_player_and_enemy_when_player_attacks_enemy_then_enemy_hp_decreases (test_game_state.TestGameState.test_given_player_and_enemy_when_player_attacks_enemy_then_enemy_hp_decreases) ... ok
+test_given_view_when_mouse_clicked_on_adjacent_tile_then_try_move_called_with_correct_direction (test_input_handling.TestInputHandling.test_given_view_when_mouse_clicked_on_adjacent_tile_then_try_move_called_with_correct_direction) ... ok
+test_given_view_when_space_key_pressed_then_game_try_pass_called (test_input_handling.TestInputHandling.test_given_view_when_space_key_pressed_then_game_try_pass_called) ... ok
+test_given_view_when_up_key_pressed_then_try_move_called_with_up_direction (test_input_handling.TestInputHandling.test_given_view_when_up_key_pressed_then_try_move_called_with_up_direction) ... ok
+test_given_damaged_unit_with_potion_when_potion_used_then_unit_healed (test_item_mechanics.TestItemMechanics.test_given_damaged_unit_with_potion_when_potion_used_then_unit_healed) ... ok
+test_given_empty_inventory_when_items_added_then_quantity_increases (test_item_mechanics.TestItemMechanics.test_given_empty_inventory_when_items_added_then_quantity_increases) ... ok
+test_given_multiple_potions_when_one_used_then_quantity_decreases (test_item_mechanics.TestItemMechanics.test_given_multiple_potions_when_one_used_then_quantity_decreases) ... ok
+test_given_unit_with_teleporter_when_teleported_then_unit_location_updates (test_item_mechanics.TestItemMechanics.test_given_unit_with_teleporter_when_teleported_then_unit_location_updates) ... ok
+test_given_chasm_when_path_requested_then_flying_unit_can_pass_but_walking_unit_cannot (test_pathfinding.TestPathfinding.test_given_chasm_when_path_requested_then_flying_unit_can_pass_but_walking_unit_cannot) ... ok
+test_given_clear_level_when_path_requested_then_path_to_target_is_found (test_pathfinding.TestPathfinding.test_given_clear_level_when_path_requested_then_path_to_target_is_found) ... ok
+test_given_unit_blocking_path_when_path_requested_then_path_goes_around_unit (test_pathfinding.TestPathfinding.test_given_unit_blocking_path_when_path_requested_then_path_goes_around_unit) ... ok
+test_given_wall_obstacle_when_path_requested_then_path_goes_around_wall (test_pathfinding.TestPathfinding.test_given_wall_obstacle_when_path_requested_then_path_goes_around_wall) ... ok
+test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are_preserved (test_save_load.TestSaveLoad.test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are_preserved) ... ok
+test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved (test_save_load.TestSaveLoad.test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved) ... ok
+test_given_fireball_when_cast_then_area_damaged (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_fireball_when_cast_then_area_damaged) ... ok
+test_given_magic_missile_when_cast_then_target_damaged (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_magic_missile_when_cast_then_target_damaged) ... ok
+test_given_player_when_learning_spell_then_spell_in_inventory (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_player_when_learning_spell_then_spell_in_inventory) ... ok
+test_given_portal_when_entered_then_level_transitions (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_portal_when_entered_then_level_transitions) ... ok
+test_given_fireball_spell_when_initialized_then_attributes_are_correct (test_spell_mechanics.TestSpellMechanics.test_given_fireball_spell_when_initialized_then_attributes_are_correct) ... ok
+test_given_multiple_units_in_radius_when_spell_cast_then_all_units_in_radius_take_damage (test_spell_mechanics.TestSpellMechanics.test_given_multiple_units_in_radius_when_spell_cast_then_all_units_in_radius_take_damage) ... ok
+test_given_spell_when_checking_cast_range_then_returns_correct_can_cast_status (test_spell_mechanics.TestSpellMechanics.test_given_spell_when_checking_cast_range_then_returns_correct_can_cast_status) ... ok
+test_given_spell_with_charges_when_spell_cast_then_charges_are_decremented (test_spell_mechanics.TestSpellMechanics.test_given_spell_with_charges_when_spell_cast_then_charges_are_decremented) ... ok
+test_given_target_unit_when_spell_cast_on_target_then_target_takes_damage (test_spell_mechanics.TestSpellMechanics.test_given_target_unit_when_spell_cast_on_target_then_target_takes_damage) ... ok
+test_given_player_and_ally_when_player_moves_to_ally_then_units_swap (test_swap_mechanics.TestSwapMechanics.test_given_player_and_ally_when_player_moves_to_ally_then_units_swap) ... ok
+test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed) ... ok
+test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed) ... ok
 
-======================================================================
-FAIL: test_turn_advancement (test_game_state.TestGameState.test_turn_advancement)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_game_state.py", line 63, in test_turn_advancement
-    self.assertEqual(self.player.cur_hp, 95)
-AssertionError: 100 != 95
+Ran 40 tests in 1.931s
 
-----------------------------------------------------------------------
-Ran 19 tests in 1.003s
-
-FAILED (failures=1)
+OK

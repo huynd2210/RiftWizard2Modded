@@ -126,8 +126,6 @@ class Buff(object):
 
 		prev_max_charges = {spell: spell.get_stat('max_charges') for spell in self.owner.spells}
 
-		event_manager = self.owner.level.event_manager
-
 		if self.owner.level:
 			self.subscribe()
 
@@ -135,52 +133,15 @@ class Buff(object):
 		for dtype, resist in self.resists.items():
 			self.owner.resists[dtype] += resist
 
-		# Accumulate spell bonuses
-		for attr, amt in self.global_bonuses.items():
-			owner.global_bonuses[attr] += amt
-
-		for attr, amt in self.global_bonuses_pct.items():
-			owner.global_bonuses_pct[attr] += amt
-
-		for spell_class, bonuses in self.spell_bonuses.items():
-			for attr, amt in bonuses.items():
-				owner.spell_bonuses[spell_class][attr] += amt
-
-		for spell_class, bonuses in self.spell_bonuses_pct.items():
-			for attr, amt in bonuses.items():
-				owner.spell_bonuses_pct[spell_class][attr] += amt
-
-		for tag, bonuses in self.tag_bonuses.items():
-			for attr, amt in bonuses.items():
-				owner.tag_bonuses[tag][attr] += amt
-
-		for tag, bonuses in self.tag_bonuses_pct.items():
-			for attr, amt in bonuses.items():
-				owner.tag_bonuses_pct[tag][attr] += amt
-
-		# Modify spells
-		for spell in self.owner.spells:
-			self.modify_spell(spell)
-
-		# Add all new spells from this buff
-		if self.spells:
-			for spell in self.spells:
-				if spell.name not in [s.name for s in self.owner.spells]:
-					spell.added_by_buff = True
-					self.owner.add_spell(spell)
+		self._apply_bonuses(1)
+		self._handle_spells()
 
 		# Modify sprite on transforms
 		if self.transform_asset:
 			assert(self.stack_type == STACK_TYPE_TRANSFORM)
 			self.owner.transform_asset = self.transform_asset
 
-		# Update spells whos max charges have changed
-		for spell in self.owner.spells:
-			if spell not in prev_max_charges:
-				continue
-
-			charge_diff = spell.get_stat('max_charges') - prev_max_charges[spell]
-			spell.cur_charges += charge_diff
+		self._update_spell_charges(prev_max_charges)
 
 	def unapply(self):
 
@@ -196,42 +157,8 @@ class Buff(object):
 		for dtype, resist in self.resists.items():
 			self.owner.resists[dtype] -= resist
 
-		# Unaccumulate spell bonuses
-		for attr, amt in self.global_bonuses.items():
-			self.owner.global_bonuses[attr] -= amt
-
-		# Unaccumulate spell bonuses
-		for attr, amt in self.global_bonuses_pct.items():
-			self.owner.global_bonuses_pct[attr] -= amt
-
-		for spell_class, bonuses in self.spell_bonuses.items():
-			for attr, amt in bonuses.items():
-				self.owner.spell_bonuses[spell_class][attr] -= amt
-
-		for spell_class, bonuses in self.spell_bonuses_pct.items():
-			for attr, amt in bonuses.items():
-				self.owner.spell_bonuses_pct[spell_class][attr] -= amt
-
-		for tag, bonuses in self.tag_bonuses.items():
-			for attr, amt in bonuses.items():
-				self.owner.tag_bonuses[tag][attr] -= amt
-
-		for tag, bonuses in self.tag_bonuses_pct.items():
-			for attr, amt in bonuses.items():
-				self.owner.tag_bonuses_pct[tag][attr] -= amt
-
-
-		# This is an intersting idea but it causes lots of race conditions when writing death triggers
-		#self.owner = None
-
-		spells_from_other_buffs = [s.name for b in self.owner.buffs for s in b.spells if b != self]
-		for spell in self.owner.spells:
-
-			# Remove all spells granted only by this buff
-			if spell.added_by_buff and spell.name not in spells_from_other_buffs:
-				self.owner.remove_spell(spell)
-
-			self.unmodify_spell(spell)
+		self._apply_bonuses(-1)
+		self._unhandle_spells()
 
 		# Modify sprite on transforms
 		if self.transform_asset:
@@ -242,6 +169,54 @@ class Buff(object):
 
 		self.unsubscribe()
 
+		self._update_spell_charges(prev_max_charges)
+
+	def _apply_bonuses(self, sign):
+		for attr, amt in self.global_bonuses.items():
+			self.owner.global_bonuses[attr] += sign * amt
+
+		for attr, amt in self.global_bonuses_pct.items():
+			self.owner.global_bonuses_pct[attr] += sign * amt
+
+		for spell_class, bonuses in self.spell_bonuses.items():
+			for attr, amt in bonuses.items():
+				self.owner.spell_bonuses[spell_class][attr] += sign * amt
+
+		for spell_class, bonuses in self.spell_bonuses_pct.items():
+			for attr, amt in bonuses.items():
+				self.owner.spell_bonuses_pct[spell_class][attr] += sign * amt
+
+		for tag, bonuses in self.tag_bonuses.items():
+			for attr, amt in bonuses.items():
+				self.owner.tag_bonuses[tag][attr] += sign * amt
+
+		for tag, bonuses in self.tag_bonuses_pct.items():
+			for attr, amt in bonuses.items():
+				self.owner.tag_bonuses_pct[tag][attr] += sign * amt
+
+	def _handle_spells(self):
+		# Modify existing spells
+		for spell in self.owner.spells:
+			self.modify_spell(spell)
+
+		# Add all new spells from this buff
+		if self.spells:
+			for spell in self.spells:
+				if spell.name not in [s.name for s in self.owner.spells]:
+					spell.added_by_buff = True
+					self.owner.add_spell(spell)
+
+	def _unhandle_spells(self):
+		spells_from_other_buffs = [s.name for b in self.owner.buffs for s in b.spells if b != self]
+		for spell in self.owner.spells:
+
+			# Remove all spells granted only by this buff
+			if spell.added_by_buff and spell.name not in spells_from_other_buffs:
+				self.owner.remove_spell(spell)
+
+			self.unmodify_spell(spell)
+
+	def _update_spell_charges(self, prev_max_charges):
 		# Update spells whos max charges have changed
 		for spell in self.owner.spells:
 			if spell not in prev_max_charges:
@@ -249,6 +224,7 @@ class Buff(object):
 
 			charge_diff = spell.get_stat('max_charges') - prev_max_charges[spell]
 			spell.cur_charges += charge_diff
+
 
 	def on_add_spell(self, spell):
 		self.modify_spell(spell)
@@ -278,27 +254,38 @@ class Buff(object):
 		if not evt.unit.is_alive():
 			return
 
+		self._process_global_conversions(evt)
+		self._process_source_conversions(evt)
+
+	def _process_global_conversions(self, evt):
 		# Global conversions: whenever an enemy takes any damage of the given type, redeal it as another type
 		if evt.damage_type in self.conversions and _Level.are_hostile(self.owner, evt.unit):
 			for dest_dtype, mult in self.conversions[evt.damage_type].items():
 				self.owner.level.queue_spell(self.deal_conversion_damage(evt, mult, dest_dtype))
 
-
-		# Check for conversions of 1) the spell which dealt the damage and 2) the spell which summoned the creature that cast the spell (if applicable)
-		sources = [evt.source]
-		if evt.source.owner:
-			if type(evt.source.owner.source) in self.spell_conversions:
-				sources.append(evt.source.owner.source)
-
+	def _process_source_conversions(self, evt):
+		sources = self._get_conversion_sources(evt)
 		for source in sources:
 			# Spell conversions only convert damage from the owner's spells (or minions)
 			if source.owner != self.owner:
 				continue
 
-			if type(source) in self.spell_conversions:
-				if evt.damage_type in self.spell_conversions[type(source)]:
-					for dest_dtype, mult in self.spell_conversions[type(source)][evt.damage_type].items():
-						self.owner.level.queue_spell(self.deal_conversion_damage(evt, mult, dest_dtype))
+			if type(source) not in self.spell_conversions:
+				continue
+
+			if evt.damage_type not in self.spell_conversions[type(source)]:
+				continue
+
+			for dest_dtype, mult in self.spell_conversions[type(source)][evt.damage_type].items():
+				self.owner.level.queue_spell(self.deal_conversion_damage(evt, mult, dest_dtype))
+
+	def _get_conversion_sources(self, evt):
+		# Check for conversions of 1) the spell which dealt the damage and 2) the spell which summoned the creature that cast the spell (if applicable)
+		sources = [evt.source]
+		if evt.source.owner:
+			if type(evt.source.owner.source) in self.spell_conversions:
+				sources.append(evt.source.owner.source)
+		return sources
 				
 	def deal_conversion_damage(self, evt, mult, dest_dtype):
 		if not evt.unit.is_alive():
