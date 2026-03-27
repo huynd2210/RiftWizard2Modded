@@ -100,21 +100,38 @@ class StarrySkyChasms(object):
 
 	def advance(self):
 		if not self.has_advanced:
-			self.has_advanced = True
-			for i in range(120):
-				self.advance()
+			self._warm_up()
 
 		for tile in self.level.iter_tiles():
-			
-			if tile in self.stars and not tile.is_chasm:
-				del(self.stars[tile])
+			self._update_tile(tile)
 
-			if tile in self.stars and tile.is_chasm:
+	def _warm_up(self):
+		self.has_advanced = True
+		for _ in range(120):
+			self.advance()
 
-				self.stars[tile].advance()
-				if self.stars[tile].finished:
-					del(self.stars[tile])
+	def _update_tile(self, tile):
+		if tile in self.stars:
+			self._handle_existing_star(tile)
+		
+		if tile.is_chasm and tile not in self.stars:
+			self._handle_potential_new_star(tile)
 
-			if tile not in self.stars and tile.is_chasm:
-				if random.random() < self.star_freq:
-					self.stars[tile] = self.Star(tile, random.choice(self.colors), random.randint(self.star_lifetime, self.star_lifetime + self.star_lifetime_var))
+	def _handle_existing_star(self, tile):
+		if not tile.is_chasm:
+			del self.stars[tile]
+			return
+		
+		star = self.stars[tile]
+		star.advance()
+		if star.finished:
+			del self.stars[tile]
+
+	def _handle_potential_new_star(self, tile):
+		if random.random() < self.star_freq:
+			self._create_star(tile)
+
+	def _create_star(self, tile):
+		color = random.choice(self.colors)
+		lifetime = random.randint(self.star_lifetime, self.star_lifetime + self.star_lifetime_var)
+		self.stars[tile] = self.Star(tile, color, lifetime)
