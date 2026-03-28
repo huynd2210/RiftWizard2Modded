@@ -439,38 +439,46 @@ class Level(object):
 			blocker = None
 
 		if blocker is not None:
+			return self._can_swap(unit, blocker, x, y, force_swap)
 
-			# big units cannot swap or be swapped
-			if unit.radius > 0 or blocker.radius > 0:
-				return False
+		return True
 
-			# Do not non flying units onto chasms
-			if not self.can_stand(unit.x, unit.y, blocker, check_unit=False):
-				return False
+	def _can_swap(self, unit, blocker, x, y, force_swap):
+		# big units cannot swap or be swapped
+		if unit.radius > 0 or blocker.radius > 0:
+			return False
 
-			# Do not force walkers onto chasms
-			if not blocker.flying and not self.tiles[x][y].can_walk:
-				return False
+		# Do not non flying units onto chasms
+		if not self.can_stand(unit.x, unit.y, blocker, check_unit=False):
+			return False
 
-			# Check additional conditions if the swap is not forced, aka is from a move command not a spell:
-			if not force_swap:
+		# Do not force walkers onto chasms
+		if not blocker.flying and not self.tiles[x][y].can_walk:
+			return False
 
-				# Only coward units and players can do non forced swap movement
-				if not unit.is_fleeing() and not unit.is_player_controlled:
-					return False
+		# Check additional conditions if the swap is not forced, aka is from a move command not a spell:
+		if not force_swap:
+			return self._can_unforced_swap(unit, blocker)
 
-				# Enemies can only swap via spells
-				if are_hostile(unit, blocker):
-					return False
+		return True
 
-				# Nothing can swap the player except magic
-				if blocker.is_player_controlled:
-					return False
+	def _can_unforced_swap(self, unit, blocker):
+		# Only coward units and players can do non forced swap movement
+		if not unit.is_fleeing() and not unit.is_player_controlled:
+			return False
 
-				# Nothing can swap stationary units except magic
-				if blocker.stationary:
-					return False
+		# Enemies can only swap via spells
+		if are_hostile(unit, blocker):
+			return False
 
+		# Nothing can swap the player except magic
+		if blocker.is_player_controlled:
+			return False
+
+		# Nothing can swap stationary units except magic
+		if blocker.stationary:
+			return False
+		
 		return True
 
 	def set_order_move(self, x, y):
@@ -501,24 +509,44 @@ class Level(object):
 		assert(unit.is_alive())
 
 		if unit.is_player_controlled:
-			prop = self.tiles[unit.x][unit.y].prop
-			if prop:
-				prop.on_player_exit(unit)
+			self._on_player_exit_tile(unit)
 
-		# flip sprite if needed
-		if x < unit.x:
-			unit.sprite.face_left = True
-		if x > unit.x:
-			unit.sprite.face_left = False
+		self._handle_sprite_flip(unit, x)
 
 		# allow swaps
 		swapper = self.tiles[x][y].unit
 		if swapper == unit:
 			swapper = None
 
-		oldx = unit.x
-		oldy = unit.y
+		oldx, oldy = unit.x, unit.y
 
+		self._update_tile_occupancy(unit, x, y)
+
+		# Execute burrow
+		if unit.burrowing:
+			self._handle_burrow(unit)
+
+		# allow swaps
+		if swapper:
+			self._handle_move_swap(unit, swapper, oldx, oldy)
+
+		self.event_manager.raise_event(EventOnMoved(unit, x, y, teleport=teleport), unit)
+
+		self._on_enter_tile(unit, x, y)
+
+	def _on_player_exit_tile(self, unit):
+		prop = self.tiles[unit.x][unit.y].prop
+		if prop:
+			prop.on_player_exit(unit)
+
+	def _handle_sprite_flip(self, unit, x):
+		# flip sprite if needed
+		if x < unit.x:
+			unit.sprite.face_left = True
+		elif x > unit.x:
+			unit.sprite.face_left = False
+
+	def _update_tile_occupancy(self, unit, x, y):
 		# Clear previously occupied tiles
 		for i in range(-unit.radius, unit.radius+1):
 			for j in range(-unit.radius, unit.radius+1):
@@ -527,35 +555,30 @@ class Level(object):
 		unit.x = x
 		unit.y = y
 
-		# Poit occupied tiles to unit
+		# Point occupied tiles to unit
 		for i in range(-unit.radius, unit.radius+1):
 			for j in range(-unit.radius, unit.radius+1):
 				self.tiles[x+i][y+j].unit = unit
 
-		# Execute burrow
-		if unit.burrowing:
-			for occ in unit.iter_occupied_points():
-				if self.tiles[occ.x][occ.y].is_wall():
-					self.make_floor(occ.x, occ.y)
-					self.show_effect(occ.x, occ.y, Tags.Physical)
+	def _handle_burrow(self, unit):
+		for occ in unit.iter_occupied_points():
+			if self.tiles[occ.x][occ.y].is_wall():
+				self.make_floor(occ.x, occ.y)
+				self.show_effect(occ.x, occ.y, Tags.Physical)
 
-		# allow swaps
-		if swapper:
-			self.tiles[oldx][oldy].unit = swapper
-			swapper.x = oldx
-			swapper.y = oldy
-			self.event_manager.raise_event(EventOnMoved(unit, oldx, oldy, teleport=False), swapper)			
+	def _handle_move_swap(self, unit, swapper, oldx, oldy):
+		self.tiles[oldx][oldy].unit = swapper
+		swapper.x = oldx
+		swapper.y = oldy
+		self.event_manager.raise_event(EventOnMoved(unit, oldx, oldy, teleport=False), swapper)			
 
-			# Fix perma circle on swap
-			if swapper.is_player_controlled:
-				prop = self.tiles[swapper.x][swapper.y].prop
-				if prop:
-					prop.on_player_exit(swapper)
+		# Fix perma circle on swap
+		if swapper.is_player_controlled:
+			prop = self.tiles[swapper.x][swapper.y].prop
+			if prop:
+				prop.on_player_exit(swapper)
 
-
-		self.event_manager.raise_event(EventOnMoved(unit, x, y, teleport=teleport), unit)
-
-		
+	def _on_enter_tile(self, unit, x, y):
 		prop = self.tiles[x][y].prop
 		if prop:
 			if unit.is_player_controlled:
@@ -637,25 +660,12 @@ class Level(object):
 		while i <= unit.radius:
 			j = -unit.radius
 			while j <= unit.radius:
-
-				cur_x = x + i
-				cur_y = y + j
-
-				if not self.is_coord_in_bounds(cur_x, cur_y):
+				can_occupy, is_chasm = self._check_point_can_stand(x + i, y + j, unit, check_unit)
+				if not can_occupy:
 					return False
-
-				if check_unit and self.get_unit_at(cur_x, cur_y) not in [None, unit]:
-					return False
-
-				# Only flyers can go over chasms
-				tile = self.tiles[cur_x][cur_y]
-				if tile.is_chasm and not unit.flying:
+				
+				if is_chasm:
 					chasms += 1
-
-				# Only burrowers can go through walls
-				if tile.is_wall() and not unit.burrowing:
-					if not self.tiles[cur_x][cur_y].can_fly:
-						return False
 
 				j += 1
 			i += 1
@@ -665,6 +675,24 @@ class Level(object):
 			return False
 
 		return True
+
+	def _check_point_can_stand(self, x, y, unit, check_unit):
+		if not self.is_coord_in_bounds(x, y):
+			return False, False
+
+		if check_unit and self.get_unit_at(x, y) not in [None, unit]:
+			return False, False
+
+		tile = self.tiles[x][y]
+		
+		# Wall / burrow check
+		if tile.is_wall() and not unit.burrowing and not tile.can_fly:
+			return False, False
+		
+		# Chasm check
+		is_chasm_for_unit = tile.is_chasm and not unit.flying
+		
+		return True, is_chasm_for_unit
 
 	def can_walk(self, x, y, check_unit=False):
 
@@ -681,59 +709,67 @@ class Level(object):
 		# Early out if the pather is surrounded by units and walls
 		# If the unit cannot move, we dont care how it should move
 		# Do not do this for cosmetic paths- they can step over units, and are infrequently called anyways
-		if not cosmetic and unit_penalty != 0:
-			boxed_in = True
-			for p in self.get_adjacent_points(start, filter_walkable=False):
-				if self.can_stand(p.x, p.y, pather):
-					boxed_in = False
-					break
-
-			if boxed_in:
-				return None
+		if not cosmetic and unit_penalty != 0 and self._is_boxed_in(start, pather):
+			return None
 
 		def path_func(xFrom, yFrom, xTo, yTo, userData):
-			# If the previous point is basically 'arrived', we dont need to check further points.
-			if pather.radius:
-				if distance(Point(xFrom, yFrom), target, diag=True) <= pather.radius + 1:
-					return 0.5
-
-			if not self.can_stand(xTo, yTo, pather, check_unit=False):
-				return False
-
-			# By default, all traversable tiles have cost 1.
-			# But various things can penalize this- units in the way, props on the ground
-			cost = 1.0
-
-
-			for i in range(-pather.radius, pather.radius+1):
-				for j in range(-pather.radius, pather.radius+1):
-
-					tile = self.tiles[xTo+i][yTo+j]
-					blocker_unit = tile.unit if tile.unit != pather else None
-			
-					if blocker_unit:
-						if blocker_unit.stationary:
-							cost += 12.5 * unit_penalty
-						else:
-							cost += unit_penalty
-					if not blocker_unit and tile.prop:
-							# player pathing avoids props unless prop is the target
-							if (isinstance(tile.prop, Portal) or isinstance(tile.prop, Shop)) and pythonize and not (xTo == target.x and yTo == target.y):
-								return False
-							# creatuers slight preference to avoid props
-							cost += 0.1
-			return cost
+			return self._calculate_path_node_cost(xFrom, yFrom, xTo, yTo, target, pather, unit_penalty, pythonize)
 
 		path = libtcod.path_new_using_function(self.width, self.height, path_func)
 		libtcod.path_compute(path, start.x, start.y, target.x, target.y)
+		
 		if pythonize:
-			ppath = []
-			for i in range(libtcod.path_size(path)):
-				x, y = libtcod.path_get(path, i)
-				ppath.append(Point(x, y))
-			libtcod.path_delete(path)
-			return ppath
+			return self._convert_path_to_points(path)
 		return path
+
+	def _is_boxed_in(self, start, pather):
+		for p in self.get_adjacent_points(start, filter_walkable=False):
+			if self.can_stand(p.x, p.y, pather):
+				return False
+		return True
+
+	def _calculate_path_node_cost(self, xFrom, yFrom, xTo, yTo, target, pather, unit_penalty, pythonize):
+		# If the previous point is basically 'arrived', we dont need to check further points.
+		if pather.radius and distance(Point(xFrom, yFrom), target, diag=True) <= pather.radius + 1:
+			return 0.5
+
+		if not self.can_stand(xTo, yTo, pather, check_unit=False):
+			return False
+
+		# By default, all traversable tiles have cost 1.
+		# But various things can penalize this- units in the way, props on the ground
+		cost = 1.0
+		for i in range(-pather.radius, pather.radius+1):
+			for j in range(-pather.radius, pather.radius+1):
+				penalty = self._get_tile_cost_penalty(xTo + i, yTo + j, target, pather, unit_penalty, pythonize)
+				if penalty is False:
+					return False
+				cost += penalty
+		return cost
+
+	def _get_tile_cost_penalty(self, x, y, target, pather, unit_penalty, pythonize):
+		tile = self.tiles[x][y]
+		blocker_unit = tile.unit if tile.unit != pather else None
+
+		if blocker_unit:
+			return (12.5 * unit_penalty) if blocker_unit.stationary else unit_penalty
+		
+		if tile.prop:
+			# player pathing avoids props unless prop is the target
+			if (isinstance(tile.prop, (Portal, Shop))) and pythonize and not (x == target.x and y == target.y):
+				return False
+			# creatures slight preference to avoid props
+			return 0.1
+		
+		return 0.0
+
+	def _convert_path_to_points(self, path):
+		ppath = []
+		for i in range(libtcod.path_size(path)):
+			x, y = libtcod.path_get(path, i)
+			ppath.append(Point(x, y))
+		libtcod.path_delete(path)
+		return ppath
 
 	def advance(self, full_turn=False):
 		#self.advance_effects()
@@ -789,8 +825,7 @@ class Level(object):
 
 	def iter_frame(self, _mark_turn_end=False):
 
-		while self.can_advance_spells():
-			yield self.advance_spells()
+		yield from self._yield_advance_spells()
 
 		# An iterator representing the order of turns for all game objects
 		while True:
@@ -808,66 +843,74 @@ class Level(object):
 			# Cache unit list here to enforce summoning delay
 			turn_units = list(self.units)
 			for is_player_turn in [True, False]:
-				clouds = [cloud for cloud in self.clouds if cloud.owner.is_player_controlled == is_player_turn]
-				if clouds:
-					for cloud in clouds:
-						if cloud.is_alive:
-							cloud.advance()
-					while self.can_advance_spells():
-						yield self.advance_spells()
-
-				units = [unit for unit in turn_units if unit.is_player_controlled == is_player_turn]
-				random.shuffle(units)
-
-				for unit in units:
-					if not unit.is_alive():
-						continue
-
-					unit.pre_advance()
-
-					finished_advance = False
-					while not finished_advance:
-						if unit.is_player_controlled and not unit.is_stunned() and not self.requested_action:
-							self.is_awaiting_input = True
-							yield
-						
-						# Yield for 1 frame if stunned to prevent jarring time skip
-						if unit.is_player_controlled and unit.is_stunned():
-							yield
-
-						# Clear turn summary as soon as player chooses an action, before it is executed
-						# But group all things happening during stuns together
-						if unit.is_player_controlled and not unit.is_stunned():
-							self.turn_summary.clear()
-
-						finished_advance = unit.advance()
-
-						#yield
-						while self.can_advance_spells():
-							yield self.advance_spells()
-
-					# Advance buffs after advancing spells
-					unit.advance_buffs()
-
-					while self.can_advance_spells():
-						yield self.advance_spells()
-
-					self.frame_units_moved += 1
-					
-					# Yield if the current advance frame is aboive the advance time budget
-					if time.time() - self.frame_start_time > MAX_ADVANCE_TIME:
-						yield
+				yield from self._process_turn_side(turn_units, is_player_turn)
 
 			# Advance all props similtaneously
 			for prop in list(self.props):
 				prop.advance()
 
 			# In the unlikely event that that created effects, advance them
-			while self.can_advance_spells():
-				yield self.advance_spells()
+			yield from self._yield_advance_spells()
 
 			if not visual_mode:
 				yield True
+
+	def _yield_advance_spells(self):
+		while self.can_advance_spells():
+			yield self.advance_spells()
+
+	def _process_turn_side(self, turn_units, is_player_turn):
+		yield from self._process_turn_clouds(is_player_turn)
+
+		units = [unit for unit in turn_units if unit.is_player_controlled == is_player_turn]
+		random.shuffle(units)
+
+		for unit in units:
+			yield from self._process_unit_turn(unit)
+			
+			# Yield if the current advance frame is above the advance time budget
+			if time.time() - self.frame_start_time > MAX_ADVANCE_TIME:
+				yield
+
+	def _process_turn_clouds(self, is_player_turn):
+		clouds = [cloud for cloud in self.clouds if cloud.owner.is_player_controlled == is_player_turn]
+		if clouds:
+			for cloud in clouds:
+				if cloud.is_alive:
+					cloud.advance()
+			yield from self._yield_advance_spells()
+
+	def _process_unit_turn(self, unit):
+		if not unit.is_alive():
+			return
+
+		unit.pre_advance()
+
+		finished_advance = False
+		while not finished_advance:
+			if unit.is_player_controlled and not unit.is_stunned() and not self.requested_action:
+				self.is_awaiting_input = True
+				yield
+			
+			# Yield for 1 frame if stunned to prevent jarring time skip
+			if unit.is_player_controlled and unit.is_stunned():
+				yield
+
+			# Clear turn summary as soon as player chooses an action, before it is executed
+			# But group all things happening during stuns together
+			if unit.is_player_controlled and not unit.is_stunned():
+				self.turn_summary.clear()
+
+			finished_advance = unit.advance()
+
+			yield from self._yield_advance_spells()
+
+		# Advance buffs after advancing spells
+		unit.advance_buffs()
+
+		yield from self._yield_advance_spells()
+
+		self.frame_units_moved += 1
 
 
 	def get_unit_at(self, x, y):
@@ -886,39 +929,41 @@ class Level(object):
 		while candidates:
 			candidate = candidates.pop()
 			unit = self.get_unit_at(candidate.x, candidate.y)
-			if unit and unit not in unit_group:
+			
+			if not unit or unit in unit_group:
+				continue
 
-				skip = False
+			if not self._is_unit_valid_for_group(unit, avoid_tags, required_tags, ignored_units, check_hostile, check_friendly):
+				continue
 
-				if unit in ignored_units:
-					continue
+			unit_group.add(unit)
+			if num_targets > -1 and len(unit_group) >= num_targets:
+				break
 
-				for tag in required_tags:
-					if tag not in unit.tags:
-						skip = True
-
-				for tag in avoid_tags:
-					if tag in unit.tags:
-						skip = True
-
-				if skip:
-					continue
-
-				if check_hostile and not are_hostile(check_hostile, unit):
-					continue
-
-				if check_friendly and are_hostile(check_friendly, unit):
-					continue
-
-				if num_targets > -1 and len(unit_group) >= num_targets:
-					break
-
-				unit_group.add(unit)
-
-				for p in self.get_adjacent_points(Point(unit.x, unit.y), filter_walkable=False):
-					candidates.add(p)
+			for p in self.get_adjacent_points(Point(unit.x, unit.y), filter_walkable=False):
+				candidates.add(p)
 
 		return list(unit_group)
+
+	def _is_unit_valid_for_group(self, unit, avoid_tags, required_tags, ignored_units, check_hostile, check_friendly):
+		if unit in ignored_units:
+			return False
+
+		for tag in required_tags:
+			if tag not in unit.tags:
+				return False
+
+		for tag in avoid_tags:
+			if tag in unit.tags:
+				return False
+
+		if check_hostile and not are_hostile(check_hostile, unit):
+			return False
+
+		if check_friendly and are_hostile(check_friendly, unit):
+			return False
+
+		return True
 
 	def get_summon_point(self, x, y, radius_limit=5, sort_dist=True, flying=False, diag=False):
 		options = list(self.get_points_in_ball(x, y, radius_limit, diag=diag))
@@ -1058,8 +1103,37 @@ class Level(object):
 			self.show_effect(p.x, p.y, dtype, minor=minor)
 
 	def get_points_in_line(self, start, end, two_pass=True, find_clear=False, no_diag=False, prng=random):
-		steep = abs(end.y - start.y) > abs(end.x - start.x);
+		start, end, steep, reverse = self._normalize_line(start, end)
 
+		dx = end.x - start.x
+		dy = abs(end.y - start.y)
+		
+		starting_err_vals = self._get_starting_err_vals(dx, find_clear)
+
+		for starting_err_val in starting_err_vals:
+			result = self._generate_line_points(start, end, dx, dy, steep, reverse, starting_err_val)
+
+			if two_pass:
+				for _ in range(2):
+					self.adjust_beam(result)
+
+			if find_clear and not self._is_line_clear(result):
+				continue
+
+			if reverse:
+				result.reverse()
+
+			if no_diag:
+				self._remove_diagonals(result, prng)
+
+			return result
+
+		# If we are looking for a clear path but none are clear return the default
+		assert(find_clear)
+		return []
+
+	def _normalize_line(self, start, end):
+		steep = abs(end.y - start.y) > abs(end.x - start.x)
 		# Orient the line so that it is going left to right with slope between 1 and -1
 		if steep:
 			start = Point(start.y, start.x)
@@ -1068,82 +1142,49 @@ class Level(object):
 		reverse = False
 		if start.x > end.x:
 			reverse = True
+			start, end = end, start
+		return start, end, steep, reverse
 
-			swap_temp = end
-			end = start
-			start = swap_temp
-
-		dx = end.x - start.x
-		dy = abs(end.y - start.y)
-		
+	def _get_starting_err_vals(self, dx, find_clear):
 		if not find_clear:
-			starting_err_vals = [dx / 2.0]
-		else:
-			starting_err_vals = list(range(dx+1))
-			starting_err_vals = sorted(starting_err_vals, key=lambda v: abs(v - (dx / 2.0)))
+			return [dx / 2.0]
+		
+		return sorted(range(dx+1), key=lambda v: abs(v - (dx / 2.0)))
 
-		for starting_err_val in starting_err_vals:
-			err = starting_err_val
+	def _generate_line_points(self, start, end, dx, dy, steep, reverse, starting_err_val):
+		err = starting_err_val
+		ystep = 1 if start.y < end.y else -1
+		y = start.y
 
-			ystep = 1 if start.y < end.y else -1
-			y = start.y
+		result = []
+		for x in range(start.x, end.x + 1):
+			next_point = Point(y, x) if steep else Point(x, y)
+			result.append(next_point)
 
-			result = []
-			if isinstance(start.x, float) or isinstance(end.x, float):
-				assert(False)
+			err = err - dy
+			if (not reverse and err < 0) or (reverse and err <= 0):
+				y += ystep
+				err += dx
+		return result
 
-			clear = True
-			for x in range(start.x, end.x + 1):
-				if not steep:
-					next_point = Point(x, y)
+	def _is_line_clear(self, result):
+		return all(self.is_point_in_bounds(p) and self.tiles[p.x][p.y].can_see for p in result)
+
+	def _remove_diagonals(self, result, prng):
+		insertions = []
+		for i in range(len(result)-1):
+			p = result[i]
+			q = result[i+1]
+			if p.x != q.x and p.y != q.y:
+				if prng.random() > .5:
+					insertions.append((Point(p.x, q.y), i))
 				else:
-					next_point = Point(y, x)
+					insertions.append((Point(q.x, p.y), i))
 
-				result.append(next_point)
-
-
-				err = err - dy
-				if (not reverse and err < 0) or (reverse and err <= 0):
-					y += ystep
-					err += dx
-
-			if find_clear and not clear:
-				continue
-
-			if two_pass:
-				for i in range(2):
-					self.adjust_beam(result)
-
-			if find_clear:
-				valid = all(self.is_point_in_bounds(p) and self.tiles[p.x][p.y].can_see for p in result)
-				if not valid:
-					continue
-
-			if reverse:
-				result.reverse()
-
-			if no_diag:
-				insertions = []
-				for i in range(len(result)-1):
-					p = result[i]
-					q = result[i+1]
-					if p.x != q.x and p.y != q.y:
-						if prng.random() > .5:
-							insertions.append((Point(p.x, q.y), i))
-						else:
-							insertions.append((Point(q.x, p.y), i))
-
-				insert_num = 0
-				for new_point, index in insertions:
-					result.insert(insert_num + index, new_point)
-					insert_num += 1
-
-			return result
-
-		# If we are looking for a clear path but none are clear return the default
-		assert(find_clear)
-		return []
-		#return self.get_points_in_line(start, end, find_clear=False)
+		insert_num = 0
+		for new_point, index in insertions:
+			result.insert(insert_num + index, new_point)
+			insert_num += 1
 
 	def set_default_resistances(self, unit):
 
@@ -1199,70 +1240,70 @@ class Level(object):
 			obj.level_id = self.level_id
 
 		if isinstance(obj, Unit):
-			self.event_manager.raise_event(EventOnUnitPreAdded(obj), obj)
-
-			if obj.max_hp <= 1:
-				obj.max_hp = 1
-
-			if not obj.cur_hp:
-				obj.cur_hp = obj.max_hp
-				assert(obj.cur_hp > 0)
-				
-			
-			for i in range(-obj.radius, obj.radius+1):
-				for j in range(-obj.radius, obj.radius+1):
-					cur_x = x + i
-					cur_y = y + j
-
-					if self.tiles[cur_x][cur_y].unit is not None:
-						print("Cannot add %s at %s, already has %s" % (obj.name, str((x, y)), self.tiles[cur_x][cur_y].unit.name))
-						assert(self.tiles[cur_x][cur_y].unit is None)
-
-					self.tiles[cur_x][cur_y].unit = obj
-
-			# Hack- allow improper adding in monsters.py
-			for spell in obj.spells:
-				spell.caster = obj
-				spell.owner = obj
-
-			self.set_default_resistances(obj)
-
-			for buff in obj.buffs[:]:
-				# Apply unapplied buffs- these can come from Content on new units
-				could_apply = buff.apply(obj) != ABORT_BUFF_APPLY
-
-				# Remove buffs which cannot be applied (happens with stun + clarity potentially)
-				if not could_apply:
-					obj.buffs.remove(obj)
-
-				# Monster buffs are all passives
-				if not obj.is_player_controlled:
-					buff.buff_type = BUFF_TYPE_PASSIVE
-
-			self.units.append(obj)
-			self.event_manager.raise_event(EventOnUnitAdded(obj), obj)
-
-			obj.ever_spawned = True
-
+			self._add_unit(obj, x, y)
 		elif isinstance(obj, Cloud):
-
-			# kill any existing clouds
-			cur_cloud = self.tiles[x][y].cloud 
-			if cur_cloud is not None:
-
-				if cur_cloud.can_be_replaced_by(obj):
-					cur_cloud.kill()
-				else:
-					return
-
-			self.tiles[x][y].cloud = obj
-			self.clouds.append(obj)
-
+			self._add_cloud(obj, x, y)
 		elif isinstance(obj, Prop):
 			self.add_prop(obj, x, y)
-
 		else:
 			assert(False) # Unknown obj type
+
+	def _add_unit(self, obj, x, y):
+		self.event_manager.raise_event(EventOnUnitPreAdded(obj), obj)
+
+		self._setup_unit_stats_and_spells(obj, x, y)
+		self.set_default_resistances(obj)
+		self._apply_unit_buffs(obj)
+
+		self.units.append(obj)
+		self.event_manager.raise_event(EventOnUnitAdded(obj), obj)
+		obj.ever_spawned = True
+
+	def _setup_unit_stats_and_spells(self, obj, x, y):
+		if obj.max_hp <= 1:
+			obj.max_hp = 1
+
+		if not obj.cur_hp:
+			obj.cur_hp = obj.max_hp
+			assert(obj.cur_hp > 0)
+			
+		for i in range(-obj.radius, obj.radius+1):
+			for j in range(-obj.radius, obj.radius+1):
+				cur_x, cur_y = x + i, y + j
+				if self.tiles[cur_x][cur_y].unit is not None:
+					print("Cannot add %s at %s, already has %s" % (obj.name, str((x, y)), self.tiles[cur_x][cur_y].unit.name))
+					assert(self.tiles[cur_x][cur_y].unit is None)
+				self.tiles[cur_x][cur_y].unit = obj
+
+		# Hack- allow improper adding in monsters.py
+		for spell in obj.spells:
+			spell.caster = obj
+			spell.owner = obj
+
+	def _apply_unit_buffs(self, obj):
+		for buff in obj.buffs[:]:
+			# Apply unapplied buffs- these can come from Content on new units
+			could_apply = buff.apply(obj) != ABORT_BUFF_APPLY
+
+			# Remove buffs which cannot be applied (happens with stun + clarity potentially)
+			if not could_apply:
+				obj.buffs.remove(obj)
+
+			# Monster buffs are all passives
+			if not obj.is_player_controlled:
+				buff.buff_type = BUFF_TYPE_PASSIVE
+
+	def _add_cloud(self, obj, x, y):
+		# kill any existing clouds
+		cur_cloud = self.tiles[x][y].cloud 
+		if cur_cloud is not None:
+			if cur_cloud.can_be_replaced_by(obj):
+				cur_cloud.kill()
+			else:
+				return
+
+		self.tiles[x][y].cloud = obj
+		self.clouds.append(obj)
 
 	def remove_obj(self, obj):
 		if isinstance(obj, Unit):
@@ -1330,157 +1371,143 @@ class Level(object):
 			return False
 
 	def deal_damage(self, x, y, amount, damage_type, source, flash=True):
-
-		# Auto make effects if none were already made
 		if flash:
-			effect = Effect(x, y, damage_type.color, Color(0, 0, 0), 12)
-			if amount == 0:
-				effect.minor = True
-			self.effects.append(effect)
+			self._show_damage_flash(x, y, amount, damage_type)
 
 		cloud = self.tiles[x][y].cloud
 		if cloud and amount > 0:
 			cloud.on_damage(damage_type)
 
 		unit = self.get_unit_at(x, y)
-		if not unit:
-			return 0
-		if not unit.is_alive():
+		if not unit or not unit.is_alive():
 			return 0
 
-		# Raise pre damage event (for conversions)
+		# Apply resistances and raise pre-damage event
 		orig_amount = amount
+		amount = self._apply_resistances(unit, amount, damage_type)
+		self.event_manager.raise_event(EventOnPreDamaged(unit, orig_amount, amount, damage_type, source), unit)
 
-		# Factor in shields and resistances after raising the raw pre damage event
-		resist = unit.resists.get(damage_type, 0)
-
-		# Cap effective resists at 100- shenanigans ensue if we do not
-		resist = min(resist, 100)
-
-		if resist:
-			multiplier = (100 - resist) / 100.0
-			amount = int(math.ceil(amount * multiplier))
-
-		pre_damage_event = EventOnPreDamaged(unit, orig_amount, amount, damage_type, source)
-		self.event_manager.raise_event(pre_damage_event, unit)
-
-		# Logging strings
-		unit_log_name = unit.name.replace(' ', '_')
-
-		if self.player_unit:
-			if unit.is_player_controlled:
-				unit_log_color = 'wizard'
-			elif not are_hostile(unit, self.player_unit):
-				unit_log_color = 'ally'
-			else:
-				unit_log_color = 'enemy'
-		else:
-			unit_log_color = 'enemy'
-
-		source_str = "%s %s" % (source.owner.name, source.name) if source.owner else source.name
-		if source.owner:
-			if self.player_unit:
-				if source.owner.is_player_controlled:
-					source_color = 'wizard'
-				elif not are_hostile(source.owner, self.player_unit):
-					source_color = 'ally'
-				else:
-					source_color = 'enemy'
-			else:
-				source_color = 'enemy'
-					
-			source_owner_str = "[%s:%s]" % (source.owner.name.replace(' ', '_'), source_color)			
-		
+		# Handle shields
 		if amount > 0 and unit.shields > 0:
-			unit.shields = unit.shields - 1
-			self.combat_log.debug("[%s:%s] blocked [%d_%s:%s] damage from %s" % (unit_log_name, unit_log_color, amount, damage_type.name, damage_type.name, source_str))
-			self.show_effect(unit.x, unit.y, Tags.Shield_Expire)
-			evt = EventOnShieldRemoved(unit)
-			self.event_manager.raise_event(evt)		
-			return 0
+			if self._handle_shields(unit, amount, damage_type, source):
+				return 0
 
-		# Cap damage to current hp, cap healing to missing hp
-		if amount > 0:
-			amount = min(amount, unit.cur_hp)
-		elif amount < 0:
-			amount = max(amount, unit.cur_hp - unit.max_hp)
-
-		unit.cur_hp = unit.cur_hp - amount
-
-		unit_str = "[%s:%s]" % (unit_log_name, unit_log_color)
-		dmg_str = "[%d_%s:%s]" % (amount, damage_type.name, damage_type.name)
-
-		is_temp_buff = isinstance(source, Buff) and source.buff_type in (BUFF_TYPE_BLESS, BUFF_TYPE_CURSE)
+		# Cap damage/healing and update HP
+		amount = self._cap_amount(unit, amount)
+		unit.cur_hp -= amount
 
 		# Logging
-		if amount > 0:
-			# Case 1, damage by spells or buffs with owners
-			if source.owner and not is_temp_buff:
-				self.combat_log.debug("%s deals %s damage to %s with %s" % (source_owner_str, dmg_str, unit_str, source.name))
+		self._log_damage(unit, amount, damage_type, source)
 
-			# Case 2, damage by spells or buffs without owners (aka: storm clouds, poison, ect)
-			else:
-				self.combat_log.debug("%s takes %s damage from %s" % (unit_str, dmg_str, source.name))
-		
-		elif amount < 0:
-			if not is_temp_buff:
-				self.combat_log.debug("%s heals %s for [%d:heal] with %s" % (source_owner_str, unit_str, -amount, source.name))
-			else:
-				self.combat_log.debug("%s is healed for [%d:heal] from %s" % (unit_str, -amount, source.name))
-
-		# Processing
+		# Statistics and Events
 		if amount < 0:
-			evt = EventOnHealed(unit, amount, source)
-			self.event_manager.raise_event(evt, unit)
-
+			self.event_manager.raise_event(EventOnHealed(unit, amount, source), unit)
 		elif amount > 0:
-			# Record damage sources when a player unit exists (aka not in unittests)
-			if self.player_unit:
-				# Enemy
-				if are_hostile(unit, self.player_unit):
-					key = source.name
-					if source.owner and source.owner.source and not (isinstance(source, Buff) and source.buff_type == BUFF_TYPE_CURSE):
-						key = source.owner.name
-
-					self.damage_dealt_sources[key] += amount
-					self.turn_summary.damage_dealt[key] += amount
-				# Ally/Self
-				else:
-					if isinstance(source, Buff) and source.buff_type == BUFF_TYPE_CURSE:
-						key = source.name
-					elif source.owner:
-						key = source.owner.name
-					else:
-						key = source.name	
-					
-					# Self
-					if unit == self.player_unit:
-						self.damage_taken_sources[key] += amount
-						self.turn_summary.self_damage_taken[key] += amount
-					# Ally
-					else:
-						self.turn_summary.ally_damage_taken[key] += amount
-	
-
+			self._record_damage_stats(unit, amount, source)
 			damage_event = EventOnDamaged(unit, amount, damage_type, source)
 			self.event_manager.raise_event(damage_event, unit)
-		
-			if (unit.cur_hp <= 0):
-				unit.kill(damage_event = damage_event)			
+			
+			if unit.cur_hp <= 0:
+				unit.kill(damage_event=damage_event)
 
-				if (unit.cur_hp <= 0):
-					unit.kill(damage_event = damage_event)			
-				
-			if (unit.cur_hp > unit.max_hp):
-				unit.cur_hp = unit.max_hp
-		# set amount to 0 if there is no unit- ie, if an empty tile or dead unit was hit
-		else:
-			amount = 0
-
-		if (unit.cur_hp > unit.max_hp):
-			unit.cur_hp = unit.max_hp
-
+		# Final HP cleanup
+		unit.cur_hp = min(unit.cur_hp, unit.max_hp)
 		return amount
+
+	def _show_damage_flash(self, x, y, amount, damage_type):
+		effect = Effect(x, y, damage_type.color, Color(0, 0, 0), 12)
+		if amount == 0:
+			effect.minor = True
+		self.effects.append(effect)
+
+	def _apply_resistances(self, unit, amount, damage_type):
+		resist = min(unit.resists.get(damage_type, 0), 100)
+		if resist:
+			multiplier = (100 - resist) / 100.0
+			return int(math.ceil(amount * multiplier))
+		return amount
+
+	def _handle_shields(self, unit, amount, damage_type, source):
+		unit.shields -= 1
+		unit_log_name = unit.name.replace(' ', '_')
+		unit_log_color = self._get_unit_log_color(unit)
+		source_str = self._get_source_str(source)
+		
+		self.combat_log.debug("[%s:%s] blocked [%d_%s:%s] damage from %s" % 
+							 (unit_log_name, unit_log_color, amount, damage_type.name, damage_type.name, source_str))
+		
+		self.show_effect(unit.x, unit.y, Tags.Shield_Expire)
+		self.event_manager.raise_event(EventOnShieldRemoved(unit))		
+		return True
+
+	def _cap_amount(self, unit, amount):
+		if amount > 0:
+			return min(amount, unit.cur_hp)
+		elif amount < 0:
+			return max(amount, unit.cur_hp - unit.max_hp)
+		return 0
+
+	def _get_source_str(self, source):
+		return "%s %s" % (source.owner.name, source.name) if source.owner else source.name
+
+	def _log_damage(self, unit, amount, damage_type, source):
+		unit_str = "[%s:%s]" % (unit.name.replace(' ', '_'), self._get_unit_log_color(unit))
+		dmg_str = "[%d_%s:%s]" % (abs(amount), damage_type.name, damage_type.name)
+		source_owner_str = self._get_source_owner_str(source)
+		is_temp_buff = isinstance(source, Buff) and source.buff_type in (BUFF_TYPE_BLESS, BUFF_TYPE_CURSE)
+
+		if amount > 0:
+			if source.owner and not is_temp_buff:
+				self.combat_log.debug("%s deals %s damage to %s with %s" % (source_owner_str, dmg_str, unit_str, source.name))
+			else:
+				self.combat_log.debug("%s takes %s damage from %s" % (unit_str, dmg_str, source.name))
+		elif amount < 0:
+			heal_str = "[%d:heal]" % (-amount)
+			if not is_temp_buff and source.owner:
+				self.combat_log.debug("%s heals %s for %s with %s" % (source_owner_str, unit_str, heal_str, source.name))
+			else:
+				self.combat_log.debug("%s is healed for %s from %s" % (unit_str, heal_str, source.name))
+
+	def _get_source_owner_str(self, source):
+		if not source.owner:
+			return ""
+		
+		color = 'enemy'
+		if self.player_unit:
+			if source.owner.is_player_controlled:
+				color = 'wizard'
+			elif not are_hostile(source.owner, self.player_unit):
+				color = 'ally'
+		
+		return "[%s:%s]" % (source.owner.name.replace(' ', '_'), color)
+
+	def _record_damage_stats(self, unit, amount, source):
+		if not self.player_unit:
+			return
+
+		if are_hostile(unit, self.player_unit):
+			key = self._get_damage_dealt_key(source)
+			self.damage_dealt_sources[key] += amount
+			self.turn_summary.damage_dealt[key] += amount
+		else:
+			key = self._get_damage_taken_key(source)
+			if unit == self.player_unit:
+				self.damage_taken_sources[key] += amount
+				self.turn_summary.self_damage_taken[key] += amount
+			else:
+				self.turn_summary.ally_damage_taken[key] += amount
+
+	def _get_damage_dealt_key(self, source):
+		if source.owner and source.owner.source and not (isinstance(source, Buff) and source.buff_type == BUFF_TYPE_CURSE):
+			return source.owner.name
+		return source.name
+
+	def _get_damage_taken_key(self, source):
+		if isinstance(source, Buff) and source.buff_type == BUFF_TYPE_CURSE:
+			return source.name
+		if source.owner:
+			return source.owner.name
+		return source.name
 
 	def flash(self, x, y, color):
 		self.effects.append(Effect(x, y, color, Color(0, 0, 0), 12))
@@ -1492,26 +1519,23 @@ class Level(object):
 		self.effects.append(effect)
 
 	def show_path_effect(self, start, finish, effect_tag, fill_color=Color(0, 0, 0), minor=False, straight=False, inclusive=True):
+		path = self._get_effect_path(start, finish, straight, inclusive)
 
+		for i, p in enumerate(path):
+			cur_tag = effect_tag[i % len(effect_tag)] if isinstance(effect_tag, list) else effect_tag
+			self.show_effect(p.x, p.y, cur_tag, fill_color, minor)
+
+	def _get_effect_path(self, start, finish, straight, inclusive):
 		unit = Unit()
 		unit.can_fly = True
 		path = self.find_path(start, finish, unit, pythonize=True, cosmetic=True)
 		if straight or not path:
 			path = self.get_points_in_line(start, finish)
 
-		if not inclusive:
+		if not inclusive and path:
 			path = path[0:-1]
-
-		i = 0
-		for p in path:
-			if isinstance(effect_tag, list):
-				i += 1
-				cur_tag = effect_tag[i % len(effect_tag)]
-			else:
-				cur_tag = effect_tag
-
-			self.show_effect(p.x, p.y, cur_tag, fill_color, minor)
-
+		
+		return path
 
 	def leap_effect(self, x, y, color, unit):
 		effect = Effect(x, y, Tags.Leap.color, color, 12)
