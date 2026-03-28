@@ -290,7 +290,7 @@ class Buff(object):
 	def deal_conversion_damage(self, evt, mult, dest_dtype):
 		if not evt.unit.is_alive():
 			return
-		for i in range(6):
+		for _ in range(6):
 			yield
 		damage = round(mult * evt.damage)
 		if damage > 0:

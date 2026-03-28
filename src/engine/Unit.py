@@ -522,7 +522,7 @@ class Unit(object):
 
 	def _handle_buff_stacking(self, buff, duration):
 		def same_buff(b1, b2):
-			return b1.name == b2.name and type(b1) == type(b2)
+			return b1.name == b2.name and type(b1) is type(b2)
 
 		existing = [b for b in self.buffs if same_buff(b, buff)]
 		if existing:

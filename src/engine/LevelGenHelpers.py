@@ -42,14 +42,14 @@ def walls_to_chasms(levelgen):
 	num_chasms = levelgen.random.choice([1, 1, 1, 2, 3, 4, 6, 7, 10, 15, 40, 40, 40, 40])
 	level_logger.debug("Wallchasms: %d" % num_chasms)
 
-	for i in range(num_chasms):
+	for _ in range(num_chasms):
 		choices = [t for t in level.iter_tiles() if not t.can_see]
 		if not choices:
 			break
 
 		start_point = levelgen.random.choice(choices)
 		choices = [start_point]
-		for i in range(levelgen.random.randint(10, 100)):
+		for _ in range(levelgen.random.randint(10, 100)):
 
 			if not choices:
 				break
@@ -229,7 +229,7 @@ def squares(levelgen):
 	level_logger.debug("Squares: s%d n%d (%s)" % (max_size, num, mode))
 
 	border = True
-	for i in range(num):
+	for _ in range(num):
 
 		x = levelgen.random.randint(0, levelgen.level.size - max_size)
 		y = levelgen.random.randint(0, levelgen.level.size - max_size)
@@ -263,7 +263,6 @@ def bisymmetry(levelgen):
 	# Which axis does the symmetry come from
 	axis = levelgen.random.choice(['x', 'y'])
 
-	ideal_floors = levelgen.level.size*levelgen.level.size // 4
 
 	mirror = levelgen.random.choice([True, False])
 
@@ -318,13 +317,13 @@ def lumps(levelgen, num_lumps=None, space_size=None):
 
 	level_logger.debug("Lumps: %d %d (%s)" % (num_lumps, space_size, mode))
 
-	for i in range(num_lumps):
+	for _ in range(num_lumps):
 
 		start_point = Point(levelgen.random.randint(0, levelgen.level.size-1), levelgen.random.randint(0, levelgen.level.size-1))
 		candidates = [start_point]
 		chosen = set()
 
-		for j in range(space_size):
+		for _ in range(space_size):
 			cur_point = levelgen.random.choice(candidates)
 			candidates.remove(cur_point)
 
@@ -393,7 +392,7 @@ def paths(levelgen, num_points=None):
 	levelgen.random.shuffle(all_points)
 
 	start_points = []
-	for i in range(num_points):
+	for _ in range(num_points):
 		start_points.append(all_points.pop())
 
 	options = []
@@ -461,12 +460,12 @@ def conway(levelgen):
 	def depopulate(x, y):
 		level.make_floor(x, y)
 
-	for i in range(n):
+	for _ in range(n):
 		grid = {}
 
 		for x in range(levelgen.level.size):
 			for y in range(levelgen.level.size):
-				num_adj = len(list(p for p in level.get_points_in_ball(x, y, 1, diag=True) if populated(p.x, p.y)))
+				num_adj = len([p for p in level.get_points_in_ball(x, y, 1, diag=True) if populated(p.x, p.y)])
 				if populated(x, y):
 					if num_adj <= 2:
 						grid[x, y] = False

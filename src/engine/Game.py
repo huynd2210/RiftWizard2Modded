@@ -34,7 +34,7 @@ def continue_game(filename=None):
 			game = pickle.load(savefile)
 			
 			if getattr(game, 'build_compat_num', 0) != BUILD_NUM:
-				raise Exception("Error: Incompatible save file.")
+				raise RuntimeError("Error: Incompatible save file.")
 			game.on_loaded(filename)
 
 			return game
@@ -51,7 +51,7 @@ def continue_game(filename=None):
 			# Setup up logging (and other systems that needs to be reset on load)
 			game.on_loaded(filename)
 			if getattr(game, 'build_compat_num', 0) != BUILD_NUM:
-				raise Exception("Error: Incompatible save file.")
+				raise RuntimeError("Error: Incompatible save file.")
 			return game
 
 def abort_game():
@@ -64,7 +64,6 @@ def abort_game():
 				os.remove(filename)
 
 class Game():
-#	cur_game = None
 
 	def save_game(self, filename=None):
 		main_save = False
@@ -215,9 +214,9 @@ class Game():
 
 
 		self.level_seeds = {}
-		for i in range(26):
+		for difficulty_idx in range(26):
 			seeds_per_difficulty = 12
-			self.level_seeds[i] = [random.random() for i in range(seeds_per_difficulty)]
+			self.level_seeds[difficulty_idx] = [random.random() for _ in range(seeds_per_difficulty)]
 
 		self.mutators = mutators
 		if not self.mutators:
@@ -295,7 +294,7 @@ class Game():
 	def get_seeds(self, difficuty):
 		# Just return ranndom seeds for levels above 25
 		if difficuty > 25:
-			return [random.random() for i in range(10)]
+			return [random.random() for _ in range(10)]
 		return list(self.level_seeds[difficuty])
 
 	def subscribe_mutators(self):
@@ -535,7 +534,7 @@ class Game():
 			
 			pr.enable()
 
-		advanced = self.cur_level.advance()
+		self.cur_level.advance()
 		if not self.cur_level.active_spells:
 			self.check_triggers()
 		
@@ -560,10 +559,9 @@ class Game():
 		
 		# Level victory
 		# You win if every unit is friendly and you have hitpoints
-		if all([u.team == TEAM_PLAYER for u in self.cur_level.units]) and self.p1.cur_hp > 0:
+		if all(u.team == TEAM_PLAYER for u in self.cur_level.units) and self.p1.cur_hp > 0:
 				
 			if not self.has_granted_xp:
-				#self.p1.xp += 3
 				self.has_granted_xp = True
 				self.victory_evt = True
 				self.finalize_level(victory=True)
@@ -645,10 +643,4 @@ class Game():
 		self.cur_level.cur_portal = None
 
 	def can_fast_forward(self):
-		return self.cur_level.can_fast_forward()
-
-#def new_game():
-#	Game.cur_game = Game()
-#	return Game.cur_game
-
-# todo- load_game, ect
+		return self.cur_level.can_fast_forward()
