@@ -7,34 +7,39 @@ level_logger.setLevel(logging.DEBUG)
 level_logger.propagate = False
 
 def expand_floor(levelgen):
-
 	level = levelgen.level
+	invert, chasm, chance = _get_expand_floor_config(levelgen, level)
+
+	level_logger.debug("Floor Exp: %.1f" % chance)
 
 	floor_tiles = [t for t in level.iter_tiles() if t.can_walk]
 	blocked_tiles = [t for t in level.iter_tiles() if not t.can_walk]
+	tiles = blocked_tiles if invert else floor_tiles
+	
+	_expand_tiles(level, levelgen, tiles, chance, invert, chasm)
 
+def _get_expand_floor_config(levelgen, level):
+	floor_tiles = [t for t in level.iter_tiles() if t.can_walk]
+	blocked_tiles = [t for t in level.iter_tiles() if not t.can_walk]
 	invert = len(floor_tiles) > len(blocked_tiles) 
 
 	chasm = False
 	if invert:
 		chasm = levelgen.random.choice([True, False])
 
-
 	chance = levelgen.random.choice([.05, .1, .3, .5])
+	return invert, chasm, chance
 
-	level_logger.debug("Floor Exp: %.1f" % chance)
-
-	tiles = blocked_tiles if invert else floor_tiles
+def _expand_tiles(level, levelgen, tiles, chance, invert, chasm):
 	for t in tiles:
 		for p in level.get_points_in_ball(t.x, t.y, 1, diag=True):
 			if levelgen.random.random() < chance:
 				if invert:
 					level.make_wall(p.x, p.y)
+				elif chasm:
+					level.make_chasm(p.x, p.y)
 				else:
-					if chasm:
-						level.make_chasm(p.x, p.y)
-					else:
-						level.make_floor(p.x, p.y)
+					level.make_floor(p.x, p.y)
 
 # Randomly convert some number of walls to chasms
 def walls_to_chasms(levelgen):
@@ -110,22 +115,30 @@ def grid(levelgen, stagger=None, chance=None):
 	if invert:
 		chasm = levelgen.random.choice([True, False])
 
-	modestr = 'floor' if not invert else 'chasm' if chasm else 'wall'
+	if not invert:
+		modestr = 'floor'
+	elif chasm:
+		modestr = 'chasm'
+	else:
+		modestr = 'wall'
 	level_logger.debug("Grid: %d, %.2f, (%s)" % (stagger, chance, modestr))
 
 	for i in range(levelgen.level.width):
 		for j in range(levelgen.level.height):
-			p = Point(i, j)
-			if levelgen.random.random() > chance:
-				continue
-			if (i % stagger) == (j % stagger) == 0:
-				if invert:
-					level.make_wall(p.x, p.y)
-				else:
-					if chasm:
-						level.make_chasm(p.x, p.y)
-					else:
-						level.make_floor(p.x, p.y)
+			_process_grid_tile(levelgen, i, j, stagger, chance, invert, chasm)
+
+def _process_grid_tile(levelgen, i, j, stagger, chance, invert, chasm):
+	level = levelgen.level
+	p = Point(i, j)
+	if levelgen.random.random() > chance:
+		return
+	if (i % stagger) == (j % stagger) == 0:
+		if invert:
+			level.make_wall(p.x, p.y)
+		elif chasm:
+			level.make_chasm(p.x, p.y)
+		else:
+			level.make_floor(p.x, p.y)
 
 
 def is_in_rect(i, j, border_size, level):
@@ -150,9 +163,7 @@ def is_in_diamond(i, j, border_size, level):
 	radius = halfsize - border_size + 4
 	return dist < radius
 
-def border(levelgen, force_chasm=False, force_wall=False, size=None, force_rect=False):
-	level = levelgen.level
-
+def _get_border_config(levelgen, force_chasm, force_wall, size, force_rect):
 	if size is None:
 		size = levelgen.random.randint(1, 6)
 
@@ -165,14 +176,19 @@ def border(levelgen, force_chasm=False, force_wall=False, size=None, force_rect=
 	test = levelgen.random.choice([is_in_rect, is_in_circle, is_in_diamond])
 	if force_rect:
 		test = is_in_rect
+	
+	return size, chasm, test
+
+def border(levelgen, force_chasm=False, force_wall=False, size=None, force_rect=False):
+	level = levelgen.level
+
+	size, chasm, test = _get_border_config(levelgen, force_chasm, force_wall, size, force_rect)
 
 	level_logger.debug("Border: %d (%s, %s)" % (size, 'c' if chasm else 'w', test.__name__))
 
 	for i in range(levelgen.level.width):
 		for j in range(levelgen.level.height):
-
-			do = not test(i, j, size, levelgen.level)
-			if do:
+			if not test(i, j, size, levelgen.level):
 				if not chasm:
 					level.make_wall(i, j)
 				else:
@@ -182,20 +198,20 @@ def border(levelgen, force_chasm=False, force_wall=False, size=None, force_rect=
 def white_noise(levelgen):
 	level = levelgen.level
 	chance = levelgen.random.choice([.05, .1, .2, .3])
+	mode = _get_white_noise_mode(levelgen, level)
 
+	level_logger.debug("White Noise: %.2f (%s)" % (chance, mode))
+	_apply_white_noise(level, levelgen, chance, mode)
+
+def _get_white_noise_mode(levelgen, level):
 	floor_tiles = [t for t in level.iter_tiles() if t.can_walk]
 	blocked_tiles = [t for t in level.iter_tiles() if not t.can_walk]
 
 	if len(floor_tiles) > len(blocked_tiles):
-		if levelgen.random.choice([True, False]):
-			mode = 'chasm'
-		else:
-			mode = 'wall'
-	else:
-		mode = 'floor'
+		return 'chasm' if levelgen.random.choice([True, False]) else 'wall'
+	return 'floor'
 
-	level_logger.debug("White Noise: %.2f (%s)" % (chance, mode))
-
+def _apply_white_noise(level, levelgen, chance, mode):
 	for t in level.iter_tiles():
 		if levelgen.random.random() < chance:
 			if mode == 'wall':
@@ -204,98 +220,82 @@ def white_noise(levelgen):
 				level.make_chasm(t.x, t.y)
 			elif mode == 'floor':
 				level.make_floor(t.x, t.y)
-			else:
-				assert(False)
 
 def squares(levelgen):
-	# TODO-
-	# Borders not always walls
-
 	level = levelgen.level
 	max_size = levelgen.random.randint(6, 10)
 	min_size = max_size // 2
 	num = levelgen.random.randint(4, 10)
-	floor_tiles = [t for t in level.iter_tiles() if t.can_walk]
-	blocked_tiles = [t for t in level.iter_tiles() if not t.can_walk]
-
-	if len(floor_tiles) > len(blocked_tiles):
-		if levelgen.random.choice([True, False]):
-			mode = 'chasm'
-		else:
-			mode = 'wall'
-	else:
-		mode = 'floor'
-
+	
+	mode = _get_squares_mode(levelgen, level)
 	level_logger.debug("Squares: s%d n%d (%s)" % (max_size, num, mode))
 
-	border = True
 	for _ in range(num):
-
 		x = levelgen.random.randint(0, levelgen.level.size - max_size)
 		y = levelgen.random.randint(0, levelgen.level.size - max_size)
 		w = levelgen.random.randint(min_size, max_size)
 		h = levelgen.random.randint(min_size, max_size)
-		for i in range(w):
-			for j in range(h):
-				cur_x = x + i
-				cur_y = y + j
-				if mode == 'wall':
-					level.make_wall(cur_x, cur_y)
-				elif mode == 'chasm':
-					level.make_chasm(cur_x, cur_y)
-				elif mode == 'floor':
-					level.make_floor(cur_x, cur_y)
-				else:
-					assert(False)
+		
+		_draw_square(level, x, y, w, h, mode)
+		_draw_square_border(level, x, y, w, h)
 
-		if border:
-			for i in range(w):
-				level.make_wall(x + i, y)
-				level.make_wall(x + i, y + h - 1)
-			for j in range(h):
-				level.make_wall(x, y + j)
-				level.make_wall(x + w - 1,  y + j)
+def _get_squares_mode(levelgen, level):
+	floor_tiles = [t for t in level.iter_tiles() if t.can_walk]
+	blocked_tiles = [t for t in level.iter_tiles() if not t.can_walk]
 
+	if len(floor_tiles) > len(blocked_tiles):
+		return 'chasm' if levelgen.random.choice([True, False]) else 'wall'
+	return 'floor'
+
+def _draw_square(level, x, y, w, h, mode):
+	for i in range(w):
+		for j in range(h):
+			cur_x, cur_y = x + i, y + j
+			if mode == 'wall':
+				level.make_wall(cur_x, cur_y)
+			elif mode == 'chasm':
+				level.make_chasm(cur_x, cur_y)
+			elif mode == 'floor':
+				level.make_floor(cur_x, cur_y)
+
+def _draw_square_border(level, x, y, w, h):
+	for i in range(w):
+		level.make_wall(x + i, y)
+		level.make_wall(x + i, y + h - 1)
+	for j in range(h):
+		level.make_wall(x, y + j)
+		level.make_wall(x + w - 1,  y + j)
+
+
+def _copy_tile(level, src_tile, dest_x, dest_y):
+	if src_tile.is_wall():
+		level.make_wall(dest_x, dest_y)
+	elif src_tile.is_floor():		
+		level.make_floor(dest_x, dest_y)
+	elif src_tile.is_chasm:
+		level.make_chasm(dest_x, dest_y)
 
 def bisymmetry(levelgen):
 	level = levelgen.level
-
-	# Which axis does the symmetry come from
 	axis = levelgen.random.choice(['x', 'y'])
-
-
 	mirror = levelgen.random.choice([True, False])
 
 	level_logger.debug("Bisymmetry (%s, %s)" % (axis, 'mirror' if mirror else 'flip'))
 
-	def get_src(i, j):
-		if axis == 'y':
-			return Point(i, j)
-		elif axis == 'x':
-			return Point(j, i)
-
-	# Returns the tile we will be copying x, y to
-	def get_tgt(x, y):
-		if mirror:
-			return Point(levelgen.level.size-x-1, levelgen.level.size-y-1)
-		if axis == 'y':
-			return Point(levelgen.level.size-x-1, y)
-		if axis == 'x' and not mirror:
-			return Point(x, levelgen.level.size-y-1)
-
-	for i in range((levelgen.level.size // 2)):
-		for j in range(levelgen.level.size):
-			
-			src_x, src_y = get_src(i, j)
+	size = level.size
+	for i in range(size // 2):
+		for j in range(size):
+			src_x, src_y = (j, i) if axis == 'x' else (i, j)
 			cur_tile = level.tiles[src_x][src_y]
-			tgt_x, tgt_y = get_tgt(src_x, src_y)
-
-			if cur_tile.is_wall():
-				level.make_wall(tgt_x, tgt_y)
-			if cur_tile.is_floor():		
-				level.make_floor(tgt_x, tgt_y)
-			if cur_tile.is_chasm:
-				level.make_chasm(tgt_x, tgt_y)
+			
+			if mirror:
+				dest_x, dest_y = size - src_x - 1, size - src_y - 1
+			elif axis == 'y':
+				dest_x, dest_y = size - src_x - 1, src_y
+			else: # axis == 'x' and not mirror
+				dest_x, dest_y = src_x, size - src_y - 1
+				
+			_copy_tile(level, cur_tile, dest_x, dest_y)
 
 def lumps(levelgen, num_lumps=None, space_size=None):
 	if num_lumps is None:
@@ -304,109 +304,90 @@ def lumps(levelgen, num_lumps=None, space_size=None):
 		space_size = levelgen.random.randint(10, 100)
 
 	level = levelgen.level
-
-	options = []
-	max_existing = 550
-	if len([t for t in level.iter_tiles() if not t.can_walk]) < max_existing:
-		options.append('wall')
-		options.append('chasm')
-	if len([t for t in level.iter_tiles() if t.is_floor()]) < max_existing:
-		options.append('floor')
-
-	mode = levelgen.random.choice(options)
-
+	mode = _get_lumps_mode(levelgen, level)
 	level_logger.debug("Lumps: %d %d (%s)" % (num_lumps, space_size, mode))
 
+	chosen = set()
 	for _ in range(num_lumps):
-
-		start_point = Point(levelgen.random.randint(0, levelgen.level.size-1), levelgen.random.randint(0, levelgen.level.size-1))
-		candidates = [start_point]
-		chosen = set()
-
-		for _ in range(space_size):
-			cur_point = levelgen.random.choice(candidates)
-			candidates.remove(cur_point)
-
-			chosen.add(cur_point)
-
-			for point in level.get_points_in_ball(cur_point.x, cur_point.y, 1):
-				if point not in candidates and point not in chosen:
-					candidates.append(point)
+		_select_lump_points(levelgen, level, space_size, chosen)
 
 	for p in chosen:
 		if mode == 'wall':
 			level.make_wall(p.x, p.y)
-		if mode == 'floor':
+		elif mode == 'floor':
 			level.make_floor(p.x, p.y)
-		if mode == 'chasm':
+		elif mode == 'chasm':
 			level.make_chasm(p.x, p.y)
+
+def _get_lumps_mode(levelgen, level):
+	options = []
+	max_existing = 550
+	if len([t for t in level.iter_tiles() if not t.can_walk]) < max_existing:
+		options.extend(['wall', 'chasm'])
+	if len([t for t in level.iter_tiles() if t.is_floor()]) < max_existing:
+		options.append('floor')
+	return levelgen.random.choice(options)
+
+def _select_lump_points(levelgen, level, space_size, chosen):
+	start_point = Point(levelgen.random.randint(0, levelgen.level.size-1), levelgen.random.randint(0, levelgen.level.size-1))
+	candidates = [start_point]
+
+	for _ in range(space_size):
+		if not candidates:
+			break
+		cur_point = levelgen.random.choice(candidates)
+		candidates.remove(cur_point)
+		chosen.add(cur_point)
+
+		for point in level.get_points_in_ball(cur_point.x, cur_point.y, 1):
+			if point not in candidates and point not in chosen:
+				candidates.append(point)
 
 def quads(levelgen):
 	level = levelgen.level
 	level_logger.debug("Quadrants")
-	for i in range(levelgen.level.size // 2):
-		for j in range(levelgen.level.size // 2):
+	half_size = levelgen.level.size // 2
+	for i in range(half_size):
+		for j in range(half_size):
 
 			cur_tile = level.tiles[i][j]
 
 			tgts = [
-				Point(i, j + levelgen.level.size // 2),
-				Point(i + levelgen.level.size // 2, j),
-				Point(i + levelgen.level.size // 2, j + levelgen.level.size // 2)
+				Point(i, j + half_size),
+				Point(i + half_size, j),
+				Point(i + half_size, j + half_size)
 			]
-			for tgt_x, tgt_y in tgts:
-				if cur_tile.is_wall():
-					level.make_wall(tgt_x, tgt_y)
-				if cur_tile.is_floor():		
-					level.make_floor(tgt_x, tgt_y)
-				if cur_tile.is_chasm:
-					level.make_chasm(tgt_x, tgt_y)
+			for p in tgts:
+				_copy_tile(level, cur_tile, p.x, p.y)
 
 def radialquads(levelgen):
 	level = levelgen.level
 	level_logger.debug("Radial Quadrants")
-	for i in range(levelgen.level.size // 2):
-		for j in range(levelgen.level.size // 2):
+	size = levelgen.level.size
+	for i in range(size // 2):
+		for j in range(size // 2):
 
 			cur_tile = level.tiles[i][j]
 
 			tgts = [
-				Point(i, levelgen.level.size - j - 1),
-				Point(levelgen.level.size - i - 1, j),
-				Point(levelgen.level.size - i - 1, levelgen.level.size - j - 1)
+				Point(i, size - j - 1),
+				Point(size - i - 1, j),
+				Point(size - i - 1, size - j - 1)
 			]
 
-			for tgt_x, tgt_y in tgts:
-				if cur_tile.is_wall():
-					level.make_wall(tgt_x, tgt_y)
-				if cur_tile.is_floor():		
-					level.make_floor(tgt_x, tgt_y)
-				if cur_tile.is_chasm:
-					level.make_chasm(tgt_x, tgt_y)
+			for p in tgts:
+				_copy_tile(level, cur_tile, p.x, p.y)
 
 def paths(levelgen, num_points=None):
 	level = levelgen.level
 	if num_points is None:
 		num_points = levelgen.random.choice([5, 8, 10, 15, 20, 30, 40, 50, 60, 75])
-	all_points = [Point(i, j) for i in range(levelgen.level.size) for j in range(levelgen.level.size)]
-	levelgen.random.shuffle(all_points)
-
-	start_points = []
-	for _ in range(num_points):
-		start_points.append(all_points.pop())
-
-	options = []
-	max_existing = 550
-	if len([t for t in level.iter_tiles() if not t.can_walk]) < max_existing:
-		options.append('wall')
-		options.append('chasm')
-	if len([t for t in level.iter_tiles() if t.is_floor()]) < max_existing:
-		options.append('floor')
-
+	
+	start_points = _get_paths_points(levelgen, num_points)
+	mode = _get_paths_mode(levelgen, level)
 	reconnect_chance = levelgen.random.choice([0, 0, .2, .2, .5, .5])
-	mode = levelgen.random.choice(options)
+	
 	level_logger.debug("Paths: %d, %.2f, %s" % (num_points, reconnect_chance, mode))
-
 
 	# Make start points a list and use PRNG to pick paths so that levelgen is reproducable
 	levelgen.random.shuffle(start_points)
@@ -414,7 +395,6 @@ def paths(levelgen, num_points=None):
 
 	# for each start point, connect it to the graph
 	while start_points:
-
 		cur_start_point = levelgen.random.choice(start_points)
 		start_points.remove(cur_start_point)
 
@@ -423,89 +403,94 @@ def paths(levelgen, num_points=None):
 
 		end_points.append(cur_start_point)
 
-		cur_point = cur_start_point
-		while (cur_point != cur_end_point):
-			
-			if mode == 'floor':
-				level.make_floor(cur_point.x, cur_point.y)
-			if mode == 'wall':
-				level.make_wall(cur_point.x, cur_point.y)
-			if mode == 'chasm':
-				level.make_chasm(cur_point.x, cur_point.y)
-
-			trydir = levelgen.random.randint(0, 3)
-			if trydir == 0 and cur_point.x < cur_end_point.x:
-				cur_point = Point(cur_point.x + 1, cur_point.y)
-			if trydir == 1 and  cur_point.x > cur_end_point.x:
-				cur_point = Point(cur_point.x - 1, cur_point.y)
-			if trydir == 2 and cur_point.y < cur_end_point.y:
-				cur_point = Point(cur_point.x, cur_point.y + 1)
-			if trydir == 3 and cur_point.y > cur_end_point.y:
-				cur_point = Point(cur_point.x, cur_point.y - 1)
+		_draw_path(levelgen, level, cur_start_point, cur_end_point, mode)
 
 		# 20% of the time re-add it- this way there are more paths
 		if levelgen.random.random() < reconnect_chance:
 			start_points.append(cur_start_point)
 
+def _get_paths_points(levelgen, num_points):
+	all_points = [Point(i, j) for i in range(levelgen.level.size) for j in range(levelgen.level.size)]
+	levelgen.random.shuffle(all_points)
+	return [all_points.pop() for _ in range(num_points)]
+
+def _get_paths_mode(levelgen, level):
+	options = []
+	max_existing = 550
+	if len([t for t in level.iter_tiles() if not t.can_walk]) < max_existing:
+		options.append('wall')
+		options.append('chasm')
+	if len([t for t in level.iter_tiles() if t.is_floor()]) < max_existing:
+		options.append('floor')
+	return levelgen.random.choice(options)
+
+def _draw_path(levelgen, level, cur_point, cur_end_point, mode):
+	while (cur_point != cur_end_point):
+		if mode == 'floor':
+			level.make_floor(cur_point.x, cur_point.y)
+		elif mode == 'wall':
+			level.make_wall(cur_point.x, cur_point.y)
+		elif mode == 'chasm':
+			level.make_chasm(cur_point.x, cur_point.y)
+
+		trydir = levelgen.random.randint(0, 3)
+		if trydir == 0 and cur_point.x < cur_end_point.x:
+			cur_point = Point(cur_point.x + 1, cur_point.y)
+		elif trydir == 1 and cur_point.x > cur_end_point.x:
+			cur_point = Point(cur_point.x - 1, cur_point.y)
+		elif trydir == 2 and cur_point.y < cur_end_point.y:
+			cur_point = Point(cur_point.x, cur_point.y + 1)
+		elif trydir == 3 and cur_point.y > cur_end_point.y:
+			cur_point = Point(cur_point.x, cur_point.y - 1)
+
 def conway(levelgen):
 	n = levelgen.random.choice([1, 3, 10])
 	level_logger.debug("Game of life: %d" % n)
 	level = levelgen.level
-	def populated(x, y):
-		return level.tiles[x][y].is_wall()
-
-	def populate(x, y):
-		level.make_wall(x, y)
-
-	def depopulate(x, y):
-		level.make_floor(x, y)
 
 	for _ in range(n):
 		grid = {}
-
 		for x in range(levelgen.level.size):
 			for y in range(levelgen.level.size):
-				num_adj = len([p for p in level.get_points_in_ball(x, y, 1, diag=True) if populated(p.x, p.y)])
-				if populated(x, y):
-					if num_adj <= 2:
-						grid[x, y] = False
-					elif num_adj >= 5:
-						grid[x, y] = False
-					else:
-						grid[x, y] = True
-				else:
-					if num_adj >= 3:
-						grid[x, y] = True
-					else:
-						grid[x, y] = False
+				grid[x, y] = _get_conway_next_state(level, x, y)
 
-		for (x, y), v in grid.items():
-			if v:
-				populate(x, y)
-			else:
-				depopulate(x, y)
+		_apply_conway_grid(level, grid)
+
+def _get_conway_next_state(level, x, y):
+	is_populated = level.tiles[x][y].is_wall()
+	num_adj = len([p for p in level.get_points_in_ball(x, y, 1, diag=True) if level.tiles[p.x][p.y].is_wall()])
+	
+	if is_populated:
+		return 2 < num_adj < 5
+	else:
+		return num_adj >= 3
+
+def _apply_conway_grid(level, grid):
+	for (x, y), v in grid.items():
+		if v:
+			level.make_wall(x, y)
+		else:
+			level.make_floor(x, y)
 
 def section(levelgen):
 	level = levelgen.level
+	method, start, axis, flip = _get_section_config(levelgen, level)
+
+	level_logger.debug("Section: %s, %d, %s, %s" % (method.__name__, start, axis, flip))
+	_apply_section(level, method, start, axis, flip)
+
+def _get_section_config(levelgen, level):
 	method = levelgen.random.choice([level.make_wall, level.make_floor, level.make_chasm])
 	start = levelgen.random.randint(6, levelgen.level.size-6)
 	axis = levelgen.random.choice(['x', 'y'])
 	flip = levelgen.random.choice([True, False])
+	return method, start, axis, flip
 
-	level_logger.debug("Section: %s, %s, %s, %s" % (method, start, axis, flip))
-
-	for i in range(levelgen.level.size):
-		for j in range(levelgen.level.size):
-
-			do = False
+def _apply_section(level, method, start, axis, flip):
+	for i in range(level.size):
+		for j in range(level.size):
 			to_check = i if axis == 'x' else j
-			
-			if flip:
-				do = to_check < start
-			else:
-				do = to_check > start
-			
-			if do:
+			if (to_check < start) if flip else (to_check > start):
 				method(i, j) 
 
 seed_mutators = [
