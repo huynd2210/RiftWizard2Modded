@@ -156,8 +156,6 @@ class RandomSkillRestriction(Mutator):
 
 	def on_generate_skills(self, skills):
 		
-		starters = [s for s in skills if s.level < 2]
-
 		num_removed = math.ceil(self.chance * len(skills))
 		removals = list(skills)
 		self.random.shuffle(removals)
@@ -281,7 +279,7 @@ class ExtraElites(Mutator):
 		self.description = "Each level has %d extra random high level monsters" % self.num
 
 	def on_levelgen_pre(self, levelgen):
-		for i in range(self.num):
+		for _ in range(self.num):
 			unit = levelgen.get_elites()[0]
 			levelgen.bosses.append(unit)
 
@@ -310,7 +308,7 @@ class ExtraSpawns(Mutator):
 		if levelgen.difficulty == 1:
 			return
 
-		for i in range(self.num_extra):
+		for _ in range(self.num_extra):
 			if not levelgen.empty_spawn_points:
 				break
 			obj = self.spawn()
@@ -491,7 +489,8 @@ def get_random_mutators(seed=None, weekly=False):
 	r = random.Random()
 	
 	if weekly:
-		seed = get_weekly_seed()
+		r.seed(get_weekly_seed())
+	elif seed is not None:
 		r.seed(seed)
 
 	spell_restriction_roll = r.random()
@@ -522,7 +521,7 @@ def get_random_mutators(seed=None, weekly=False):
 		modifiers.append(respawn_mod)
 		num_extras -= 1
 
-	for i in range(num_extras):
+	for _ in range(num_extras):
 		cur_mod = r.choice(weekly_mods)
 		modifiers.append(cur_mod)
 		# seed rng of this mutator

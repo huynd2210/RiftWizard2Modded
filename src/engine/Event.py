@@ -71,8 +71,8 @@ class EventHandler():
 		# Record state of list once to ignore changes to the list caused by subscriptions
 		event_type = type(event)
 		if entity:
-			for handler in list(self._handlers[event_type][entity]):
+			for handler in self._handlers[event_type][entity][:]:
 				handler(event)
 
-		for handler in list(self._handlers[event_type][None]):
+		for handler in self._handlers[event_type][None][:]:
 			handler(event)

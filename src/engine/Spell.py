@@ -18,7 +18,7 @@ from Event import EventOnSpendHP
 # Stat helpers
 # ---------------------------------------------------------------------------
 
-def is_stat_pct(stat):
+def is_stat_pct(_stat):
 	return False
 
 stat_names = [
@@ -239,7 +239,7 @@ class Spell(object):
 		yield self.cast_instant(x, y)
 
 	# Can override this instead of cast if you want to not put yield at the end
-	def cast_instant(self, x, y):
+	def cast_instant(self, _x, _y):
 		# Assert on unimplemented spells
 		assert(False)
 
@@ -314,7 +314,7 @@ class Spell(object):
 		
 		return self.can_cast(p.x, p.y)
 
-	def get_corner_target(self, radius, requires_los=True):
+	def get_corner_target(self, radius, _requires_los=True):
 		# Find targets possibly around corners
 		# Returns the first randomly found target which will hit atleast one enemy with a splash of the given radius
 		dtypes = self._get_target_dtypes()

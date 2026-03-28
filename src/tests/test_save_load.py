@@ -29,7 +29,7 @@ class TestSaveLoad(unittest.TestCase):
         import logging
         for name in ["damage", "Level"]:
             logger = logging.getLogger(name)
-            for handler in list(logger.handlers):
+            for handler in logger.handlers[:]:
                 handler.close()
                 logger.removeHandler(handler)
 
@@ -38,7 +38,7 @@ class TestSaveLoad(unittest.TestCase):
         if os.path.exists(self.test_save_dir):
             import time
             # Retry rmtree a few times for Windows
-            for i in range(5):
+            for _ in range(5):
                 try:
                     shutil.rmtree(self.test_save_dir)
                     break

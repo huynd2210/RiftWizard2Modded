@@ -618,100 +618,95 @@ class LevelGenerator():
 		for t in to_enlarge:
 			self._enlarge_tile(t, radius, flying)
 
-	def ensure_connectivity(self, chasm=False):
+	def _qualifies_for_connectivity(self, tile, chasm):
+		if chasm:
+			return tile.can_see
+		else:
+			return tile.can_walk
 
-		# For each tile
-		# If it is 
+	def _make_connectivity_path(self, x, y, chasm):
+		if chasm:
+			if not self.level.tiles[x][y].can_see:
+				self.level.make_chasm(x, y)
+		else:
+			self.level.make_floor(x, y)
 
-		# Tile -> Label
-		# For each (floor) tile
-		#  If it is not labelled
-		#  Label it i+1 and then traverse all connected tiles, assigning same label
-		# At the end you have some number of labels
-		# For each label
-		# Find the shortest distance to a tile with another label
-		# Connect those tiles by turning wall tiles into floor tiles
-		def qualifies(tile):
-			# When connecting chasms, it is ok for them to be connected over any non wall tile- just check LOS
-			if chasm:
-				return tile.can_see
-			else:
-				return tile.can_walk
+	def _iter_connectivity_neighbors(self, tile, chasm):
+		visited = {tile}
+		to_visit = [tile]
+		while to_visit:
+			cur = to_visit.pop()
 
-		def make_path(x, y):
-			if chasm:
-				if not self.level.tiles[x][y].can_see:
-					self.level.make_chasm(x, y)
-			else:
-				self.level.make_floor(x, y)
+			for p in self.level.get_points_in_ball(cur.x, cur.y, 1, diag=False):
+				t = self.level.tiles[p.x][p.y]
+				
+				if t in visited:
+					continue
 
-		def iter_neighbors(tile):
-			visited = {tile}
-			to_visit = [tile]
-			while to_visit:
-				cur = to_visit.pop()
+				if not self._qualifies_for_connectivity(t, chasm):
+					continue
 
-				for p in self.level.get_points_in_ball(cur.x, cur.y, 1, diag=False):
-					t = self.level.tiles[p.x][p.y]
-					
-					if t in visited:
-						continue
+				visited.add(t)
+				to_visit.append(t)
+				yield t
 
-					if not qualifies(t):
-						continue
-
-					visited.add(t)
-					to_visit.append(t)
-					yield t
-
+	def _label_connected_components(self, chasm):
 		cur_label = 0
 		tile_labels = {}
 
 		for tile in self.level.iter_tiles():
-			# Do not label walls (or chasms when not doing the chasm pass)
-			if not qualifies(tile):
+			if not self._qualifies_for_connectivity(tile, chasm):
 				continue
 
 			if tile not in tile_labels:
 				cur_label += 1
 				tile_labels[tile] = cur_label
 
-				for neighbor in iter_neighbors(tile):
+				for neighbor in self._iter_connectivity_neighbors(tile, chasm):
 					tile_labels[neighbor] = cur_label
 				
-		# Instead of using a set, deterministically shuffle a list using the seeded randomizer
 		labels_left = list(set(tile_labels.values()))
-
-		# Sort first to derandomize initial ordering
 		labels_left.sort()
 		self.random.shuffle(labels_left)
+
+		return tile_labels, labels_left
+
+	def _find_closest_tiles_between_islands(self, tile_labels, cur_label, labels_left):
+		best_dist = 100000
+		best_inner = None
+		best_outer = None
 
 		def tile_key(t):
 			return t.x + 1000*t.y
 
-		while len(labels_left) > 1:
-			cur_label = labels_left.pop()
-			best_dist = 100000
-			best_inner = None
-			best_outer = None
-			for cur_inner in sorted(tile_labels.keys(), key=tile_key):
-				
-				if tile_labels[cur_inner] != cur_label:
+		for cur_inner in sorted(tile_labels.keys(), key=tile_key):
+			if tile_labels[cur_inner] != cur_label:
+				continue
+
+			for cur_outer in sorted(tile_labels.keys(), key=tile_key):
+				if tile_labels[cur_outer] not in labels_left:
 					continue
 
-				for cur_outer in sorted(tile_labels.keys(), key=tile_key):
-					if tile_labels[cur_outer] not in labels_left:
-						continue
+				cur_dist = distance(cur_inner, cur_outer) + self.random.random()
+				if cur_dist < best_dist:
+					best_dist = cur_dist
+					best_inner = cur_inner
+					best_outer = cur_outer
 
-					# Add random increment to randomly break ties
-					cur_dist = distance(cur_inner, cur_outer) + self.random.random()
-					if cur_dist < best_dist:
-						best_dist = cur_dist
-						best_inner = cur_inner
-						best_outer = cur_outer
+		return best_inner, best_outer
 
-			for p in self.level.get_points_in_line(best_inner, best_outer, no_diag=True, prng=self.random):
-				make_path(p.x, p.y)
+	def _connect_closest_islands(self, tile_labels, labels_left, chasm):
+		while len(labels_left) > 1:
+			cur_label = labels_left.pop()
+			best_inner, best_outer = self._find_closest_tiles_between_islands(tile_labels, cur_label, labels_left)
+
+			if best_inner and best_outer:
+				for p in self.level.get_points_in_line(best_inner, best_outer, no_diag=True, prng=self.random):
+					self._make_connectivity_path(p.x, p.y, chasm)
+
+	def ensure_connectivity(self, chasm=False):
+		tile_labels, labels_left = self._label_connected_components(chasm)
+		self._connect_closest_islands(tile_labels, labels_left, chasm)
 
 	def _generate_corrupted_tiles(self, subgen):
 		cor_type = self.random.choice([2, 5])
@@ -783,18 +778,14 @@ class LevelGenerator():
 		return (num_floors > min_floors) and (num_walls > min_walls)
 
 
-	def make_terrain(self):
+	def _get_brush_shift_chance(self):
+		if self.difficulty > 20: return .35
+		if self.difficulty > 15: return .15
+		if self.difficulty > 10: return .1
+		if self.difficulty > 5: return .05
+		return 0
 
-		brush_shift_chance = 0
-		if self.difficulty > 5:
-			brush_shift_chance = .05
-		if self.difficulty > 10:
-			brush_shift_chance = .1
-		if self.difficulty > 15:
-			brush_shift_chance = .15
-		if self.difficulty > 20:
-			brush_shift_chance = .35
-
+	def _fill_base_terrain(self):
 		chasm = self.random.choice([True, False])
 		level_logger.debug("Filling with %s" % 'chams' if chasm else 'walls')
 		for x in range(LEVEL_SIZE):
@@ -804,6 +795,7 @@ class LevelGenerator():
 				else:
 					self.level.make_chasm(x, y)
 
+	def _apply_terrain_mutators(self, brush_shift_chance):
 		if self.difficulty > 1:
 			num_seeds = self.random.randint(1, 3)
 			level_logger.debug("Seed mutators:")
@@ -831,11 +823,7 @@ class LevelGenerator():
 			paths(self)
 			lumps(self, num_lumps=5, space_size=140)
 
-		# Generally end with paths- otherwise you end up with frequent bottlenecks
-		#if self.random.random() < .8:
-		#	points = self.random.randint(2, 10)
-		#	paths(self, num_points=points)
-
+	def _fix_boring_level(self, brush_shift_chance):
 		self.tidy_border()
 
 		# Ensure atleast 20 walls and 20 floors
@@ -861,29 +849,26 @@ class LevelGenerator():
 
 		self.level.set_brush_tileset(None)
 
+	def _calc_boss_radii(self):
 		max_fly_radius = 0
-		for b in self.bosses:
-			if b.stationary:
-				continue
-			if not b.flying:
-				continue
-			max_fly_radius = max(max_fly_radius, b.radius)
-
 		max_walk_radius = 0
 		for b in self.bosses:
 			if b.stationary:
 				continue
 			if b.flying:
-				continue
-			max_walk_radius = max(max_walk_radius, b.radius)
+				max_fly_radius = max(max_fly_radius, b.radius)
+			else:
+				max_walk_radius = max(max_walk_radius, b.radius)
+		return max_fly_radius, max_walk_radius
 
+	def _expand_corridors_for_bosses(self, max_fly_radius, max_walk_radius):
 		# Ensure connectivity
 		self.ensure_connectivity(chasm=False)
 		self.ensure_connectivity(chasm=True)
 
 		# Make sure the level is navigable for big monsters
 		if max_fly_radius:
-			level_logger.debug("Expanding flyable corridors to %d" % max_walk_radius)
+			level_logger.debug("Expanding flyable corridors to %d" % max_fly_radius)
 			self.expand_to_radius(max_fly_radius, flying=True)
 			self.log_level()
 		elif max_walk_radius:
@@ -891,6 +876,7 @@ class LevelGenerator():
 			self.expand_to_radius(max_walk_radius, flying=False)
 			self.log_level()
 
+	def _uniformize_tile_decorations(self):
 		# Uniformize floors and chasms
 		floor_tiles = [t for t in self.level.iter_tiles() if t.is_floor()]
 		if floor_tiles:
@@ -903,6 +889,17 @@ class LevelGenerator():
 			first = chasm_tiles[0]
 			for t in chasm_tiles:
 				t.tileset = first.tileset
+
+	def make_terrain(self):
+		brush_shift_chance = self._get_brush_shift_chance()
+
+		self._fill_base_terrain()
+		self._apply_terrain_mutators(brush_shift_chance)
+		self._fix_boring_level(brush_shift_chance)
+		
+		max_fly_radius, max_walk_radius = self._calc_boss_radii()
+		self._expand_corridors_for_bosses(max_fly_radius, max_walk_radius)
+		self._uniformize_tile_decorations()
 
 	def tidy_border(self):
 		# Count walls and edges on edge.
@@ -925,54 +922,53 @@ class LevelGenerator():
 				level.make_wall(tile.x, tile.y)
 
 
-	def populate_level(self):
+	def _get_valid_spawn_points(self):
+		points = [Point(x, y) for x in range(LEVEL_SIZE) for y in range(LEVEL_SIZE)]
+		return [p for p in points if p not in self.corrupted_tiles and not self.level.get_unit_at(p.x, p.y)]
 
-		# Find points to put stuff
+	def _find_spawn_points(self):
 		self.empty_spawn_points = []
 		self.wall_spawn_points = []
-		for i in range(LEVEL_SIZE):
-			for j in range(LEVEL_SIZE):
-				cur_point = Point(i, j)
-
-				if cur_point in self.corrupted_tiles:
-					continue
-
-				if self.level.get_unit_at(i, j):
-					continue
-
-				if self.level.can_walk(i, j):
-					self.empty_spawn_points.append(cur_point)
-				else:
-					if len(list(self.level.get_adjacent_points(cur_point))) > 1:
-						self.wall_spawn_points.append(cur_point)
+		for p in self._get_valid_spawn_points():
+			if self.level.can_walk(p.x, p.y):
+				self.empty_spawn_points.append(p)
+			elif len(list(self.level.get_adjacent_points(p))) > 1:
+				self.wall_spawn_points.append(p)
 
 		self.random.shuffle(self.empty_spawn_points)
 		self.random.shuffle(self.wall_spawn_points)
-
 		self.level.start_pos = self.empty_spawn_points.pop()
 
-		for i in range(self.num_exits):
+	def _place_exits(self):
+		for _ in range(self.num_exits):
 			exit_loc = self.wall_spawn_points.pop()
 			level_exit = Portal(self.make_child_generator())
 			self.level.make_floor(exit_loc.x, exit_loc.y)
 			self.level.add_prop(level_exit, exit_loc.x, exit_loc.y)
 
+	def _get_boss_spawn_points(self, boss):
+		if not boss.radius:
+			return self.empty_spawn_points
+			
+		min_bound = boss.radius
+		max_bound = LEVEL_SIZE - 1 - boss.radius
+		points = [p for p in self.empty_spawn_points if min_bound <= p.x <= max_bound and min_bound <= p.y <= max_bound]
+		return [p for p in points if all(self.level.get_unit_at(q.x, q.y) is None for q in self.level.get_points_in_ball(p.x, p.y, boss.radius, diag=True))]
+
+	def _place_multitile_boss_body(self, boss, spawn_point):
+		for p in boss.iter_occupied_points():
+			if p == spawn_point: continue
+			self.level.make_floor(p.x, p.y)
+			if p in self.empty_spawn_points: self.empty_spawn_points.remove(p)
+			if p in self.wall_spawn_points: self.wall_spawn_points.remove(p)
+
+	def _place_bosses(self):
 		sorted_bosses = sorted(self.bosses, key=lambda boss: boss.radius, reverse=True)
 		for boss in sorted_bosses:
 			if not self.empty_spawn_points:
 				break
 
-			possible_spawn_points = self.empty_spawn_points
-
-			# Do extra checks for multitile monsters
-			if boss.radius:
-
-				min_bound = boss.radius
-				max_bound = LEVEL_SIZE - 1 - boss.radius
-
-				possible_spawn_points = [p for p in self.empty_spawn_points if p.x >= min_bound and p.x <= max_bound and p.y >= min_bound and p.y <= max_bound]
-				possible_spawn_points = [p for p in possible_spawn_points if all(self.level.get_unit_at(q.x, q.y) is None for q in self.level.get_points_in_ball(p.x, p.y, boss.radius, diag=True))]
-
+			possible_spawn_points = self._get_boss_spawn_points(boss)
 			assert(possible_spawn_points)
 			spawn_point = self.random.choice(possible_spawn_points)
 
@@ -980,43 +976,30 @@ class LevelGenerator():
 			self.level.add_obj(boss, spawn_point.x, spawn_point.y)
 
 			if boss.radius:
-				for p in boss.iter_occupied_points():
+				self._place_multitile_boss_body(boss, spawn_point)
 
-					if p == spawn_point:
-						continue
-
-					self.level.make_floor(p.x, p.y)
-					if p in self.empty_spawn_points:
-						self.empty_spawn_points.remove(p)
-					if p in self.wall_spawn_points:
-						self.wall_spawn_points.remove(p)
-
+	def _place_items(self):
 		for item in self.items:
 			p = self.empty_spawn_points.pop()
-			
 			self.level.make_floor(p.x, p.y)
-
 			prop = ItemPickup(item)
 			self.level.add_prop(prop, p.x, p.y)
 
+	def _place_shrine(self):
 		if self.shrine:
 			p = self.empty_spawn_points.pop()
 			self.level.add_prop(self.shrine, p.x, p.y)
 
-		for i in range(self.num_xp):
-			
-			if not self.empty_spawn_points:
-				break
-
+	def _place_xp(self):
+		for _ in range(self.num_xp):
+			if not self.empty_spawn_points: break
 			spawn_point = self.empty_spawn_points.pop()
-
 			pickup = ManaDot()
-
 			self.level.add_prop(pickup, spawn_point.x, spawn_point.y)
 
-		for i in range(self.num_generators):
-			if not self.empty_spawn_points and not self.wall_spawn_points:
-				break
+	def _place_generators(self):
+		for _ in range(self.num_generators):
+			if not self.empty_spawn_points and not self.wall_spawn_points: break
 
 			if self.wall_spawn_points:
 				spawn_point = self.wall_spawn_points.pop()
@@ -1025,30 +1008,31 @@ class LevelGenerator():
 
 			self.level.make_floor(spawn_point.x, spawn_point.y)
 
-			if self.secondary_spawn:
-				spawner = self.random.choice([self.primary_spawn, self.secondary_spawn])
-			else:
-				spawner = self.primary_spawn
+			spawner = self.random.choice([self.primary_spawn, self.secondary_spawn]) if self.secondary_spawn else self.primary_spawn
 
 			obj = monster_spawner(spawner)
 			self.level.add_obj(obj, spawn_point.x, spawn_point.y)
 
-		for i in range(self.num_monsters):
-			if not self.empty_spawn_points:
-				break
+	def _place_monsters(self):
+		for _ in range(self.num_monsters):
+			if not self.empty_spawn_points: break
+			if not self.primary_spawn and not self.secondary_spawn: break
 
-			if not self.primary_spawn and not self.secondary_spawn:
-				break
-
-			if self.secondary_spawn:
-				spawner = self.random.choice([self.primary_spawn, self.secondary_spawn])
-			else:
-				spawner = self.primary_spawn
+			spawner = self.random.choice([self.primary_spawn, self.secondary_spawn]) if self.secondary_spawn else self.primary_spawn
 			spawn_point = self.empty_spawn_points.pop()
 
 			obj = spawner()
- 
 			self.level.add_obj(obj, spawn_point.x, spawn_point.y)
+
+	def populate_level(self):
+		self._find_spawn_points()
+		self._place_exits()
+		self._place_bosses()
+		self._place_items()
+		self._place_shrine()
+		self._place_xp()
+		self._place_generators()
+		self._place_monsters()
 
 
 def blue_starry_sky(level):

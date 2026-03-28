@@ -141,7 +141,7 @@ class Unit(object):
 		bonus_total += self.global_bonuses.get(attr, 0)
 		pct_total += self.global_bonuses_pct.get(attr, 0)
 
-		isint = type(base) == int
+		isint = isinstance(base, int)
 
 		value = base * (pct_total / 100.0) + bonus_total
 		if isint:
@@ -171,7 +171,6 @@ class Unit(object):
 
 		# Instantly proc on unit added self triggers
 		if EventOnUnitAdded in item.owner_triggers:
-			evt = EventOnUnitAdded(self)
 			item.owner_triggers[EventOnUnitAdded](None)
 
 
@@ -207,7 +206,7 @@ class Unit(object):
 	def get_skills(self):
 		return sorted((b for b in self.buffs if b.buff_type == BUFF_TYPE_PASSIVE and b.prereq == None), key=lambda b: b.name)
 
-	def try_enter(self, other):
+	def try_enter(self, _other):
 		return False
 
 	def pre_advance(self):
@@ -242,7 +241,7 @@ class Unit(object):
 			self.level.event_manager.raise_event(EventOnPass(self), self)
 		return True
 
-	def advance(self, orders=None):
+	def advance(self, _orders=None):
 	
 		can_act = True
 		for b in self.buffs:
@@ -286,7 +285,7 @@ class Unit(object):
 		# Advance buffs after the character.
 		# This way poison burning ect can be cured before they kill you, and lightning form doesnt glow when you cant actually use it.
 		# Copy the list before iteration since we advance could modify the list
-		for buff in list(self.buffs):
+		for buff in self.buffs[:]:
 			buff.advance()
 
 		# Do this here so that buffs advance N turns on creatures meant to live N turns
