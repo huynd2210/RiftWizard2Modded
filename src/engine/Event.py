@@ -34,19 +34,22 @@ class EventHandler():
 		for evt_type, entities in self._handlers.items():
 			for entity, handlers in entities.items():
 				for h in handlers:
-					is_ui = False
-					if hasattr(h, '__self__'):
-						obj = h.__self__
-						module = obj.__class__.__module__
-						if module.startswith('ui') or module.startswith('view') or module == 'sprite' or module == 'visual_effects':
-							is_ui = True
-					
-					if not is_ui:
+					if not self._is_ui_handler(h):
 						new_handlers[evt_type][entity].append(h)
 		
 		state = self.__dict__.copy()
 		state['_handlers'] = new_handlers
 		return state
+
+	def _is_ui_handler(self, handler):
+		if hasattr(handler, '__self__'):
+			obj = handler.__self__
+			module = obj.__class__.__module__
+			return (module.startswith('ui') or 
+					module.startswith('view') or 
+					module == 'sprite' or 
+					module == 'visual_effects')
+		return False
 
 	def register_global_trigger(self, event_type, handler):
 		assert(isinstance(event_type, type))
@@ -66,10 +69,10 @@ class EventHandler():
 
 	def raise_event(self, event, entity=None):
 		# Record state of list once to ignore changes to the list caused by subscriptions
+		event_type = type(event)
 		if entity:
-			for handler in list(self._handlers[type(event)][entity]):
+			for handler in list(self._handlers[event_type][entity]):
 				handler(event)
 
-		global_handlers = list(self._handlers[type(event)][None])
-		for handler in global_handlers:
+		for handler in list(self._handlers[event_type][None]):
 			handler(event)
