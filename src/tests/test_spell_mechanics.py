@@ -95,5 +95,16 @@ class TestSpellMechanics(unittest.TestCase):
         # Charges should be reduced
         self.assertEqual(self.spell.cur_charges, initial_charges - 1)
 
+    def test_given_spell_with_hp_cost_when_cast_then_caster_hp_reduced(self):
+        # Given
+        self.spell.hp_cost = 10
+        initial_hp = self.caster.cur_hp
+        
+        # When
+        self.level.act_cast(self.caster, self.spell, 5, 8)
+        
+        # Then
+        self.assertEqual(self.caster.cur_hp, initial_hp - 10)
+
 if __name__ == "__main__":
     unittest.main()

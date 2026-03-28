@@ -81,6 +81,23 @@ class Spell(object):
 
 		self.spell_upgrades = []
 
+		self._init_stats()
+
+		self.on_init() # This must happen last or else defaults will be overwritten
+
+		if self.range == 0:
+			self.can_target_self = True
+
+		# Record what stats actually exist on this spell
+		self.stats = [s for s in self.stats if hasattr(self, s)]
+
+		self.self_target = (self.range == 0)
+
+		self._process_upgrades()
+
+		self.cur_charges = self.get_stat('max_charges')
+
+	def _init_stats(self):
 		self.name = "Unnamed spell"
 		self.mana_cost = 0
 		self.cool_down = 0
@@ -125,16 +142,9 @@ class Spell(object):
 
 		# attr, amount, max stacks, rarity
 		self.upgrades = OrderedDict()
-		self.on_init() # This must happen last or else defaults will be overwritten
 
-		if self.range == 0:
-			self.can_target_self = True
-
-		# Record what stats actually exist on this spell
-		self.stats = [s for s in self.stats if hasattr(self, s)]
-
-		self.self_target = (self.range == 0)
-
+	def _process_upgrades(self):
+		import Level as _Level
 		for attr, val in reversed(self.upgrades.items()):
 			name = None
 			desc = None
@@ -156,10 +166,7 @@ class Spell(object):
 			else:
 				amt = val
 				level = 1
-			import Level as _Level
 			self.spell_upgrades.insert(0, _Level.SpellUpgrade(spell=self, attribute=attr, amount=amt, level=level, name=name, desc=desc, exc_class=exc_class))
-
-		self.cur_charges = self.get_stat('max_charges')
 
 	# For very complex upgrades
 	def add_upgrade(self, upgrade):
@@ -268,95 +275,100 @@ class Spell(object):
 			return self.caster if self.can_cast(self.caster.x, self.caster.y) else None
 
 		if self.target_empty:
-			candidates = [p for p in self.owner.level.get_points_in_ball(self.caster.x, self.caster.y, self.get_stat('range')) if self.can_cast(p.x, p.y)]
-			if candidates:
-				return random.choice(candidates)
-			else:
-				return None
+			return self._get_random_empty_target()
 
-		def is_good_target(p):
-			u = self.owner.level.get_unit_at(p.x, p.y)
-			if not u:
-				return False
-			if bool(self.target_allies) == bool(self.caster.level.are_hostile(u, self.caster)):
-				return False
-			if hasattr(self, 'damage_type'):
-				if isinstance(self.damage_type, list):
-					if all(u.resists[dtype] >= 100 for dtype in self.damage_type):
-						return False
-				else:
-					if u.resists[self.damage_type] >= 100:
-						return False
-			if not self.can_cast(p.x, p.y):
-				return False
-			return True
+		return self._get_random_unit_target()
 
+	def _get_random_empty_target(self):
+		candidates = [p for p in self.owner.level.get_points_in_ball(self.caster.x, self.caster.y, self.get_stat('range')) if self.can_cast(p.x, p.y)]
+		return random.choice(candidates) if candidates else None
+
+	def _get_random_unit_target(self):
 		targets = []
 		for u in self.caster.level.units:
 			for p in u.iter_occupied_points():
-				if is_good_target(p):
+				if self._is_good_ai_target(p):
 					targets.append(p)
 
 		if not targets:
 			return None
-		else:
-			target = random.choice(targets)
-			return Point(target.x, target.y)
+		
+		target = random.choice(targets)
+		return Point(target.x, target.y)
+
+	def _is_good_ai_target(self, p):
+		u = self.owner.level.get_unit_at(p.x, p.y)
+		if not u:
+			return False
+		
+		if bool(self.target_allies) == bool(self.caster.level.are_hostile(u, self.caster)):
+			return False
+		
+		if hasattr(self, 'damage_type'):
+			if isinstance(self.damage_type, list):
+				if all(u.resists[dtype] >= 100 for dtype in self.damage_type):
+					return False
+			else:
+				if u.resists[self.damage_type] >= 100:
+					return False
+		
+		return self.can_cast(p.x, p.y)
 
 	def get_corner_target(self, radius, requires_los=True):
 		# Find targets possibly around corners
 		# Returns the first randomly found target which will hit atleast one enemy with a splash of the given radius
-
-		dtypes = []
-		import Level as _Level
-		if hasattr(self, 'damage_type'):
-			if isinstance(self.damage_type, _Level.Tag):
-				dtypes = [self.damage_type]
-			else:
-				dtypes = self.damage_type
+		dtypes = self._get_target_dtypes()
 		
-		def is_target(v):
-			if not _Level.are_hostile(self.caster, v):
-				return False
-			# if no damage type is specified, take any hostile target
-			if not dtypes:
-				return True
-			for dtype in dtypes:
-				if v.resists[dtype] < 100:
-					return True
-
 		nearby_enemies = self.caster.level.get_units_in_ball(self.caster, self.range + radius)
-		nearby_enemies = [u for u in nearby_enemies if is_target(u)]
+		nearby_enemies = [u for u in nearby_enemies if self._is_hostile_and_vulnerable(u, dtypes)]
 
-		possible_cast_points = list(self.caster.level.get_points_in_ball(self.caster.x, self.caster.y, self.range))
+		if not nearby_enemies:
+			return None
 
-		# Filter points that are not close to any enemies
-		potentials = []
-		for p in possible_cast_points:
-			for e in nearby_enemies:
-				if distance(p, e, diag=False, euclidean=False) <= radius:
-					potentials.append(p)
-					break
-
-		possible_cast_points = potentials
-
-		# Filter points that the spell cannot target
-		potentials = []
-		for p in possible_cast_points:
-			if self.can_cast(p.x, p.y):
-				potentials.append(p)
-
-		possible_cast_points = potentials
+		possible_cast_points = self._get_candidate_cast_points(nearby_enemies, radius)
 		random.shuffle(possible_cast_points)
 
-		def can_hit(p, u):
-			return distance(p, u, diag=False, euclidean=False) <= radius and (not self.requires_los or self.caster.level.can_see(p.x, p.y, u.x, u.y))
-
 		for p in possible_cast_points:
-			if not any(is_target(u) and can_hit(p, u) for u in self.owner.level.get_units_in_ball(p, radius)):
-				continue
-			return p
+			if any(self._is_hostile_and_vulnerable(u, dtypes) and self._can_hit_target(p, u, radius) 
+				   for u in self.owner.level.get_units_in_ball(p, radius)):
+				return p
 		return None
+
+	def _get_target_dtypes(self):
+		import Level as _Level
+		if not hasattr(self, 'damage_type'):
+			return []
+		if isinstance(self.damage_type, _Level.Tag):
+			return [self.damage_type]
+		return self.damage_type
+
+	def _is_hostile_and_vulnerable(self, unit, dtypes):
+		import Level as _Level
+		if not _Level.are_hostile(self.caster, unit):
+			return False
+		if not dtypes:
+			return True
+		return any(unit.resists[dtype] < 100 for dtype in dtypes)
+
+	def _get_candidate_cast_points(self, nearby_enemies, radius):
+		possible_cast_points = list(self.caster.level.get_points_in_ball(self.caster.x, self.caster.y, self.range))
+		
+		# Filter by proximity to enemies AND can_cast
+		candidates = []
+		for p in possible_cast_points:
+			if not self.can_cast(p.x, p.y):
+				continue
+			
+			for e in nearby_enemies:
+				if distance(p, e, diag=False, euclidean=False) <= radius:
+					candidates.append(p)
+					break
+		return candidates
+
+	def _can_hit_target(self, p, u, radius):
+		if distance(p, u, diag=False, euclidean=False) > radius:
+			return False
+		return not self.requires_los or self.caster.level.can_see(p.x, p.y, u.x, u.y)
 
 	def can_pay_costs(self):
 		
@@ -399,7 +411,15 @@ class Spell(object):
 		return retval
 
 	def can_cast(self, x, y):
+		if not self._check_target_constraints(x, y):
+			return False
 
+		if not self._check_spatial_constraints(x, y):
+			return False
+
+		return True
+
+	def _check_target_constraints(self, x, y):
 		if (not self.can_target_self) and (self.caster.x == x and self.caster.y == y):
 			return False
 
@@ -411,7 +431,10 @@ class Spell(object):
 
 		if self.must_target_empty and self.caster.level.get_unit_at(x, y):
 			return False
+		
+		return True
 
+	def _check_spatial_constraints(self, x, y):
 		if self.caster.is_blind() and distance(Point(x, y), self.caster, diag=True) > 1 + self.owner.radius:
 			return False
 
@@ -421,7 +444,7 @@ class Spell(object):
 		if self.get_stat('requires_los'):
 			if not self.caster.level.can_see(self.caster.x, self.caster.y, x, y, light_walls=self.cast_on_walls):
 				return False
-
+		
 		return True
 
 	def pay_costs(self):

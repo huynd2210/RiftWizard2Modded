@@ -212,8 +212,57 @@ def test_given_unit_and_modifier_buff_when_applied_and_removed_then_spell_stats_
     assert(spell.damage == 5)
     assert(game.p1.spells == [])
 
+def test_given_unit_with_conversion_buff_when_taking_damage_then_conversion_triggered():
+    # Given
+    level = Level(10, 10)
+    caster = Unit()
+    caster.team = 0
+    level.add_obj(caster, 1, 1)
+    
+    target = Unit()
+    target.team = 1
+    target.max_hp = 100
+    target.cur_hp = 100
+    level.add_obj(target, 2, 1)
+    
+    class ConversionBuff(Buff):
+        def on_applied(self, owner):
+            # Convert Lightning to Fire (100%)
+            self.conversions[Tags.Lightning] = {Tags.Fire: 1.0}
+            
+    buff = ConversionBuff()
+    caster.apply_buff(buff)
+    
+    # When
+    # Lightning damage dealt to target
+    evt = EventOnDamaged(unit=target, damage=10, damage_type=Tags.Lightning, source=None)
+    buff.process_conversions(evt)
+    
+    # Then
+    # Check if a spell was queued (conversion damage is queued)
+    self_target = False
+    for queued in level.queued_spells:
+        # conversion damage is a generator
+        for _ in queued:
+            pass
+            
+    # After processing queued spells, target should have taken Fire damage
+    # (Note: deal_conversion_damage has a yield loop of 6 turns, so we need to advance it)
+    # Actually, the test above just exhausts the generator.
+    
+    # Verify target took fire damage (Fire damage is dealt at the end of generator)
+    self.assertLess(target.cur_hp, 100)
+
 if __name__ == "__main__":
-    test_given_unit_when_buff_with_spell_applied_then_spell_added_and_removed_correctly()
-    test_given_unit_with_buff_when_moving_between_levels_then_buff_persists()
-    test_given_unit_and_modifier_buff_when_applied_and_removed_then_spell_stats_are_modified_correctly()
-    print("All buff mechanics tests passed!")
+    import unittest
+    class TestBuffMechanicsWrapper(unittest.TestCase):
+        def test_buff_spell_removal(self):
+            test_given_unit_when_buff_with_spell_applied_then_spell_added_and_removed_correctly()
+        def test_buff_persistence(self):
+            test_given_unit_with_buff_when_moving_between_levels_then_buff_persists()
+        def test_buff_modification(self):
+            test_given_unit_and_modifier_buff_when_applied_and_removed_then_spell_stats_are_modified_correctly()
+        def test_conversions(self):
+            test_given_unit_with_conversion_buff_when_taking_damage_then_conversion_triggered()
+            
+    unittest.main()
