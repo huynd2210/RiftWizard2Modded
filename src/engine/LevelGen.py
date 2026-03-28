@@ -503,7 +503,7 @@ class LevelGenerator():
 				attempt += 1
 				if attempt >= 15:
 					self.log_level()
-					raise Exception("Failed 15 times to generate an acceptable level")
+					raise RuntimeError("Failed 15 times to generate an acceptable level")
 		else:
 			self.make_terrain()
 

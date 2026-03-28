@@ -219,17 +219,36 @@ class Unit(object):
 		for b in self.buffs:
 			b.on_pre_advance()
 
+	def _handle_stunned(self, b):
+		if self.is_player_controlled:
+			stun_duration = 1 if not isinstance(self.last_action, StunnedAction) else self.last_action.duration + 1
+			self.last_action = StunnedAction(b, stun_duration)
+			self.level.requested_action = None
+			self.level.combat_log.debug("[Wizard:wizard] is %s" % b.name)
+
+	def _execute_action(self, action):
+		if isinstance(action, MoveAction):
+			if self.is_player_controlled:
+				self.level.combat_log.debug("[Wizard:wizard] takes a step")
+			self.level.act_move(self, action.x, action.y)
+		elif isinstance(action, CastAction):
+			self.level.act_cast(self, action.spell, action.x, action.y)
+			if action.spell.get_stat('quick_cast') and not self.quick_cast_used:
+				self.quick_cast_used = True
+				return False
+		elif isinstance(action, PassAction):
+			if self.is_player_controlled:
+				self.level.combat_log.debug("[Wizard:wizard] stands still")
+			self.level.event_manager.raise_event(EventOnPass(self), self)
+		return True
+
 	def advance(self, orders=None):
 	
 		can_act = True
 		for b in self.buffs:
 			if not b.on_attempt_advance():
 				can_act = False
-				if self.is_player_controlled:
-					stun_duration = 1 if not isinstance(self.last_action, StunnedAction) else self.last_action.duration + 1
-					self.last_action = StunnedAction(b, stun_duration)
-					self.level.requested_action = None
-					self.level.combat_log.debug("[Wizard:wizard] is %s" % b.name)
+				self._handle_stunned(b)
 
 		if can_act:
 			# Take an action
@@ -243,20 +262,8 @@ class Unit(object):
 			logging.debug("%s will %s" % (self, action))
 			assert(action is not None)
 
-			if isinstance(action, MoveAction):
-				if self.is_player_controlled:
-					self.level.combat_log.debug("[Wizard:wizard] takes a step")
-				self.level.act_move(self, action.x, action.y)
-			elif isinstance(action, CastAction):
-				self.level.act_cast(self, action.spell, action.x, action.y)
-				if action.spell.get_stat('quick_cast') and not self.quick_cast_used:
-					self.quick_cast_used = True
-					return False
-			elif isinstance(action, PassAction):
-				if self.is_player_controlled:
-					self.level.combat_log.debug("[Wizard:wizard] stands still")
-				self.level.event_manager.raise_event(EventOnPass(self), self)
-
+			if not self._execute_action(action):
+				return False
 
 		self.try_dismiss_ally()
 
@@ -318,14 +325,66 @@ class Unit(object):
 		for s in self.spells:
 			if not hasattr(s, 'damage_type'):
 				return True
-			if isinstance(s.damage_type, list):
-				for d in s.damage_type:
-					if other.resists[d] < 100:
-						return True
-			else:
-				if other.resists[s.damage_type] < 100:
-					return True
+			dtypes = s.damage_type if isinstance(s.damage_type, list) else [s.damage_type]
+			if any(other.resists[d] < 100 for d in dtypes):
+				return True
 		return False
+
+	def _get_channeling_action(self):
+		if not self.has_buff(ChannelBuff):
+			return None
+		b = self.get_buff(ChannelBuff)
+		if b.channel_check and not b.channel_check(b.spell_target):
+			return None
+		return PassAction()
+
+	def _get_cast_action(self):
+		for spell in self.spells:
+			if not spell.can_pay_costs():
+				continue
+
+			spell_target = spell.get_ai_target()
+			if spell_target and not spell.can_cast(spell_target.x, spell_target.y):
+				target_unit = self.level.get_unit_at(spell_target.x, spell_target.y)
+				target_str = target_unit.name if target_unit else "empty tile"
+				if target_unit == self:
+					target_str = 'self'
+				print("%s wants to cast %s on invalid target (%s)" % (self.name, spell.name, target_str))
+				continue
+			if spell_target:
+				return CastAction(spell, spell_target.x, spell_target.y)
+		return None
+
+	def _get_movement_targets(self):
+		targets = [u for u in self.level.units if self.level.are_hostile(self, u) and u.turns_to_death is None and self.can_harm(u)]
+		if not self.flying:
+			targets = [u for u in targets if self.level.tiles[u.x][u.y].can_walk]
+		if any(u.is_player_controlled for u in targets):
+			targets = [u for u in targets if u.is_player_controlled]
+		return targets
+
+	def _get_random_movement_action(self):
+		points = [p for p in self.level.get_adjacent_points(Point(self.x, self.y), check_unit=True, filter_walkable=False) if self.level.can_stand(p.x, p.y, self)]
+		if not points:
+			return PassAction()
+		p = random.choice(points)
+		return MoveAction(p.x, p.y)
+
+	def _get_pathfinding_action(self, target):
+		if distance(Point(target.x, target.y), Point(self.x, self.y)) < 2:
+			return PassAction()
+
+		path = self.level.find_path(Point(self.x, self.y), Point(target.x, target.y), self)
+		if not path:
+			return PassAction()
+
+		if libtcod.path_size(path) > 0:
+			x, y = libtcod.path_get(path, 0)
+			if self.level.can_move(self, x, y):
+				return MoveAction(x, y)
+
+		libtcod.path_delete(path)
+		return PassAction()
 
 	def get_ai_action(self):
 		
@@ -333,147 +392,79 @@ class Unit(object):
 		assert(self.is_alive())
 		assert(not self.killed)
 
-		# For now always channel if you can
-		if self.has_buff(ChannelBuff):
-			b = self.get_buff(ChannelBuff)
+		channel_action = self._get_channeling_action()
+		if channel_action:
+			return channel_action
 
-			if b.channel_check:
-				if b.channel_check(b.spell_target):
-					return PassAction()
-				else:
-					# If should not channel, keep going to decide on action
-					pass
-			else:
-				# If no channel check exists, default to continue channeling
-				return PassAction()
+		cast_action = self._get_cast_action()
+		if cast_action:
+			return cast_action
 
-		for spell in self.spells:
-			if not spell.can_pay_costs():
-				continue
-
-			spell_target = spell.get_ai_target()
-			if spell_target and not spell.can_cast(spell_target.x, spell_target.y):
-				# Should not happen ever but sadly it does alot
-				target_unit = self.level.get_unit_at(spell_target.x, spell_target.y)
-				if target_unit:
-					target_str = target_unit.name
-					if target_unit == self:
-						target_str = 'self'
-				else:
-					target_str = "empty tile"
-				print("%s wants to cast %s on invalid target (%s)" % (self.name, spell.name, target_str))
-				continue
-			if spell_target:
-				return CastAction(spell, spell_target.x, spell_target.y)
-
-		# Stationary monsters pass if they cant cast
 		if self.stationary:
 			return PassAction()
 
-		# Currently select targets via controller
-		if not self.is_coward:
-			possible_movement_targets = [u for u in self.level.units if self.level.are_hostile(self, u) and u.turns_to_death is None and self.can_harm(u)]
-
-			# Non flying monsters will not move towards flyers over chasms
-			if not self.flying:
-				possible_movement_targets = [u for u in possible_movement_targets if self.level.tiles[u.x][u.y].can_walk]
-
-			# The player is always prioritized if possible
-			if any(u.is_player_controlled for u in possible_movement_targets):
-				possible_movement_targets = [u for u in possible_movement_targets if u.is_player_controlled]
-
-		# Cowards move away from closest enemy, swapping if neccecary
-		else:
+		if self.is_coward:
 			p = self.get_flee_target()
 			if p:
 				return MoveAction(p.x, p.y)
-			else:
-				possible_movement_targets = None
+			movement_targets = None
+		else:
+			movement_targets = self._get_movement_targets()
 
-		if not possible_movement_targets:
+		if not movement_targets:
+			return self._get_random_movement_action()
 
-			# Move randomly if there are no enemies in the level
-			possible_movement_targets = [p for p in self.level.get_adjacent_points(Point(self.x, self.y), check_unit=True, filter_walkable=False) if self.level.can_stand(p.x, p.y, self)]
-			if not possible_movement_targets:
-				return PassAction()
-			else:
-				p = random.choice(possible_movement_targets)
-				return MoveAction(p.x, p.y)
-
-		target = min(possible_movement_targets, key = lambda t: distance(Point(self.x, self.y), Point(t.x, t.y)))
-
-		if distance(Point(target.x, target.y), Point(self.x, self.y)) >= 2:
-			path = self.level.find_path(Point(self.x, self.y), Point(target.x, target.y), self)
-
-			if path:
-				if libtcod.path_size(path) > 0:
-					x, y = libtcod.path_get(path, 0)
-					if self.level.can_move(self, x, y):
-						return MoveAction(x, y)
-
-				libtcod.path_delete(path)
-
-		# If you cant do anything then pass
-		return PassAction()
+		target = min(movement_targets, key=lambda t: distance(Point(self.x, self.y), Point(t.x, t.y)))
+		return self._get_pathfinding_action(target)
 
 	def is_fleeing(self):
 		return self.is_coward or self.has_buff(FearBuff)
+
+	def _can_flee_to(self, p):
+		# Must be able to walk on the tile
+		if not self.level.can_stand(p.x, p.y, self, check_unit=False):
+			return False
+
+		# 3x3s cannot swap
+		if self.radius > 0 and not self.level.can_stand(p.x, p.y, self, check_unit=True):
+			return False
+
+		unit = self.level.get_unit_at(p.x, p.y)
+		# Dont block yourself (aka for 3x3s)
+		if unit == self:
+			unit = None
+
+		if not unit:
+			return True
+
+		# Check if the unit is viable to swap with
+		if _Level.are_hostile(self, unit) or unit.is_fleeing() or unit.is_player_controlled:
+			return False
+		if unit.stationary or unit.radius > 0:
+			return False
+
+		# The unit must be able to walk on my tile
+		return self.level.can_stand(self.x, self.y, unit, check_unit=False)
 
 	def get_flee_target(self):
 
 		# Try to find 
 		enemies = [u for u in self.level.units if _Level.are_hostile(self, u)]
-		if enemies:
-			enemies.sort(key = lambda u: distance(self, u))
-			closest = enemies[0]
+		if not enemies:
+			return None
 
-			def can_flee_to(p):
-				
-				# Must be able to walk on the tile
-				if not self.level.can_stand(p.x, p.y, self, check_unit=False):
-					return False
+		enemies.sort(key = lambda u: distance(self, u))
+		closest = enemies[0]
 
-				# 3x3s cannot swap
-				if self.radius > 0:
-					if not self.level.can_stand(p.x, p.y, self, check_unit=True):
-						return False
+		best_flee_points = [p for p in self.level.get_adjacent_points(self, filter_walkable=False) if self._can_flee_to(p)]
 
-				unit = self.level.get_unit_at(p.x, p.y)
+		if best_flee_points:
+			best_flee_points.sort(key = lambda p: distance(p, closest), reverse=True)
 
-				# Dont block yourself (aka for 3x3s)
-				if unit == self:
-					unit = None
+			best_dist = distance(best_flee_points[0], closest)
+			best_flee_points = [p for p in best_flee_points if distance(p, closest) >= best_dist]
 
-				if unit and _Level.are_hostile(self, unit):
-					return False
-				# Don't let cowards continually swap with each other- looks like no one is moving at all when that happens
-				# TODO- also look at fear buff?
-				if unit and unit.is_fleeing():
-					return False
-				# Don't flee through a player, its confusing
-				if unit and unit.is_player_controlled:
-					return False
-				# Don't swap with stationary units
-				if unit and unit.stationary:
-					return False
-				# Cannot swap with 3x3s
-				if unit and unit.radius:
-					return False
-				# If there is a unit, *it* must be able to walk on the tile I am currently on
-				if unit and not self.level.can_stand(self.x, self.y, unit, check_unit=False):
-					return False
-				return True
-
-			best_flee_points = [p for p in self.level.get_adjacent_points(self, filter_walkable=False) if can_flee_to(p)]
-
-			if best_flee_points:
-				best_flee_points.sort(key = lambda p: distance(p, closest), reverse=True)
-
-				best_dist = distance(best_flee_points[0], closest)
-				best_flee_points = [p for p in best_flee_points if distance(p, closest) >= best_dist]
-
-				p = random.choice(best_flee_points)
-				return p
+			return random.choice(best_flee_points)
 
 		# If there are no enemies, or if none of the flee points are movable, return None		
 		return None
@@ -512,6 +503,72 @@ class Unit(object):
 			if buff.applied:
 				buff.on_remove_spell(spell)
 
+	def _can_apply_buff(self, buff):
+		if not self.is_alive():
+			return False
+		if self.clarity > 0 and buff.buff_type == BUFF_TYPE_CURSE:
+			self.clarity -= 1
+			return False
+		if not buff.on_attempt_apply(self):
+			return False
+		if buff.buff_type == BUFF_TYPE_CURSE and self.debuff_immune:
+			return False
+		if buff.buff_type == BUFF_TYPE_BLESS and self.buff_immune:
+			return False
+		if self.gets_clarity and isinstance(buff, Stun) and self.is_stunned():
+			return False
+		if self.gets_clarity and isinstance(buff, Silence) and self.is_silenced():
+			return False
+		return True
+
+	def _handle_buff_stacking(self, buff, duration):
+		def same_buff(b1, b2):
+			return b1.name == b2.name and type(b1) == type(b2)
+
+		existing = [b for b in self.buffs if same_buff(b, buff)]
+		if existing:
+			if buff.stack_type == STACK_NONE:
+				existing[0].turns_left = max(duration, existing[0].turns_left)
+				return True
+			elif buff.stack_type == STACK_DURATION:
+				existing[0].turns_left += duration
+				return True
+			elif buff.stack_type == STACK_REPLACE:
+				self.remove_buff(existing[0])
+
+		if buff.stack_type == STACK_TYPE_TRANSFORM:
+			existing = [b for b in self.buffs if b != buff and b.stack_type == STACK_TYPE_TRANSFORM]
+			if existing:
+				self.remove_buff(existing[0])
+
+		return False
+
+	def _get_buff_log_color(self):
+		if not self.level.player_unit:
+			return 'enemy'
+		if self.is_player_controlled:
+			return 'wizard'
+		if not _Level.are_hostile(self, self.level.player_unit):
+			return 'ally'
+		return 'enemy'
+
+	def _show_buff_effect(self, buff, duration):
+		if not buff.show_effect:
+			return
+
+		if buff.buff_type == BUFF_TYPE_BLESS:
+			if self.buff_immune:
+				return
+			self.level.show_effect(self.x, self.y, _Level.Tags.Buff_Apply, buff.color)
+		if buff.buff_type == BUFF_TYPE_CURSE:
+			if self.debuff_immune:
+				return
+			self.level.show_effect(self.x, self.y, _Level.Tags.Debuff_Apply, buff.color)
+
+		if buff.buff_type in (BUFF_TYPE_BLESS, BUFF_TYPE_CURSE):
+			unit_log_color = self._get_buff_log_color()
+			self.level.combat_log.debug("%s applied to [%s:%s] for [%d_turns:duration]" % (buff.name, self.name.replace(' ', '_'), unit_log_color, duration))
+
 	def apply_buff(self, buff, duration=0):
 		assert(isinstance(buff, Buff))
 
@@ -520,53 +577,11 @@ class Unit(object):
 			self.buffs.append(buff)
 			return
 		
-		# Do not apply buffs to dead units
-		if not self.is_alive():
+		if not self._can_apply_buff(buff):
 			return
 
-		if self.clarity > 0 and buff.buff_type == BUFF_TYPE_CURSE:
-			self.clarity -= 1
+		if self._handle_buff_stacking(buff, duration):
 			return
-
-		if not buff.on_attempt_apply(self):
-			return	
-
-		if buff.buff_type == BUFF_TYPE_CURSE and self.debuff_immune:
-			return
-		if buff.buff_type == BUFF_TYPE_BLESS and self.buff_immune:
-			return
-
-		#assert(self.level)
-		# For now unstackable = stack_type stack duration
-
-		# Do not refresh stuns or silences on clarity havers
-		# Otherwise they can get stunlocked by anything with 2 or more duration
-		# Which defeats the purpose of clarity
-		if self.gets_clarity and isinstance(buff, Stun) and self.is_stunned():
-			return
-		if self.gets_clarity and isinstance(buff, Silence) and self.is_silenced():
-			return
-
-		def same_buff(b1, b2):
-			return b1.name == b2.name and type(b1) == type(b2)
-
-		existing = [b for b in self.buffs if same_buff(b, buff)]
-		if existing:
-
-			if buff.stack_type == STACK_NONE:
-				existing[0].turns_left = max(duration, existing[0].turns_left)
-				return
-			elif buff.stack_type == STACK_DURATION:
-				existing[0].turns_left += duration
-				return
-			elif buff.stack_type == STACK_REPLACE:
-				self.remove_buff(existing[0])
-				# And continue to add this one
-
-		if buff.stack_type == STACK_TYPE_TRANSFORM:
-			existing = [b for b in self.buffs if b != buff and b.stack_type == STACK_TYPE_TRANSFORM]
-			if existing:
-				self.remove_buff(existing[0])
 
 		assert(isinstance(buff, Buff))
 		buff.turns_left = duration
@@ -577,22 +592,7 @@ class Unit(object):
 			self.buffs.remove(buff)
 			return
 
-		if buff.show_effect:
-			if buff.buff_type == BUFF_TYPE_BLESS:
-				if self.buff_immune:
-					return
-				self.level.show_effect(self.x, self.y, _Level.Tags.Buff_Apply, buff.color)
-			if buff.buff_type == BUFF_TYPE_CURSE:
-				if self.debuff_immune:
-					return
-				self.level.show_effect(self.x, self.y, _Level.Tags.Debuff_Apply, buff.color)
-
-			if buff.buff_type in (BUFF_TYPE_BLESS, BUFF_TYPE_CURSE):
-				if self.level.player_unit:
-					unit_log_color = 'wizard' if self.is_player_controlled else 'ally' if not _Level.are_hostile(self, self.level.player_unit) else 'enemy' 
-				else:
-					unit_log_color = 'enemy'
-				self.level.combat_log.debug("%s applied to [%s:%s] for [%d_turns:duration]" % (buff.name, self.name.replace(' ', '_'), unit_log_color, duration))
+		self._show_buff_effect(buff, duration)
 
 		self.level.event_manager.raise_event(EventOnBuffApply(buff, self), self)
 

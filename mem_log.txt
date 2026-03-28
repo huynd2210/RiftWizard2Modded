@@ -1,11 +1,11 @@
 After level 1:
-function: 31065
-defaultdict: 14908
-list: 14550
-dict: 11678
-tuple: 9042
-Color: 8724
-Sprite: 8459
+function: 30873
+defaultdict: 14712
+list: 14560
+dict: 11637
+tuple: 9069
+Color: 8657
+Sprite: 8446
 Tile: 7839
 ReferenceType: 5087
 builtin_function_or_method: 4882
