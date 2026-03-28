@@ -398,7 +398,7 @@ class LevelGenerator():
 		boss_mod = self.random.choice(modifiers)[0]
 		spawn_fn = lambda: BossSpawns.apply_modifier(boss_mod, monster(), apply_hp_bonus=True)
 		
-		spawner = MonsterSpawner(spawn_fn)
+		spawner = monster_spawner(spawn_fn)
 		spawner.max_hp = 200
 
 		self.bosses.append(spawner)
@@ -1026,7 +1026,7 @@ class LevelGenerator():
 			else:
 				spawner = self.primary_spawn
 
-			obj = MonsterSpawner(spawner)
+			obj = monster_spawner(spawner)
 			self.level.add_obj(obj, spawn_point.x, spawn_point.y)
 
 		for i in range(self.num_monsters):

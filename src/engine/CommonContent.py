@@ -1,4 +1,13 @@
-from Level import *
+from Level import Tags, Point, Tag, Bolt, Burst, are_hostile, RANGE_GLOBAL, ITEM_SLOT_AMULET
+from Spell import Spell
+from Unit import Unit
+from Buff import Buff, BUFF_TYPE_BLESS, STACK_INTENSITY, BUFF_TYPE_CURSE, STACK_NONE, ChannelBuff, BUFF_TYPE_PASSIVE, STACK_REPLACE, STACK_DURATION, STACK_TYPE_TRANSFORM, ABORT_BUFF_APPLY, Stun
+from Effect import Cloud
+from Event import EventOnDamaged, EventOnSpellCast, EventOnDeath, EventOnUnitAdded
+from Color import Color
+from collections import namedtuple
+import random
+import math
 
 def get_spawn_min_max(difficulty):
 
@@ -51,39 +60,44 @@ class SimpleMeleeAttack(Spell):
 
 	def cast_instant(self, x, y):
 
-		for i in range(self.attacks):
+		for _ in range(self.attacks):
 			unit = self.caster.level.get_unit_at(x, y)
 
 			if self.attacks > 1 and not unit:
-				possible_targets = self.caster.level.get_units_in_ball(self.caster, 1.5)
-				possible_targets = [t for t in possible_targets if self.caster.level.are_hostile(self.caster, t)]
-				if possible_targets:
-					target = random.choice(possible_targets)
-					x = target.x
-					y = target.y
+				unit = self._find_multi_target()
+				if unit:
+					x, y = unit.x, unit.y
 
 			# Deal the damage
 			dealt = self.caster.level.deal_damage(x, y, self.get_stat('damage'), self.damage_type, self)
 			if self.drain:
 				self.caster.deal_damage(-dealt, Tags.Heal, self)
 
-			if unit and unit.is_alive():
-				if self.buff:		
-					unit.apply_buff(self.buff(), self.buff_duration)
+			if unit and unit.is_alive() and self.buff:		
+				unit.apply_buff(self.buff(), self.buff_duration)
 				
-			if unit:
-				if self.trample and unit.can_teleport():
-
-					trample_points = [p for p in self.caster.level.get_adjacent_points(Point(x, y ), check_unit=True, filter_walkable=True)] + [None]
-					p = random.choice(trample_points)
-					if p:
-						self.caster.level.act_move(unit, p.x, p.y)
-					
-					if self.caster.level.can_move(self.caster, x, y, force_swap=True):
-						self.caster.level.act_move(self.caster, x, y, force_swap=True)
+			if unit and self.trample:
+				self._try_trample(unit, x, y)
 					
 			if self.onhit and unit:
 				self.onhit(self.caster, unit)
+
+	def _find_multi_target(self):
+		possible_targets = self.caster.level.get_units_in_ball(self.caster, 1.5)
+		possible_targets = [t for t in possible_targets if self.caster.level.are_hostile(self.caster, t)]
+		return random.choice(possible_targets) if possible_targets else None
+
+	def _try_trample(self, unit, x, y):
+		if not unit.can_teleport():
+			return
+
+		trample_points = list(self.caster.level.get_adjacent_points(Point(x, y ), check_unit=True, filter_walkable=True)) + [None]
+		p = random.choice(trample_points)
+		if p:
+			self.caster.level.act_move(unit, p.x, p.y)
+		
+		if self.caster.level.can_move(self.caster, x, y, force_swap=True):
+			self.caster.level.act_move(self.caster, x, y, force_swap=True)
 
 	def get_description(self):
 		if self.description:
@@ -109,31 +123,11 @@ class SimpleRangedAttack(Spell):
 		Spell.__init__(self)
 
 		self.name = name
-
-		# Auto name bolt, ball if only one damage type.  Multiple damage types is harder.
-		if not self.name:
-			if isinstance(damage_type, Tag):
-				if radius:
-					self.name = "%s Ball" % damage_type.name
-				elif beam:
-					self.name = "%s Beam" % damage_type.name
-				else:
-					self.name = "%s Bolt" % damage_type.name
-
-		if not proj_name:
-			if damage_type == Tags.Lightning:
-				proj_name = 'lightning_bolt'
-			if damage_type == Tags.Fire:
-				proj_name = 'fire_bolt'
-			if damage_type == Tags.Ice:
-				proj_name = 'ice_bolt'
-			if damage_type == Tags.Arcane:
-				proj_name = 'arcane_bolt'
-			if damage_type == Tags.Physical:
-				proj_name = 'physical_bolt'
+		self._auto_name(damage_type, radius, beam)
+		self._auto_proj_name(damage_type, proj_name)
 
 		if not self.name:
-			name = "Ranged Attack"
+			self.name = "Ranged Attack"
 
 		self.damage = damage
 		self.damage_type = damage_type
@@ -162,6 +156,29 @@ class SimpleRangedAttack(Spell):
 		self.drain = drain
 		self.suicide = False
 
+	def _auto_name(self, damage_type, radius, beam):
+		# Auto name bolt, ball if only one damage type.  Multiple damage types is harder.
+		if not self.name and isinstance(damage_type, Tag):
+			if radius:
+				self.name = "%s Ball" % damage_type.name
+			elif beam:
+				self.name = "%s Beam" % damage_type.name
+			else:
+				self.name = "%s Bolt" % damage_type.name
+
+	def _auto_proj_name(self, damage_type, proj_name):
+		if not proj_name and isinstance(damage_type, Tag):
+			mapping = {
+				Tags.Lightning: 'lightning_bolt',
+				Tags.Fire: 'fire_bolt',
+				Tags.Ice: 'ice_bolt',
+				Tags.Arcane: 'arcane_bolt',
+				Tags.Physical: 'physical_bolt'
+			}
+			self.proj_name = mapping.get(damage_type)
+		else:
+			self.proj_name = proj_name
+
 	def get_description(self):
 		
 		desc = self.description + '\n'
@@ -173,9 +190,6 @@ class SimpleRangedAttack(Spell):
 		elif not self.requires_los:
 			desc += "Ignores walls\n"
 
-		#if isinstance(self.damage_type, list):
-		#	desc += "Randomly deals %s damage\n" % ' or '.join(t.name for t in self.damage_type)
-		
 		if self.cast_after_channel:
 			desc += "Cast Time: %d turns\n" % self.max_channel
 		elif self.max_channel:
@@ -221,6 +235,9 @@ class SimpleRangedAttack(Spell):
 			self.caster.apply_buff(buff, self.max_channel)
 			return
 
+		yield from self._do_cast(x, y)
+
+	def _do_cast(self, x, y):
 		start = Point(self.caster.x, self.caster.y)
 		target = Point(x, y)
 
@@ -252,7 +269,7 @@ class SimpleRangedAttack(Spell):
 				continue
 			for point in stage:
 				self.hit(point.x, point.y)
-			for i in range(self.radius):
+			for _ in range(self.radius):
 				yield
 
 	def get_impacted_tiles(self, x, y):
@@ -317,11 +334,8 @@ class SimpleCurse(Spell):
 
 	def can_cast(self, x, y):
 		unit = self.caster.level.get_unit_at(x, y)
-		if not unit:
+		if not unit or (not self.stackable and unit.has_buff(self.buff)):
 			return False
-		if unit:
-			if not self.stackable and unit.has_buff(self.buff):
-				return False
 		return Spell.can_cast(self, x, y)
 
 	def cast_instant(self, x, y):
@@ -399,7 +413,7 @@ class SimpleSummon(Spell):
 			self.caster.apply_buff(ChannelBuff(self.cast, Point(x, y)), self.max_channel)
 			return
 
-		for i in range(self.num_summons):
+		for _ in range(self.num_summons):
 			unit = self.spawn_func()
 			if self.duration:
 				unit.turns_to_death = self.duration
@@ -492,7 +506,6 @@ class HealAlly(Spell):
 		units_in_range = [u for u in units_in_range if not self.caster.level.are_hostile(self.caster, u)]
 		units_in_range = [u for u in units_in_range if self.can_cast(u.x, u.y)]
 		units_in_range = [u for u in units_in_range if u.resists[Tags.Heal] < 100]
-		#units_in_range = [u for u in units_in_range if not u.is_player_controlled]
 
 		if self.tag:
 			units_in_range = [u for u in units_in_range if self.tag in u.tags]
@@ -560,9 +573,8 @@ class BlizzardCloud(Cloud):
 				self.source.caster.level.act_cast(self.source.owner, spell, self.x, self.y, pay_costs=False)
 
 		unit = self.level.get_unit_at(self.x, self.y)
-		if unit:
-			if random.random() > .5:
-				unit.apply_buff(FrozenBuff(), 1)
+		if unit and random.random() > .5:
+			unit.apply_buff(FrozenBuff(), 1)
 
 	def on_damage(self, dtype):
 		if dtype == Tags.Fire:
@@ -844,28 +856,30 @@ class DamageAuraBuff(Buff):
 				damage_type = self.damage_type
 
 			if unit:
-				if unit == self.owner:
-					continue
-
-				if not self.friendly_fire and not self.owner.level.are_hostile(self.owner, unit):
-					continue
-
-
-				self.damage_dealt += unit.deal_damage(self.damage, damage_type, self.source or self)
-				
-				self.on_hit(unit)
+				self._on_advance_hit_unit(unit, damage_type)
 			else:
-				if not self.owner.level.tiles[p.x][p.y].can_see:
-					continue
+				self._on_advance_show_effect(p, damage_type)
 
-				# Only show 50% of tiles?
-				if random.random() < .5:
-					continue
+	def _on_advance_hit_unit(self, unit, damage_type):
+		if unit == self.owner:
+			return
 
-				self.owner.level.show_effect(p.x, p.y, damage_type, minor=True)
+		if not self.friendly_fire and not self.owner.level.are_hostile(self.owner, unit):
+			return
 
+		self.damage_dealt += unit.deal_damage(self.damage, damage_type, self.source or self)
 		
-		# TODO- make wall melting work again
+		self.on_hit(unit)
+
+	def _on_advance_show_effect(self, p, damage_type):
+		if not self.owner.level.tiles[p.x][p.y].can_see:
+			return
+
+		# Only show 50% of tiles?
+		if random.random() < .5:
+			return
+
+		self.owner.level.show_effect(p.x, p.y, damage_type, minor=True)
 
 	def can_threaten(self, x, y):
 		return distance(self.owner, Point(x, y)) <= self.radius
@@ -944,7 +958,6 @@ class LeapAttack(Spell):
 		self.buff_name = buff().name if buff else None
 
 	def get_leap_dest(self, x, y):
-		potential_targets = []
 		target_points = list(self.caster.level.get_adjacent_points(Point(x, y), check_unit=True, filter_walkable=not self.caster.flying))
 
 		# Be willing to leap next to 3x3 or 5x5 monsters
@@ -955,26 +968,27 @@ class LeapAttack(Spell):
 
 		random.shuffle(target_points)
 		for point in target_points:
-			if point == Point(x, y):
-				continue
+			if self._is_valid_leap_dest(point, x, y):
+				return point
+		return None
 
-			path = self.caster.level.get_points_in_line(Point(x, y), Point(self.caster.x, self.caster.y), find_clear=not self.is_ghost)[1:-1]
+	def _is_valid_leap_dest(self, point, x, y):
+		if point == Point(x, y):
+			return False
 
-			# Charge: check for path
-			if not self.is_leap and not self.is_ghost:
-				if not all(self.caster.level.can_stand(p.x, p.y, self.caster) for p in path):
-					continue
-			# Leap: check for LOS
-			elif not self.is_ghost:
-				if not self.caster.level.can_see(point.x, point.y, self.caster.x, self.caster.y):
-					continue
+		path = self.caster.level.get_points_in_line(Point(x, y), Point(self.caster.x, self.caster.y), find_clear=not self.is_ghost)[1:-1]
 
-			# In all cases, demand that we are able to move to the leap dest
-			if not self.caster.level.can_move(self.caster, point.x, point.y, teleport=True):
-				continue
+		# Charge: check for path
+		if not self.is_leap and not self.is_ghost:
+			if not all(self.caster.level.can_stand(p.x, p.y, self.caster) for p in path):
+				return False
+		# Leap: check for LOS
+		elif not self.is_ghost:
+			if not self.caster.level.can_see(point.x, point.y, self.caster.x, self.caster.y):
+				return False
 
-			return point
-		return None		
+		# In all cases, demand that we are able to move to the leap dest
+		return self.caster.level.can_move(self.caster, point.x, point.y, teleport=True)
 
 	def get_description(self):
 		if self.is_leap:
@@ -1050,7 +1064,7 @@ class ElementalEyeBuff(Buff):
 
 		self.owner.level.deal_damage(target.x, target.y, self.damage, self.damage_type, self)
 
-class cockatriceScaleArmorBuff(Buff):
+class CockatriceScaleArmorBuff(Buff):
 
 	def on_init(self):
 		self.name = "Petrify Armor"
@@ -1366,7 +1380,7 @@ class Poison(Buff):
 	def on_advance(self):
 		self.owner.deal_damage(self.damage, Tags.Poison, self)
 
-def remove_buff(caster, target):
+def remove_buff(_, target):
 	buffs = [b for b in target.buffs if b.buff_type == BUFF_TYPE_BLESS]
 	if not buffs:
 		return
@@ -1443,7 +1457,7 @@ class BloodrageBuff(Buff):
 		self.description = "Damage increased by %d" % self.bonus
 
 def bloodrage(amount):
-	def onhit(caster, target):
+	def onhit(caster, _):
 		caster.apply_buff(BloodrageBuff(amount), 10)
 	return onhit
 
@@ -1457,7 +1471,7 @@ class ClarityBuff(Buff):
 		for b in buffs:
 			self.owner.remove_buff(b)
 
-def ProjectileUnit():
+def projectile_unit():
 
 	unit = Unit()
 	unit.max_hp = 8
@@ -1516,10 +1530,7 @@ class RetaliationBuff(Buff):
 		self.owner_triggers[EventOnDamaged] = self.on_damage
 
 	def on_damage(self, evt):
-		if not evt.source:
-			return
-
-		if not evt.source.owner:
+		if not evt.source or not evt.source.owner:
 			return
 
 		if evt.source.owner == self.owner:
@@ -1613,11 +1624,11 @@ class SpawnOnDeath(Buff):
 		self.owner_triggers[EventOnDeath] = self.on_death
 		self.apply_bonuses = True
 
-	def on_death(self, evt):
+	def on_death(self, _):
 		self.owner.level.queue_spell(self.spawn())
 
 	def spawn(self):
-		for i in range(self.num_spawns):
+		for _ in range(self.num_spawns):
 			unit = self.spawner()
 			# Inherit source- this propogates minion bonuses from shrines and skills
 			if self.owner.source and self.apply_bonuses:
@@ -1640,7 +1651,7 @@ class RespawnAs(Buff):
 	def on_init(self):
 		self.owner_triggers[EventOnDamaged] = self.on_damage
 
-	def on_damage(self, evt):
+	def on_damage(self, _):
 		if self.owner.cur_hp <= 0:
 			# Supress death events- this creature isn't really dying, its respawning
 			self.owner.kill(trigger_death_event=False)
@@ -1685,11 +1696,11 @@ class SplittingBuff(Buff):
 		self.child_example = spawner()
 		self.name = "Splitting"
 
-	def on_death(self, evt):
+	def on_death(self, _):
 		self.owner.level.queue_spell(self.split())
 
 	def split(self):
-		for i in range(self.children):
+		for _ in range(self.children):
 			unit = self.spawner()
 			if unit.max_hp == 0:
 				return
@@ -1808,10 +1819,10 @@ class DeathExplosion(Buff):
 	def on_applied(self, owner):
 		self.owner_triggers[EventOnDeath] = self.on_death
 
-	def on_death(self, death_event):
-		self.owner.level.queue_spell(self.explode(self.owner.level, self.owner.x, self.owner.y))
+	def on_death(self, _):
+		self.owner.level.queue_spell(self.explode())
 
-	def explode(self, level, x, y):
+	def explode(self):
 		for stage in Burst(self.owner.level, self.owner, self.radius):
 			for point in stage:
 				self.owner.level.deal_damage(point.x, point.y, self.damage, self.damage_type, self)
@@ -1833,11 +1844,11 @@ class KingSpell(Spell):
 		return "Summon 2 %s gates" % self.spawner().name
 
 	def cast_instant(self, x, y):
-		for i in range(2):
+		for _ in range(2):
 			p = self.caster.level.get_summon_point(x, y, radius_limit=5, sort_dist=False)
 			if not p:
 				return
-			lair = MonsterSpawner(self.spawner)
+			lair = monster_spawner(self.spawner)
 			lair.team = self.caster.team
 			
 			if self.owner.source:
@@ -1875,7 +1886,7 @@ class Generator2Buff(Buff):
 	def get_tooltip(self):
 		return "Spawns a %s every %d to %d turns.\n\nNext spawn: %d turns" % (self.example_monster.name, self.min_turns, self.max_turns, self.turns)
 
-def MonsterSpawner(spawn_func):
+def monster_spawner(spawn_func):
 	unit = Unit()
 	example_monster = spawn_func()
 	unit.sprite = example_monster.sprite
@@ -1886,7 +1897,6 @@ def MonsterSpawner(spawn_func):
 
 	unit.sprite.bg_color = Color(255, 255, 255)
 	summon = SimpleSummon(spawn_func, cool_down=random.randint(7, 10), sort_dist=True)
-	summon.cool_down
 	unit.spells.append(summon)
 	unit.cool_downs[summon] = random.randint(5, 10)
 	unit.stationary = True
@@ -1907,7 +1917,7 @@ class WizardNightmare(Spell):
 		self.duration = 8
 		self.radius = 7
 		self.range = 0
-		dtype_str = self.damage_type.name if isinstance(self.damage_type, str) else ' or '.join([t.name for t in self.damage_type])
+		dtype_str = self.damage_type.name if isinstance(self.damage_type, Tag) else ' or '.join([t.name for t in self.damage_type])
 		self.description = "Deals 2 %s damage to all enemies in the radius each turn" % dtype_str
 
 	def get_ai_target(self):
@@ -1988,7 +1998,7 @@ class WizardBloodlust(Spell):
 				bloodlust = BloodrageBuff(self.bonus)
 				unit.apply_buff(bloodlust, self.duration)
 
-def drain_frenzy(caster, target, spell, bonus):
+def drain_frenzy(caster, spell, bonus):
 	caster.deal_damage(-spell.damage, Tags.Heal, spell)
 	caster.apply_buff(BloodrageBuff(bonus), 10)	
 
@@ -2076,37 +2086,42 @@ class WizardQuakeport(Spell):
 		return self.caster
 
 	def cast(self, x, y):
+		yield from self._do_quakeport()
+
+	def _do_quakeport(self):
 		randomly_teleport(self.caster, radius=self.range)
 		yield
 
 		points = list(self.caster.level.get_points_in_ball(self.caster.x, self.caster.y, 4))
 		random.shuffle(points)
 
-		def is_important_floor(p):
-			# Not a floor = certainly not an IMPORTANT floor
-			if not self.caster.level.tiles[p.x][p.y].can_walk:
-				return False
-			# If floor, and all adjacent tiles are floor, unimportant
-			return all(self.caster.level.tiles[q.x][q.y].can_walk for q in self.caster.level.get_adjacent_points(p, filter_walkable=False))
-
 		for p in points:
-			# Dont mess with floors, as this could make the level unpathable, and we dont want this spell to do that.
-			if is_important_floor(p):
+			if self._is_important_floor(p):
 				continue
 
 			unit = self.caster.level.get_unit_at(p.x, p.y)
 			prop = self.caster.level.tiles[p.x][p.y].prop
 			if random.random() < .65:
 				self.caster.level.deal_damage(p.x, p.y, self.get_stat('damage'), Tags.Physical, self)
-				if random.random() < .7:
-					self.caster.level.make_floor(p.x, p.y)
-				elif not unit and not prop:
-					if random.random() < .5:
-						self.caster.level.make_wall(p.x, p.y)
-					else:
-						self.caster.level.make_chasm(p.x, p.y)
+				self._mutate_tile(p, unit, prop)
 			if random.random() < .25:
 				yield
+
+	def _is_important_floor(self, p):
+		# Not a floor = certainly not an IMPORTANT floor
+		if not self.caster.level.tiles[p.x][p.y].can_walk:
+			return False
+		# If floor, and all adjacent tiles are floor, unimportant
+		return all(self.caster.level.tiles[q.x][q.y].can_walk for q in self.caster.level.get_adjacent_points(p, filter_walkable=False))
+
+	def _mutate_tile(self, p, unit, prop):
+		if random.random() < .7:
+			self.caster.level.make_floor(p.x, p.y)
+		elif not unit and not prop:
+			if random.random() < .5:
+				self.caster.level.make_wall(p.x, p.y)
+			else:
+				self.caster.level.make_chasm(p.x, p.y)
 
 class FireProtection(Spell):
 	
@@ -2192,7 +2207,7 @@ class TouchedBySorcery(Buff):
 		self.spells = [spell]
 		self.asset = ['status', '%s_eye' % self.element.name.lower()]
 
-def Champion(unit):
+def champion(unit):
 	unit.asset_name = unit.get_asset_name() + "_champion"
 	unit.name = unit.name.replace('Knight', 'Champion')
 	unit.max_hp *= 4
@@ -2220,7 +2235,7 @@ class Electrified(Buff):
 		self.asset = ['status', 'amplified_lightning']
 		self.color = Tags.Lightning.color
 
-def drain_spell_charges(caster, target):
+def drain_spell_charges(_, target):
 	possible_spells = [s for s in target.spells if s.cur_charges > 0]
 	if possible_spells:
 		spell = random.choice(possible_spells)

@@ -2104,9 +2104,9 @@ def DeathchillChimeraGiant():
 	unit.buffs[1].spawner = DeathchillSnakeGiant
 	return unit
 
-def BoneKnightChampion():
+def BoneKnightchampion():
 	unit = Giant(BoneKnight())
-	unit.name = "Bone Champion"
+	unit.name = "Bone champion"
 	unit.asset_name = "bone_knight_champion"
 	return unit
 
@@ -2594,24 +2594,24 @@ def SpiderAelf():
 
 	return unit
 
-def ChaosKnightChampion():
-	return Champion(ChaosKnight())
+def ChaosKnightchampion():
+	return champion(ChaosKnight())
 
 def ChaosKnightKing():
 	unit = King(ChaosKnight)
 	unit.name = "Vuldakot, Chaos King"
 	return unit
 
-def StormKnightChampion():
-	return Champion(StormKnight())
+def StormKnightchampion():
+	return champion(StormKnight())
 
 def StormKnightKing():
 	unit = King(StormKnight)
 	unit.name = "Koseidius, Storm King"
 	return unit
 
-def VoidKnightChampion():
-	return Champion(VoidKnight())
+def VoidKnightchampion():
+	return champion(VoidKnight())
 
 def VoidKnightKing():
 	unit = King(VoidKnight)
@@ -3356,7 +3356,7 @@ variants = {
 	],
 	BoneKnight: [
 		(BoneKnightArcher, 2, 4, WEIGHT_COMMON),
-		(BoneKnightChampion, 2, 4, WEIGHT_COMMON),
+		(BoneKnightchampion, 2, 4, WEIGHT_COMMON),
 		(BoneKnightKing, 1, 1, WEIGHT_RARE),
 		(BoneWizard, 1, 1, WEIGHT_UNCOMMON)
 	],
@@ -3455,15 +3455,15 @@ variants = {
 		(GoldDrakeArmored, 4, 6, WEIGHT_COMMON),
 	],
 	ChaosKnight: [
-		(ChaosKnightChampion, 2, 4, WEIGHT_COMMON),
+		(ChaosKnightchampion, 2, 4, WEIGHT_COMMON),
 		(ChaosKnightKing, 1, 1, WEIGHT_UNCOMMON),
 	],
 	StormKnight: [
-		(StormKnightChampion, 2, 4, WEIGHT_COMMON),
+		(StormKnightchampion, 2, 4, WEIGHT_COMMON),
 		(StormKnightKing, 1, 1, WEIGHT_UNCOMMON),
 	],
 	VoidKnight: [
-		(VoidKnightChampion, 2, 4, WEIGHT_COMMON),
+		(VoidKnightchampion, 2, 4, WEIGHT_COMMON),
 		(VoidKnightKing, 1, 1, WEIGHT_UNCOMMON),
 	],
 	VoidHag: [

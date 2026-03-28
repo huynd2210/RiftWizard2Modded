@@ -3768,7 +3768,7 @@ def OldBloodWitch():
 
 	lifedrain = SimpleRangedAttack(damage=7, range=6, damage_type=Tags.Dark)
 
-	lifedrain.onhit = lambda caster, target: drain_frenzy(caster, target, lifedrain, 2)
+	lifedrain.onhit = lambda caster, target: drain_frenzy(caster, lifedrain, 2)
 	lifedrain.name = "Life Drain Frenzy"
 	lifedrain.description = "Drains life.\nGains 2 damage for 10 turns on hit."
 
@@ -3792,7 +3792,7 @@ def YoungBloodWitch():
 
 	lifedrain = SimpleRangedAttack(damage=3, range=5, damage_type=Tags.Dark)
 
-	lifedrain.onhit = lambda caster, target: drain_frenzy(caster, target, lifedrain, 1)
+	lifedrain.onhit = lambda caster, target: drain_frenzy(caster, lifedrain, 1)
 	lifedrain.name = "Life Drain Frenzy"
 	lifedrain.description = "Drains life.\nGains 1 damage for 10 turns on hit."
 

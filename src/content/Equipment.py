@@ -334,7 +334,7 @@ class ElementalCrown(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_unit_added
 
 	def on_unit_added(self, evt):	
-		lair = MonsterSpawner(ChaosSpirit)
+		lair = monster_spawner(ChaosSpirit)
 		apply_minion_bonuses(self, lair)
 		self.summon(lair, sort_dist=False)
 
@@ -353,7 +353,7 @@ class CrownOfTheFireFiend(Equipment):
 
 	def on_unit_added(self, evt):
 		for i in range(2):
-			lair = MonsterSpawner(FireImp)
+			lair = monster_spawner(FireImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
 
@@ -372,7 +372,7 @@ class CrownOfTheSparkFiend(Equipment):
 
 	def on_unit_added(self, evt):
 		for i in range(2):
-			lair = MonsterSpawner(SparkImp)
+			lair = monster_spawner(SparkImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
 
@@ -391,7 +391,7 @@ class CrownOfTheIronFiend(Equipment):
 
 	def on_unit_added(self, evt):
 		for i in range(2):
-			lair = MonsterSpawner(IronImp)
+			lair = monster_spawner(IronImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
 
@@ -1169,7 +1169,7 @@ class TrollCrown(Equipment):
 
 	def on_start(self, evt):
 		for i in range(1):
-			lair = MonsterSpawner(Troll)
+			lair = monster_spawner(Troll)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
 
@@ -1186,7 +1186,7 @@ class FlyCrown(Equipment):
 
 	def on_start(self, evt):
 		for i in range(2):
-			lair = MonsterSpawner(BagOfBugs)
+			lair = monster_spawner(BagOfBugs)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
 
@@ -2644,7 +2644,7 @@ class PetSigil(Equipment):
 		self.asset_name = "trinket_sigil"
 
 	def on_add(self, evt):
-		monster = MonsterSpawner(self.spawn_fn)
+		monster = monster_spawner(self.spawn_fn)
 		apply_minion_bonuses(self, monster)
 		self.summon(monster)
 

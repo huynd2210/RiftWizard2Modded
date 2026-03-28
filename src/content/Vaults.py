@@ -69,7 +69,7 @@ class LevelMutator():
 			if not wall_spawns:
 				break
 			spawn = random.choice(self.lair_spawns)
-			lair = MonsterSpawner(spawn)
+			lair = monster_spawner(spawn)
 			spawn_point = wall_spawns.pop()
 			self.levelgen.level.make_floor(spawn_point.x, spawn_point.y)
 			self.levelgen.level.add_obj(lair, spawn_point.x, spawn_point.y)

@@ -421,7 +421,7 @@ def troll_crown():
 	item = Item()
 	item.name = "Troll Crown"
 	item.description = "Creates 4 friendly troll gates"
-	summon_spell = SimpleSummon(lambda: MonsterSpawner(Troll), 4)
+	summon_spell = SimpleSummon(lambda: monster_spawner(Troll), 4)
 	summon_spell.range = 0
 	item.set_spell(summon_spell)
 	return item
@@ -430,7 +430,7 @@ def storm_troll_crown():
 	item = Item()
 	item.name = "Storm Troll Crown"
 	item.description = "Creates 4 friendly storm troll gates"
-	summon_spell = SimpleSummon(lambda: MonsterSpawner(StormTroll), 4)
+	summon_spell = SimpleSummon(lambda: monster_spawner(StormTroll), 4)
 	summon_spell.range = 0
 	item.set_spell(summon_spell)
 	return item
@@ -439,7 +439,7 @@ def earth_troll_crown():
 	item = Item()
 	item.name = "Earth Troll Crown"
 	item.description = "Creates 4 friendly earth troll gates"
-	summon_spell = SimpleSummon(lambda: MonsterSpawner(EarthTroll), 4)
+	summon_spell = SimpleSummon(lambda: monster_spawner(EarthTroll), 4)
 	summon_spell.range = 0
 	item.set_spell(summon_spell)
 	return item

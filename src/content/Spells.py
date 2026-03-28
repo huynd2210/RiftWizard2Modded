@@ -2110,7 +2110,7 @@ class OrbSpell(Spell):
 			if self.caster.level.tiles[start_point.x][start_point.y].is_wall():
 				self.caster.level.make_floor(start_point.x, start_point.y)
 
-		unit = ProjectileUnit()
+		unit = projectile_unit()
 		unit.name = self.name
 		unit.stationary = True
 		unit.team = self.caster.team
@@ -2992,7 +2992,7 @@ class CockatriceSkinSpell(Spell):
 		self.level = 3
 
 	def cast_instant(self, x, y):
-		self.caster.apply_buff(cockatriceScaleArmorBuff(), self.get_stat('duration'))
+		self.caster.apply_buff(CockatriceScaleArmorBuff(), self.get_stat('duration'))
 
 	def get_description(self):
 		return ("Whenever an enemy unit targets you with a spell or attack, that unit is [petrified] for [2:duration] turns.\n"
@@ -8493,11 +8493,11 @@ class SummonKnights(Spell):
 
 		knights = [VoidKnight(), ChaosKnight(), StormKnight()]
 		if self.get_stat('void_court'):
-			knights = [VoidKnight(), VoidKnight(), VoidKnight(), Champion(VoidKnight())]
+			knights = [VoidKnight(), VoidKnight(), VoidKnight(), champion(VoidKnight())]
 		if self.get_stat('storm_court'):
-			knights = [StormKnight(), StormKnight(), StormKnight(), Champion(StormKnight())]
+			knights = [StormKnight(), StormKnight(), StormKnight(), champion(StormKnight())]
 		if self.get_stat('chaos_court'):
-			knights = [ChaosKnight(), ChaosKnight(), ChaosKnight(), Champion(ChaosKnight())]
+			knights = [ChaosKnight(), ChaosKnight(), ChaosKnight(), champion(ChaosKnight())]
 
 		for u in knights:
 			apply_minion_bonuses(self, u)
@@ -8506,7 +8506,7 @@ class SummonKnights(Spell):
 			yield
 
 	def get_extra_examine_tooltips(self):
-		return [VoidKnight(), StormKnight(), ChaosKnight(), self.spell_upgrades[0], Champion(VoidKnight()), self.spell_upgrades[1], Champion(StormKnight()), self.spell_upgrades[2], Champion(ChaosKnight())]
+		return [VoidKnight(), StormKnight(), ChaosKnight(), self.spell_upgrades[0], champion(VoidKnight()), self.spell_upgrades[1], champion(StormKnight()), self.spell_upgrades[2], champion(ChaosKnight())]
 
 class ToxinBurst(Spell):
 
@@ -10557,7 +10557,7 @@ class SpikeballFactory(Spell):
 	def cast(self, x, y):
 		for p in self.get_impacted_tiles(x, y):
 
-			gate = MonsterSpawner(self.spikeball)
+			gate = monster_spawner(self.spikeball)
 			apply_minion_bonuses(self, gate)
 			if self.get_stat('defense'):
 				spell = SimpleRangedAttack(damage=self.get_stat('minion_damage', base=5), range=self.get_stat('minion_rage', base=10))
@@ -13006,7 +13006,7 @@ class HelgateSpell(Spell):
 			elf = self.fae_elf
 		if self.get_stat('elite_aelves'):
 			elf = self.elite_elf
-		gate = MonsterSpawner(elf)
+		gate = monster_spawner(elf)
 		if self.get_stat('aelf_horde'):
 			gate.get_spell(SimpleSummon).cool_down = random.randint(4, 5)
 			gate.cool_downs[gate.get_spell(SimpleSummon)] = gate.get_spell(SimpleSummon).cool_down
