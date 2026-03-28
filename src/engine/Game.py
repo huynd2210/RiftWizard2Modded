@@ -12,6 +12,8 @@ import dill as pickle
 import random
 
 BUILD_NUM = 4
+SAVE_FILENAME = 'game.dat'
+SAVE_FILENAME_TMP = 'game.dat.tmp'
 
 def safe_int(f):
 	if f.isdigit():
@@ -24,7 +26,7 @@ def can_continue_game():
 		run_folders = os.listdir('saves')
 		run_folders.sort(reverse=True, key=lambda f: safe_int(f))
 		if run_folders:
-			filename = os.path.join('saves', run_folders[0], 'game.dat')
+			filename = os.path.join('saves', run_folders[0], SAVE_FILENAME)
 			return os.path.exists(filename)
 	return False
 
@@ -44,7 +46,7 @@ def continue_game(filename=None):
 		run_folders = os.listdir('saves')
 		run_folders.sort(reverse=True, key=lambda f: safe_int(f))
 		if run_folders:
-			filename = os.path.join('saves', run_folders[0], 'game.dat')
+			filename = os.path.join('saves', run_folders[0], SAVE_FILENAME)
 			with open(filename, 'rb') as savefile:
 				game = pickle.load(savefile)
 
@@ -59,7 +61,7 @@ def abort_game():
 		run_folders = os.listdir('saves')
 		run_folders.sort(reverse=True, key=lambda f: safe_int(f))
 		if run_folders:
-			filename = os.path.join('saves', run_folders[0], 'game.dat')
+			filename = os.path.join('saves', run_folders[0], SAVE_FILENAME)
 			if os.path.exists(filename):
 				os.remove(filename)
 
@@ -69,7 +71,7 @@ class Game():
 		main_save = False
 		if not filename:
 			main_save = True
-			filename = os.path.join('saves', str(self.run_number), 'game.dat.tmp')
+			filename = os.path.join('saves', str(self.run_number), SAVE_FILENAME_TMP)
 
 		dirname = os.path.dirname(filename)
 		if not os.path.exists(dirname):
@@ -82,7 +84,7 @@ class Game():
 		# Do this to avoid corrupting save files when pickle crashes
 		# Ideally pickle would not crash but this way atleast we retain a usable save file and can try to repro the bug
 		if main_save:
-			main_filename = os.path.join('saves', str(self.run_number), 'game.dat')
+			main_filename = os.path.join('saves', str(self.run_number), SAVE_FILENAME)
 			
 			if os.path.exists(main_filename):
 				os.remove(main_filename)
@@ -138,7 +140,7 @@ class Game():
 		# Finalize current level first
 		self.finalize_level(victory)
 
-		filename = os.path.join('saves', str(self.run_number), 'game.dat')
+		filename = os.path.join('saves', str(self.run_number), SAVE_FILENAME)
 		if os.path.exists(filename):
 			os.remove(filename)
 

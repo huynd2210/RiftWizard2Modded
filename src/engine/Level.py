@@ -155,17 +155,17 @@ class Burst():
 	def __iter__(self):
 
 		# Start with the origin point, or, with all the points of the origin unit
-		last_stage = set([self.origin])
+		last_stage = {self.origin}
 
 		if isinstance(self.origin, Unit):
-			last_stage = [u for u in self.origin.iter_occupied_points()]
+			last_stage = list(self.origin.iter_occupied_points())
 
 		already_exploded = set(last_stage)
 
 		if not self.burst_cone_params:
 			yield last_stage
 
-		for i in range(self.radius):
+		for _ in range(self.radius):
 			next_stage = set()
 
 			for point in last_stage:
@@ -305,127 +305,6 @@ class Tile(object):
 	def calc_glyph(self, cascade=True):
 		return
 
-		level = self.level
-		global visual_mode
-		if visual_mode:
-			self.sprites = None
-			if cascade:
-				for p in [Point(self.x, self.y + 1),
-						  Point(self.x, self.y - 1),
-						  Point(self.x - 1, self.y),
-						  Point(self.x + 1, self.y)]:
-					if not level.is_point_in_bounds(p):
-						continue
-					level.tiles[p.x][p.y].sprites = None
-			return False
-
-		if self.is_floor():
-			self.sprite.char = chr(0)
-
-			above = level.tiles[self.x][self.y - 1].is_outer_floor() if level.is_point_in_bounds(Point(self.x, self.y - 1)) else False
-			below = level.tiles[self.x][self.y + 1].is_outer_floor() if level.is_point_in_bounds(Point(self.x, self.y + 1)) else False
-			right = level.tiles[self.x + 1][self.y].is_outer_floor() if level.is_point_in_bounds(Point(self.x + 1, self.y)) else False
-			left = level.tiles[self.x - 1][self.y].is_outer_floor() if level.is_point_in_bounds(Point(self.x - 1, self.y)) else False
-
-			# If only one floor neighbor use wall neighbors
-			if len([x for x in [above, below, right, left] if x]) == 1:
-				above |= not level.is_point_in_bounds(Point(self.x, self.y - 1)) or level.tiles[self.x][self.y - 1].is_wall()
-				below |= not level.is_point_in_bounds(Point(self.x, self.y + 1)) or level.tiles[self.x][self.y + 1].is_wall()
-				right |= not level.is_point_in_bounds(Point(self.x + 1, self.y)) or level.tiles[self.x + 1][self.y].is_wall()
-				left |= not level.is_point_in_bounds(Point(self.x - 1, self.y)) or level.tiles[self.x - 1][self.y].is_wall()
-
-
-			# No neighbors: use a dot
-			if self.is_inner_floor():
-				self.sprite.char = CHAR_SMALL_DOT
-			# All neighbors: Use a cross
-			elif above and below and left and right:
-				self.sprite.char = CHAR_FLOOR_CROSS
-			# Left or right neighbor but no top or bottom neighbor: horizontal line
-			elif not above and not below and (left or right):
-				self.sprite.char = CHAR_FLOOR_HORIZONTAL
-			# Above orbelow neighbor but no left or right: vertical line
-			elif not left and not right and (above or below):
-				self.sprite.char = CHAR_FLOOR_VERTICAL
-			# 4 corners
-			elif above and right and not left and not below:
-				self.sprite.char = CHAR_FLOOR_UR
-			elif right and below and not above and not left:
-				self.sprite.char = CHAR_FLOOR_LR
-			elif below and left and not above and not right:
-				self.sprite.char = CHAR_FLOOR_LL
-			elif left and above and not below and not right:
-				self.sprite.char = CHAR_FLOOR_UL
-			# T connectors
-			elif above and right and left and not below:
-				self.sprite.char = CHAR_FLOOR_T_UP
-			elif above and right and below and not left:
-				self.sprite.char = CHAR_FLOOR_T_RIGHT
-			elif right and below and left and not above:
-				self.sprite.char = CHAR_FLOOR_T_DOWN
-			elif below and above and left and not right:
-				self.sprite.char = CHAR_FLOOR_T_LEFT
-
-			if self.is_inner_floor():
-				self.sprite.char = CHAR_SMALL_DOT
-			
-			self.sprite.color = Color(190, 190, 190)
-
-		elif self.is_wall():
-			above = level.tiles[self.x][self.y - 1].is_outer_wall() if level.is_point_in_bounds(Point(self.x, self.y - 1)) else False
-			below = level.tiles[self.x][self.y + 1].is_outer_wall() if level.is_point_in_bounds(Point(self.x, self.y + 1)) else False
-			right = level.tiles[self.x + 1][self.y].is_outer_wall() if level.is_point_in_bounds(Point(self.x + 1, self.y)) else False
-			left = level.tiles[self.x - 1][self.y].is_outer_wall() if level.is_point_in_bounds(Point(self.x - 1, self.y)) else False
-			self.sprite.color = Color(135, 135, 135)
-			# No neighbors: use a cross
-			if self.is_inner_wall():
-				self.sprite.char = (chr(176))				
-			elif not above and not below and not right and not left:
-				self.sprite.char = CHAR_WALL_CROSS
-			# All neighbors: Use a cross
-			elif above and below and left and right:
-				self.sprite.char = CHAR_WALL_CROSS
-			# Left or right neighbor but no top or bottom neighbor: horizontal line
-			elif not above and not below and (left or right):
-				self.sprite.char = CHAR_WALL_HORIZONTAL
-			# Above orbelow neighbor but no left or right: vertical line
-			elif not left and not right and (above or below):
-				self.sprite.char = CHAR_WALL_VERTICAL
-			# 4 corners
-			elif above and right and not left and not below:
-				self.sprite.char = CHAR_WALL_UR
-			elif right and below and not above and not left:
-				self.sprite.char = CHAR_WALL_LR
-			elif below and left and not above and not right:
-				self.sprite.char = CHAR_WALL_LL
-			elif left and above and not below and not right:
-				self.sprite.char = CHAR_WALL_UL
-			# T connectors
-			elif above and right and left and not below:
-				self.sprite.char = CHAR_WALL_T_UP
-			elif above and right and below and not left:
-				self.sprite.char = CHAR_WALL_T_RIGHT
-			elif right and below and left and not above:
-				self.sprite.char = CHAR_WALL_T_DOWN
-			elif below and above and left and not right:
-				self.sprite.char = CHAR_WALL_T_LEFT
-
-			self.sprite.char = chr(219)
-			shade = random.randint(80, 160)
-			self.sprite.color = Color(shade, shade, shade)
-
-		elif self.is_chasm:
-			self.sprite.char = chr(0)
-
-		if cascade:
-			for p in [Point(self.x, self.y + 1),
-					  Point(self.x, self.y - 1),
-					  Point(self.x - 1, self.y),
-					  Point(self.x + 1, self.y)]:
-				if not level.is_point_in_bounds(p):
-					continue
-				level.tiles[p.x][p.y].calc_glyph(cascade=False)
-
 from Prop import *
 
 class Level(object):
@@ -504,7 +383,7 @@ class Level(object):
 		self.logdir = logdir
 		self.level_no = level_num
 		# Clear handlers if they exist
-		for h in list(self.combat_log.handlers):
+		for h in self.combat_log.handlers[:]:
 			self.combat_log.removeHandler(h)
 
 		self.combat_log.addHandler(logging.FileHandler(os.path.join(self.logdir if self.logdir else '.', 'combat_log.txt'), mode='a'))
@@ -549,9 +428,8 @@ class Level(object):
 			return False
 
 		# Big units can only move to completely clear tiles- they have no chance of swapping units
-		if unit.radius:
-			if not self.can_stand(x, y, unit, check_unit=True):
-				return False
+		if unit.radius and not self.can_stand(x, y, unit, check_unit=True):
+			return False
 
 		# Blockers can be swapped unless they are large or stationary or cannot stand on the tile they are being swapped to
 		blocker = self.tiles[x][y].unit
@@ -697,11 +575,7 @@ class Level(object):
 			else:
 				self.spell_counts[spell.name] += 1
 
-		if self.player_unit:
-			unit_color = 'wizard' if unit.is_player_controlled else 'ally' if not are_hostile(unit, self.player_unit) else 'enemy'
-		else:
-			unit_color = 'enemy'
-		self.combat_log.debug("[%s:%s] uses %s" % (unit.name.replace(' ', '_'), unit_color, spell.name))
+		self._log_cast(unit, spell)
 
 		# flip sprite if needed
 		if x < unit.x:
@@ -712,10 +586,7 @@ class Level(object):
 		if pay_costs:
 			assert(spell.can_cast(x, y)), "%s trying to cast spell %s on untargetable tile %d, %d" % (unit.name, spell.name, x, y)
 			assert(spell.can_pay_costs()), "%s trying to cast spell %s, but cannot pay costs" % (unit.name, spell.name)
-
-		if pay_costs:
 			spell.pay_costs()
-		
 		
 		# If we want to queue the spell, queue it.  Else return the generator so the calling spell can iterate over it.
 		if queue:
@@ -724,12 +595,25 @@ class Level(object):
 		else:
 			rval = spell.cast(x, y)
 
-		if not spell.item:
-			self.event_manager.raise_event(EventOnSpellCast(spell, unit, x, y, pay_costs), unit)
 		if spell.item:
 			self.event_manager.raise_event(EventOnItemUsed(unit, spell.item), unit)
+		else:
+			self.event_manager.raise_event(EventOnSpellCast(spell, unit, x, y, pay_costs), unit)
 
 		return rval
+
+	def _log_cast(self, unit, spell):
+		unit_color = self._get_unit_log_color(unit)
+		self.combat_log.debug("[%s:%s] uses %s" % (unit.name.replace(' ', '_'), unit_color, spell.name))
+
+	def _get_unit_log_color(self, unit):
+		if not self.player_unit:
+			return 'enemy'
+		if unit.is_player_controlled:
+			return 'wizard'
+		if not are_hostile(unit, self.player_unit):
+			return 'ally'
+		return 'enemy'
 
 	def act_shop(self, unit, item):
 
@@ -787,9 +671,8 @@ class Level(object):
 		if not self.is_point_in_bounds(Point(x, y)):
 			return False
 
-		if check_unit:
-			if self.get_unit_at(x, y) is not None:
-				return False
+		if check_unit and self.get_unit_at(x, y) is not None:
+			return False
 
 		return self.tiles[x][y].can_walk
 
@@ -833,8 +716,7 @@ class Level(object):
 							cost += 12.5 * unit_penalty
 						else:
 							cost += unit_penalty
-					if not blocker_unit:
-						if tile.prop:
+					if not blocker_unit and tile.prop:
 							# player pathing avoids props unless prop is the target
 							if (isinstance(tile.prop, Portal) or isinstance(tile.prop, Shop)) and pythonize and not (xTo == target.x and yTo == target.y):
 								return False
@@ -905,7 +787,7 @@ class Level(object):
 	def get_next_unit(self):
 		return 
 
-	def iter_frame(self, mark_turn_end=False):
+	def iter_frame(self, _mark_turn_end=False):
 
 		while self.can_advance_spells():
 			yield self.advance_spells()
@@ -998,7 +880,7 @@ class Level(object):
 		#Required Tags: If a unit does not have these tags, it will be ignored.
 		#Ignored Units: Add units you want to be ignored, e.g. the player.
 		#Check Hostile: Only add units hostile to the given unit.
-		candidates = set([Point(x, y)])
+		candidates = {Point(x, y)}
 		unit_group = set()
 
 		while candidates:
@@ -1012,7 +894,7 @@ class Level(object):
 					continue
 
 				for tag in required_tags:
-					if not tag in unit.tags:
+					if tag not in unit.tags:
 						skip = True
 
 				for tag in avoid_tags:
@@ -1127,23 +1009,24 @@ class Level(object):
 			if self.can_see(points[0].x, points[0].y, cur.x, cur.y):
 				continue
 
-			opts = self.get_points_in_rect(cur.x-1, cur.y-1, cur.x+1, cur.y+1)
-			better_opt = None
-			for opt in opts:
-				if opt == cur:
-					continue
-				if not self.tiles[opt.x][opt.y].can_see:
-					continue
-				if distance(opt, nex) <= 1.5 and distance(opt, pre) <= 1.5:
-					better_opt = opt
-					break
+			better_opt = self._find_better_beam_point(cur, pre, nex)
 			if better_opt:
 				points[i] = better_opt
+
+	def _find_better_beam_point(self, cur, pre, nex):
+		for opt in self.get_points_in_rect(cur.x-1, cur.y-1, cur.x+1, cur.y+1):
+			if opt == cur:
+				continue
+			if not self.tiles[opt.x][opt.y].can_see:
+				continue
+			if distance(opt, nex) <= 1.5 and distance(opt, pre) <= 1.5:
+				return opt
+		return None
 
 	# Returns all points on the line going through dest perpendicular to origin
 	def get_perpendicular_line(self, origin, dest, length=99):
 
-		results = set([dest])
+		results = {dest}
 		
 		if origin == dest:
 			return results
@@ -1232,12 +1115,7 @@ class Level(object):
 					self.adjust_beam(result)
 
 			if find_clear:
-				valid = True
-				for p in result:
-					if not self.is_point_in_bounds(p):
-						valid = False
-					elif not self.tiles[p.x][p.y].can_see:
-						valid = False
+				valid = all(self.is_point_in_bounds(p) and self.tiles[p.x][p.y].can_see for p in result)
 				if not valid:
 					continue
 
@@ -1336,7 +1214,7 @@ class Level(object):
 					cur_x = x + i
 					cur_y = y + j
 
-					if not self.tiles[cur_x][cur_y].unit is None:
+					if self.tiles[cur_x][cur_y].unit is not None:
 						print("Cannot add %s at %s, already has %s" % (obj.name, str((x, y)), self.tiles[cur_x][cur_y].unit.name))
 						assert(self.tiles[cur_x][cur_y].unit is None)
 
@@ -1349,7 +1227,7 @@ class Level(object):
 
 			self.set_default_resistances(obj)
 
-			for buff in list(obj.buffs):
+			for buff in obj.buffs[:]:
 				# Apply unapplied buffs- these can come from Content on new units
 				could_apply = buff.apply(obj) != ABORT_BUFF_APPLY
 
@@ -1490,15 +1368,24 @@ class Level(object):
 		unit_log_name = unit.name.replace(' ', '_')
 
 		if self.player_unit:
-			unit_log_color = 'wizard' if unit.is_player_controlled else 'ally' if not are_hostile(unit, self.player_unit) else 'enemy'
+			if unit.is_player_controlled:
+				unit_log_color = 'wizard'
+			elif not are_hostile(unit, self.player_unit):
+				unit_log_color = 'ally'
+			else:
+				unit_log_color = 'enemy'
 		else:
 			unit_log_color = 'enemy'
 
-		source_str = source.name
-		"%s %s" % (source.owner.name, source.name) if source.owner else source.name
+		source_str = "%s %s" % (source.owner.name, source.name) if source.owner else source.name
 		if source.owner:
 			if self.player_unit:
-				source_color = 'wizard' if source.owner.is_player_controlled else 'ally' if not are_hostile(source.owner, self.player_unit) else 'enemy'
+				if source.owner.is_player_controlled:
+					source_color = 'wizard'
+				elif not are_hostile(source.owner, self.player_unit):
+					source_color = 'ally'
+				else:
+					source_color = 'enemy'
 			else:
 				source_color = 'enemy'
 					
@@ -1775,7 +1662,7 @@ class Level(object):
 		start = Point(randomizer.randint(0, self.size - 1), randomizer.randint(0, self.size - 1))
 		candidates = [start]
 		chosen = set()
-		for j in range(size):
+		for _ in range(size):
 			cur_point = randomizer.choice(candidates)
 			candidates.remove(cur_point)
 
@@ -1806,25 +1693,23 @@ class SubLevel():
 		wall_spawn_points = []
 		for i in range(self.width):
 			for j in range(self.height):
-				
 				cur_point = self.translate_coords(i, j)
-				if not cur_point:
-					continue
-
-				if self.master_level.get_unit_at(cur_point[0], cur_point[1]):
-					continue
-
-				if self.master_level.can_walk(cur_point[0], cur_point[1]):
-					floor_spawn_points.append(cur_point)
-
-				else:
-					if len([p for p in self.master_level.get_adjacent_points(cur_point)]) > 1:
-						wall_spawn_points.append(cur_point)
+				self._classify_spawn_point(cur_point, floor_spawn_points, wall_spawn_points)
 
 		self.random.shuffle(floor_spawn_points)
 		self.random.shuffle(wall_spawn_points)
 
 		return floor_spawn_points, wall_spawn_points
+
+	def _classify_spawn_point(self, cur_point, floor_list, wall_list):
+		if not cur_point:
+			return
+		if self.master_level.get_unit_at(cur_point[0], cur_point[1]):
+			return
+		if self.master_level.can_walk(cur_point[0], cur_point[1]):
+			floor_list.append(cur_point)
+		elif len(list(self.master_level.get_adjacent_points(cur_point))) > 1:
+			wall_list.append(cur_point)
 
 	def translate_coords(self, x, y):
 		if x >= self.width:
