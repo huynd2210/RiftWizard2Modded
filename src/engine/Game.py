@@ -154,53 +154,45 @@ class Game():
 		self.rift_rerolls = 1
 		
 		with open(filename, 'w') as stats:
-			stats.write("Realm %d\n" % self.level_num)
-			if self.trial_name:
-				stats.write(self.trial_name + "\n")
-			stats.write("Outcome: %s\n" % ("VICTORY" if victory else "DEFEAT"))
-			stats.write("\nTurns taken:\n")
-			stats.write("%d (L)\n" % self.cur_level.turn_no)
-			stats.write("%d (G)\n" % self.total_turns)
-
-			spell_counts = sorted(self.cur_level.spell_counts.items(), key=lambda t: -t[1])
-			if spell_counts:
-				stats.write("\nSpell Casts:\n")
-				for s, c in spell_counts:
-					stats.write("%3d %s\n" % (c, s))
-
-			dealers = sorted(self.cur_level.damage_dealt_sources.items(), key=lambda t: -t[1])
-			if dealers:
-				stats.write("\nDamage to Enemies:\n")
-				for s, d in dealers[:5]:
-					stats.write("%d %s\n" % (d, s))
-				if len(dealers) > 6:
-					total_other = sum(d for s,d in dealers[5:])
-					stats.write("%d Other\n" % total_other)
-
-			sources = sorted(self.cur_level.damage_taken_sources.items(), key=lambda t: -t[1])
-			if sources:
-				stats.write("\nDamage to Wizard:\n")				
-				for s, d in sources[:5]:
-					stats.write("%d %s\n" % (d, s))
-				if len(sources) > 6:
-					total_other = sum(d for s,d in sources[5:])
-					stats.write("%d Other\n" % total_other)
-
-			item_counts = sorted(self.cur_level.item_counts.items(), key=lambda t: -t[1])
-			if item_counts:
-				stats.write("\nItems Used:\n")
-				for s, c in item_counts:
-					stats.write("%d %s\n" % (c, s))
-
-			if self.recent_upgrades:
-				stats.write("\nPurchases:\n")
-				for u in self.recent_upgrades:
-					fmt = u.name
-					if getattr(u, 'prereq', None):
-						fmt = "%s %s" % (u.prereq.name, u.name)
-					stats.write("%s\n" % fmt)
+			self._write_stats_header(stats, victory)
+			self._write_sorted_section(stats, "\nSpell Casts:\n", self.cur_level.spell_counts, fmt="%3d %s\n")
+			self._write_sorted_section(stats, "\nDamage to Enemies:\n", self.cur_level.damage_dealt_sources, top_n=5)
+			self._write_sorted_section(stats, "\nDamage to Wizard:\n", self.cur_level.damage_taken_sources, top_n=5)
+			self._write_sorted_section(stats, "\nItems Used:\n", self.cur_level.item_counts)
+			self._write_purchases(stats)
 
 			self.recent_upgrades.clear()
+
+	def _write_stats_header(self, stats, victory):
+		stats.write("Realm %d\n" % self.level_num)
+		if self.trial_name:
+			stats.write(self.trial_name + "\n")
+		stats.write("Outcome: %s\n" % ("VICTORY" if victory else "DEFEAT"))
+		stats.write("\nTurns taken:\n")
+		stats.write("%d (L)\n" % self.cur_level.turn_no)
+		stats.write("%d (G)\n" % self.total_turns)
+
+	def _write_sorted_section(self, stats, header, data_dict, fmt="%d %s\n", top_n=None):
+		entries = sorted(data_dict.items(), key=lambda t: -t[1])
+		if not entries:
+			return
+		stats.write(header)
+		display = entries[:top_n] if top_n else entries
+		for s, c in display:
+			stats.write(fmt % (c, s))
+		if top_n and len(entries) > top_n + 1:
+			total_other = sum(d for _, d in entries[top_n:])
+			stats.write("%d Other\n" % total_other)
+
+	def _write_purchases(self, stats):
+		if not self.recent_upgrades:
+			return
+		stats.write("\nPurchases:\n")
+		for u in self.recent_upgrades:
+			fmt = u.name
+			if getattr(u, 'prereq', None):
+				fmt = "%s %s" % (u.prereq.name, u.name)
+			stats.write("%s\n" % fmt)
 
 	# For the consumer of the Game object
 	def __init__(self, generate_level=True, save_enabled=False, mutators=None, trial_name=None, seed=None):
