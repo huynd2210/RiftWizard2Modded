@@ -26,7 +26,6 @@ class Cloud():
 		self.is_player_controlled = False
 		self.is_alive = True
 		self.asset = None
-		pass
 
 	def advance(self):
 		self.duration -= 1
@@ -41,7 +40,7 @@ class Cloud():
 		self.level.remove_obj(self)
 		self.is_alive = False
 
-	def can_be_replaced_by(self, new_cloud):
+	def can_be_replaced_by(self, _new_cloud):
 		return True
 
 	def on_advance(self):

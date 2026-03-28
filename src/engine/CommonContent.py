@@ -59,28 +59,32 @@ class SimpleMeleeAttack(Spell):
 		self.drain = drain
 
 	def cast_instant(self, x, y):
-
 		for _ in range(self.attacks):
-			unit = self.caster.level.get_unit_at(x, y)
+			x, y = self._execute_single_attack(x, y)
 
-			if self.attacks > 1 and not unit:
-				unit = self._find_multi_target()
-				if unit:
-					x, y = unit.x, unit.y
+	def _execute_single_attack(self, x, y):
+		unit = self.caster.level.get_unit_at(x, y)
 
-			# Deal the damage
-			dealt = self.caster.level.deal_damage(x, y, self.get_stat('damage'), self.damage_type, self)
-			if self.drain:
-				self.caster.deal_damage(-dealt, Tags.Heal, self)
+		if self.attacks > 1 and not unit:
+			unit = self._find_multi_target()
+			if unit:
+				x, y = unit.x, unit.y
 
-			if unit and unit.is_alive() and self.buff:		
-				unit.apply_buff(self.buff(), self.buff_duration)
+		# Deal the damage
+		dealt = self.caster.level.deal_damage(x, y, self.get_stat('damage'), self.damage_type, self)
+		if self.drain:
+			self.caster.deal_damage(-dealt, Tags.Heal, self)
+
+		if unit and unit.is_alive() and self.buff:		
+			unit.apply_buff(self.buff(), self.buff_duration)
+			
+		if unit and self.trample:
+			self._try_trample(unit, x, y)
 				
-			if unit and self.trample:
-				self._try_trample(unit, x, y)
-					
-			if self.onhit and unit:
-				self.onhit(self.caster, unit)
+		if self.onhit and unit:
+			self.onhit(self.caster, unit)
+
+		return x, y
 
 	def _find_multi_target(self):
 		possible_targets = self.caster.level.get_units_in_ball(self.caster, 1.5)
@@ -118,9 +122,15 @@ class SimpleMeleeAttack(Spell):
 class SimpleRangedAttack(Spell):
 
 	def __init__(self, name=None, damage=1, damage_type=Tags.Physical, range=3, beam=False, onhit=None, radius=0, melt=False, 
-				 max_channel=0, cool_down=0, proj_name=None, effect=None, buff=None, buff_duration=0, cast_after_channel=False,
-				 drain=False):
+				 cool_down=0, proj_name=None, effect=None, **kwargs):
 		Spell.__init__(self)
+
+		# Extract optional keyword arguments
+		max_channel = kwargs.get('max_channel', 0)
+		buff = kwargs.get('buff', None)
+		buff_duration = kwargs.get('buff_duration', 0)
+		cast_after_channel = kwargs.get('cast_after_channel', False)
+		drain = kwargs.get('drain', False)
 
 		self.name = name
 		self._auto_name(damage_type, radius, beam)
@@ -241,29 +251,34 @@ class SimpleRangedAttack(Spell):
 		start = Point(self.caster.x, self.caster.y)
 		target = Point(x, y)
 
+		yield from self._animate_bolt(start, target)
+
+		if not self.beam:
+			self.hit(x, y)
+
+		yield from self._apply_burst(target)
+
+	def _animate_bolt(self, start, target):
 		for point in Bolt(self.caster.level, start, target, find_clear=not self.melt):
 			if not self.beam:
-				dtype = self.effect or self.damage_type
-				if isinstance(dtype, list):
-					dtype = random.choice(dtype)
-				
-				if self.proj_name:
-					self.caster.level.projectile_effect(point.x, point.y, proj_name=self.proj_name, proj_origin=self.caster, proj_dest=target)
-				else:
-					self.caster.level.deal_damage(point.x, point.y, 0, dtype, self)
+				self._show_projectile(point, target)
 				yield
 			else:
 				self.hit(point.x, point.y)
 			if self.melt and self.caster.level.tiles[point.x][point.y].is_wall():
 				self.caster.level.make_floor(point.x, point.y)
 
-		if not self.beam:
-			self.hit(x, y)
+	def _show_projectile(self, point, target):
+		dtype = self.effect or self.damage_type
+		if isinstance(dtype, list):
+			dtype = random.choice(dtype)
+		if self.proj_name:
+			self.caster.level.projectile_effect(point.x, point.y, proj_name=self.proj_name, proj_origin=self.caster, proj_dest=target)
+		else:
+			self.caster.level.deal_damage(point.x, point.y, 0, dtype, self)
 
-		stagenum = 0
-		for stage in Burst(self.caster.level, target, self.get_stat('radius')):
-			stagenum += 1
-
+	def _apply_burst(self, target):
+		for stagenum, stage in enumerate(Burst(self.caster.level, target, self.get_stat('radius')), 1):
 			# Skip the first point, its already been damaged
 			if stagenum == 1:
 				continue
@@ -805,9 +820,8 @@ class TrollRegenBuff(Buff):
 			self.recently_burned = True
 
 	def on_advance(self):
-		if not self.recently_burned:
-			if self.owner.cur_hp != self.owner.max_hp:
-				self.owner.deal_damage(-5, Tags.Heal, self)
+		if not self.recently_burned and self.owner.cur_hp != self.owner.max_hp:
+			self.owner.deal_damage(-5, Tags.Heal, self)
 		self.recently_burned = False
 
 	def get_tooltip(self):
