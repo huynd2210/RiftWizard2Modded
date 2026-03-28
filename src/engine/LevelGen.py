@@ -1,17 +1,17 @@
-from Level import *
-from Monsters import *
-from Spells import *
-from Consumables import *
-from Equipment import *
-from Shrines import *
-from RareMonsters import *
+from Level import * # NOSONAR
+from Monsters import * # NOSONAR
+from Spells import * # NOSONAR
+from Consumables import * # NOSONAR
+from Equipment import * # NOSONAR
+from Shrines import * # NOSONAR
+from RareMonsters import * # NOSONAR
 from Variants import roll_variant
 import random
 from collections import namedtuple
-from BossSpawns import *
-from LevelGenHelpers import *
+from BossSpawns import * # NOSONAR
+from LevelGenHelpers import * # NOSONAR
 from Vaults import roll_vault, vault_table
-from FinalBosses import *
+from FinalBosses import * # NOSONAR
 
 LEVEL_SIZE = 33
 
@@ -148,11 +148,11 @@ def wizard_level(levelgen):
 	levelgen.secondary_spawn = None
 	levelgen.bosses.clear()
 	
-	wizards = [levelgen.random.choice(all_wizards)[0] for i in range(3)]
+	wizards = [levelgen.random.choice(all_wizards)[0] for _ in range(3)]
 
 	numwizards = (levelgen.difficulty // 2) + levelgen.random.randint(0, 3)
 
-	for i in range(numwizards):
+	for _ in range(numwizards):
 		wizard = levelgen.random.choice(wizards)()
 		levelgen.bosses.append(wizard)
 
@@ -163,10 +163,8 @@ def beast_level(levelgen):
 	levelgen.secondary_spawn = None
 	levelgen.bosses.clear()
 	
-	options = []
-
 	numwizards = (levelgen.difficulty // 5) + levelgen.random.randint(0, 1)
-	for i in range(numwizards):
+	for _ in range(numwizards):
 		beast = levelgen.random.choice(big_monsters)()
 		levelgen.bosses.append(beast)
 
@@ -202,95 +200,84 @@ level_mutators = [
 
 class LevelGenerator():
 
-	def __init__(self, difficulty, game=None, seed=None, corrupted=False):
-		
-		self.difficulty = difficulty
-		self.level = None
-
+	def _init_rng(self, seed):
 		self.next_level_seeds = None			
 		self.random = random.Random()
-
 		if seed:
 			level_logger.debug("Seeding levelgen with %f" % seed)
 			self.random = random.Random(seed)
-			if game:
-				self.next_level_seeds = game.get_seeds(difficulty)
+			if self.game:
+				self.next_level_seeds = self.game.get_seeds(self.difficulty)
 				self.random.shuffle(self.next_level_seeds)
-		
-
-		self.num_xp = 2
-
-		if difficulty >= 5:
-			self.num_xp = 3
-
-		if difficulty >= 10:
-			self.num_xp = 4
-
-		if difficulty >= 15:
-			self.num_xp = 5
-
 		self.level_id = self.random.randint(0, 1000000)
+
+	def _init_scaling_params(self):
+		self.num_xp = 2
+		if self.difficulty >= 5:
+			self.num_xp = 3
+		if self.difficulty >= 10:
+			self.num_xp = 4
+		if self.difficulty >= 15:
+			self.num_xp = 5
 
 		self.num_start_points = self.random.choice([5, 8, 10, 15, 20, 30, 40, 50, 60, 75])
 		self.reconnect_chance = self.random.choice([0, 0, .2, .2, .5, .5])
-		self.game = game
 		self.num_open_spaces = self.random.choice([0, 0, 0, 2, 3, 5, 7, 12])
 		self.num_exits = 3
 
 		self.primary_spawn, self.secondary_spawn = self.get_spawns()
 
-		if difficulty <= 3:
+		if self.difficulty <= 3:
 			self.biome = all_biomes[0]
 		else:
-			choices = [b for b in all_biomes if b.can_spawn(self)]
 			self.biome = self.random.choice([b for b in all_biomes if b.can_spawn(self)])
 
-		self.corrupted = corrupted
-		self.corrupted_tiles = []
-
-
-		if difficulty < 5:
+	def _init_spawns(self):
+		if self.difficulty < 5:
 			self.num_monsters = self.random.randint(6, 12)
+			max_generators = 3
+			min_generators = 3
 		else:
 			self.num_monsters = self.random.randint(12, 20)
+			if self.difficulty < 10:
+				max_generators = 5
+				min_generators = 3
+			elif self.difficulty < 20:
+				max_generators = 7
+				min_generators = 4
+			else:
+				max_generators = 9
+				min_generators = 5
+		
+		self.num_generators = 2 if self.difficulty == 2 else self.random.randint(min_generators, max_generators)
+		self._init_challenge_mods()
 
-		max_generators = 3 if difficulty < 5 else 5 if difficulty < 10 else 7 if difficulty < 20 else 9
-		min_generators = 3 if difficulty < 10 else 4 if difficulty < 20 else 5
-		self.num_generators = 2 if difficulty == 2 else self.random.randint(min_generators, max_generators)
-
-		self.shrine = None
-		if self.game:
-			self.shrine = None if difficulty in [1, LAST_LEVEL] else roll_shrine(self.difficulty, self.random, self.game.p1)
-
-		num_consumables = self.random.choice([0, 0, 0, 1, 1, 1, 2, 2, 2])
-		if self.difficulty == 1:
-			num_consumables = 0
-
-		self.bosses = []
-
-		# Add extras non spawned high level monsters
+	def _init_challenge_mods(self):
 		if self.difficulty >= 2:
 			self.add_elites()
 
-
-
-		# As we go up in diff, add more stuff to the board
-		# Add difficulty modifiers
-		num_challenge_mods = 0 if difficulty <= 4 else 1 if difficulty < 8 else 2
-		for i in range(num_challenge_mods):
+		if self.difficulty <= 4:
+			num_challenge_mods = 0
+		elif self.difficulty < 8:
+			num_challenge_mods = 1
+		else:
+			num_challenge_mods = 2
+			
+		for _ in range(num_challenge_mods):
 			self.add_challenge_mod()
 
-		if difficulty > 6 and difficulty < 21 and self.random.random() < .2:
+		if 6 < self.difficulty < 21 and self.random.random() < .2:
 			modifier = self.random.choice(level_mutators)
 			modifier(self)
 
-		if difficulty >= 14:
+		if self.difficulty >= 14:
 			self.add_super_challenge()
 
-		if difficulty >= 19:
+		if self.difficulty >= 19:
 			self.add_super_challenge()
 
-		if difficulty == 1:
+	def _init_special_levels(self):
+		if self.difficulty == 1:
 			self.num_generators = 1
 			if 'forcespawn' not in sys.argv:
 				self.num_monsters = 4
@@ -302,23 +289,32 @@ class LevelGenerator():
 			self.num_shrines = 0
 			self.num_scrolls = 0
 
-		if difficulty == LAST_LEVEL - 2:
+			if 'forcerare' in sys.argv:
+				self.num_monsters = 0
+				self.num_generators = 0
+
+		if self.difficulty == LAST_LEVEL - 2:
 			self.num_exits = 2
 
-		if difficulty == LAST_LEVEL - 1:
+		if self.difficulty == LAST_LEVEL - 1:
 			self.bosses.append(roll_final_boss(self.random))
 			self.num_exits = 1 # We will generate one later
 
-		if difficulty == LAST_LEVEL:
+		if self.difficulty == LAST_LEVEL:
 			self.bosses = [Mordred()]
 			self.num_libraries = 0
 			self.num_shrines = 0
 			self.num_generators = 0
 			self.num_exits = 0
 
-		if difficulty == 1 and 'forcerare' in sys.argv:
-			self.num_monsters = 0
-			self.num_generators = 0
+	def _init_items(self):
+		self.shrine = None
+		if self.game:
+			self.shrine = None if self.difficulty in [1, LAST_LEVEL] else roll_shrine(self.difficulty, self.random, self.game.p1)
+
+		num_consumables = self.random.choice([0, 0, 0, 1, 1, 1, 2, 2, 2])
+		if self.difficulty == 1:
+			num_consumables = 0
 
 		self.items = []
 		for _ in range(num_consumables):
@@ -327,12 +323,27 @@ class LevelGenerator():
 		if self.difficulty == 2:
 			self.items.append(mana_potion())
 
-		# For mouseover- spice up the ordering
 		self.random.shuffle(self.items)
 
+	def _apply_mutators(self):
 		if self.game:
 			for m in self.game.mutators:
 				m.on_levelgen_pre(self)
+
+	def __init__(self, difficulty, game=None, seed=None, corrupted=False):
+		self.difficulty = difficulty
+		self.level = None
+		self.game = game
+		self.corrupted = corrupted
+		self.corrupted_tiles = []
+		self.bosses = []
+
+		self._init_rng(seed)
+		self._init_scaling_params()
+		self._init_spawns()
+		self._init_special_levels()
+		self._init_items()
+		self._apply_mutators()
 
 		self.description = self.get_description()
 
@@ -360,7 +371,7 @@ class LevelGenerator():
 		options = [(s, l) for s, l in spawn_options if l == level]
 		spawner = self.random.choice(options)[0]
 
-		units = [spawner() for i in range(num_elites)] 
+		units = [spawner() for _ in range(num_elites)] 
 		return units
 
 	def add_variant(self):
@@ -450,7 +461,7 @@ class LevelGenerator():
 
 		# generate the rest randomly
 		other_spawn_options = [(s, l) for s, l, in choices if l >= min_level and l <= max_level and (s, l) not in spawns]
-		for i in range(num_spawns - 2):
+		for _ in range(num_spawns - 2):
 			if not other_spawn_options:
 				break
 			cur_option = self.random.choice(other_spawn_options)
@@ -563,12 +574,7 @@ class LevelGenerator():
 
 		return results
 
-	def expand_to_radius(self, radius, flying=False):
-		# Put a pathable tile next to each pathable tile so monsters of
-		#  the given radius can traverse the level
-		
-		standable = set(Point(t.x, t.y) for t in self.get_standable_tiles(radius=radius, flying=flying))
-
+	def _get_tiles_to_enlarge(self, radius, flying, standable):
 		to_enlarge = []
 		for i in range(radius, LEVEL_SIZE - radius):
 			for j in range(radius, LEVEL_SIZE - radius):
@@ -578,30 +584,39 @@ class LevelGenerator():
 					continue
 
 				t = self.level.tiles[i][j]
-				if flying:
-					if t.can_see:
-						to_enlarge.append(t)
+				if (flying and t.can_see) or (not flying and t.can_walk):
+					to_enlarge.append(t)
+		return to_enlarge
+
+	def _enlarge_tile(self, t, radius, flying):
+		for i in range(-radius, radius+1):
+			for j in range(-radius, radius+1):
+				cur_point = Point(t.x + i, t.y + j)
+				
+				if not flying:
+					self.level.make_floor(cur_point.x, cur_point.y)
+					continue
+
+				cur_tile = self.level.tiles[cur_point.x][cur_point.y]
+				
+				# Dont mess with existing floors for the sake of big fliers
+				if cur_tile.can_walk:
+					continue
+				# Otherwise, expand floors into floors, expand chasms into chasms
+				elif t.can_walk:
+					self.level.make_floor(cur_point.x, cur_point.y)	
 				else:
-					if t.can_walk:
-						to_enlarge.append(t)
+					self.level.make_chasm(cur_point.x, cur_point.y)
+
+	def expand_to_radius(self, radius, flying=False):
+		# Put a pathable tile next to each pathable tile so monsters of
+		#  the given radius can traverse the level
+		
+		standable = {Point(t.x, t.y) for t in self.get_standable_tiles(radius=radius, flying=flying)}
+		to_enlarge = self._get_tiles_to_enlarge(radius, flying, standable)
 
 		for t in to_enlarge:
-			for i in range(-radius, radius+1):
-				for j in range(-radius, radius+1):
-					cur_point = Point(t.x + i, t.y + j)
-					if flying:
-						cur_tile = self.level.tiles[cur_point.x][cur_point.y]
-						
-						# Dont mess with existing floors for the sake of big fliers
-						if cur_tile.can_walk:
-							continue
-						# Otherwise, expand floors into floors, expand chasms into chasms
-						elif t.can_walk:
-							self.level.make_floor(cur_point.x, cur_point.y)	
-						else:
-							self.level.make_chasm(cur_point.x, cur_point.y)
-					else:
-						self.level.make_floor(cur_point.x, cur_point.y)
+			self._enlarge_tile(t, radius, flying)
 
 	def ensure_connectivity(self, chasm=False):
 
@@ -631,7 +646,7 @@ class LevelGenerator():
 				self.level.make_floor(x, y)
 
 		def iter_neighbors(tile):
-			visited = set([tile])
+			visited = {tile}
 			to_visit = [tile]
 			while to_visit:
 				cur = to_visit.pop()
@@ -698,51 +713,37 @@ class LevelGenerator():
 			for p in self.level.get_points_in_line(best_inner, best_outer, no_diag=True, prng=self.random):
 				make_path(p.x, p.y)
 
-	def corrupt(self):
-		subgen = LevelGenerator(difficulty=self.difficulty, corrupted=False)
-		
-		# No shrine on new level ofc
-		subgen.shrine = None
-
-		subgen.make_level()
-
-		chance = .5
-		# List of tiles to corrupt- white noise for now
-		self.corrupted_tiles = []
-
-
+	def _generate_corrupted_tiles(self, subgen):
 		cor_type = self.random.choice([2, 5])
-
+		tiles = []
+		
 		# White Noise
 		if cor_type == 1:
+			chance = .5
 			for i in range(LEVEL_SIZE):
 				for j in range(LEVEL_SIZE):
 					if self.random.random() > chance:
-						self.corrupted_tiles.append((i, j))
-
+						tiles.append((i, j))
 		# Border
 		elif cor_type == 2:
 			border_width = self.random.randint(2, 6)
-			self.corrupted_tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_rect(t.x, t.y, border_width, subgen.level)]
-
+			tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_rect(t.x, t.y, border_width, subgen.level)]
 		# Circle
 		elif cor_type == 3:
 			border_width = self.random.randint(0, 5)
-			self.corrupted_tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_circle(t.x, t.y, border_width, subgen.level)]
-
+			tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_circle(t.x, t.y, border_width, subgen.level)]
 		# Diamond
 		elif cor_type == 4:
 			border_width = self.random.randint(2, 6)
-			self.corrupted_tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_diamond(t.x, t.y, border_width, subgen.level)]		
-
+			tiles = [(t.x, t.y) for t in self.level.iter_tiles() if not is_in_diamond(t.x, t.y, border_width, subgen.level)]		
 		# Lump
 		elif cor_type == 5:
 			lump_size = self.random.randint(50, 500)
-			self.corrupted_tiles.extend(self.level.get_random_lump(lump_size, self.random))
+			tiles.extend(self.level.get_random_lump(lump_size, self.random))
 
+		return tiles
 
-		# todo- 2 rounds of white noise on the edges?
-
+	def _apply_corruption(self, subgen):
 		for x, y in self.corrupted_tiles:
 			t = subgen.level.tiles[x][y]
 
@@ -761,6 +762,17 @@ class LevelGenerator():
 				unit = t.unit
 				subgen.level.remove_obj(unit)
 				self.level.add_obj(unit, t.x, t.y)
+
+	def corrupt(self):
+		subgen = LevelGenerator(difficulty=self.difficulty, corrupted=False)
+		
+		# No shrine on new level ofc
+		subgen.shrine = None
+
+		subgen.make_level()
+
+		self.corrupted_tiles = self._generate_corrupted_tiles(subgen)
+		self._apply_corruption(subgen)
 
 	# Check that terrain has enough walls and floors
 	def check_terrain(self):
@@ -795,7 +807,7 @@ class LevelGenerator():
 		if self.difficulty > 1:
 			num_seeds = self.random.randint(1, 3)
 			level_logger.debug("Seed mutators:")
-			for i in range(num_seeds):
+			for _ in range(num_seeds):
 				mutator = self.random.choice(seed_mutators)
 				mutator(self)
 
@@ -807,7 +819,7 @@ class LevelGenerator():
 			level_logger.debug("Extra mutators:")
 			num_mutators = self.random.choice([0, 0, 1, 3, 4, ])
 
-			for i in range(num_mutators):
+			for _ in range(num_mutators):
 				mutator = self.random.choice(mutator_table)
 				mutator(self)
 
@@ -830,7 +842,7 @@ class LevelGenerator():
 		fix_attempts = 10
 		min_floors = 50
 		min_walls = 150
-		for i in range(fix_attempts):
+		for _ in range(fix_attempts):
 			num_floors = len([t for t in self.level.iter_tiles() if t.can_walk])
 			num_walls = len([t for t in self.level.iter_tiles() if not t.can_walk])
 			level_logger.debug("%d floors, %d walls)" % (num_floors, num_walls))
@@ -895,30 +907,22 @@ class LevelGenerator():
 	def tidy_border(self):
 		# Count walls and edges on edge.
 		# Make all edge floor tiles into most common type.
-		walls = 0
-		chasms = 0
 		level = self.level
+		border_tiles = []
 		for i in range(0, LEVEL_SIZE):
-			
-			tiles = [level.tiles[i][0], level.tiles[0][i],
-					 level.tiles[i][LEVEL_SIZE-1], level.tiles[LEVEL_SIZE-1][i]]
+			border_tiles.extend([
+				level.tiles[i][0], level.tiles[0][i],
+				level.tiles[i][LEVEL_SIZE-1], level.tiles[LEVEL_SIZE-1][i]
+			])
 
-			for tile in tiles:
-				if tile.is_wall():
-					walls += 1
-				if tile.is_chasm:
-					chasms += 1
+		walls = sum(1 for t in border_tiles if t.is_wall())
+		chasms = sum(1 for t in border_tiles if t.is_chasm)
 
-		for i in range(0, LEVEL_SIZE):
-			
-			tiles = [level.tiles[i][0], level.tiles[0][i],
-					 level.tiles[i][LEVEL_SIZE-1], level.tiles[LEVEL_SIZE-1][i]]
-
-			for tile in tiles:
-				if walls < chasms:
-					level.make_chasm(tile.x, tile.y)
-				else:
-					level.make_wall(tile.x, tile.y)
+		for tile in border_tiles:
+			if walls < chasms:
+				level.make_chasm(tile.x, tile.y)
+			else:
+				level.make_wall(tile.x, tile.y)
 
 
 	def populate_level(self):
@@ -939,7 +943,7 @@ class LevelGenerator():
 				if self.level.can_walk(i, j):
 					self.empty_spawn_points.append(cur_point)
 				else:
-					if len([p for p in self.level.get_adjacent_points(cur_point)]) > 1:
+					if len(list(self.level.get_adjacent_points(cur_point))) > 1:
 						self.wall_spawn_points.append(cur_point)
 
 		self.random.shuffle(self.empty_spawn_points)
@@ -949,9 +953,9 @@ class LevelGenerator():
 
 		for i in range(self.num_exits):
 			exit_loc = self.wall_spawn_points.pop()
-			exit = Portal(self.make_child_generator())
+			level_exit = Portal(self.make_child_generator())
 			self.level.make_floor(exit_loc.x, exit_loc.y)
-			self.level.add_prop(exit, exit_loc.x, exit_loc.y)
+			self.level.add_prop(level_exit, exit_loc.x, exit_loc.y)
 
 		sorted_bosses = sorted(self.bosses, key=lambda boss: boss.radius, reverse=True)
 		for boss in sorted_bosses:

@@ -386,13 +386,11 @@ class Spell(object):
 		if self.caster.cool_downs.get(self, 0) > 0:
 			return False
 
-		if self.max_charges:
-			if self.cur_charges <= 0:
-				return False
+		if self.max_charges and self.cur_charges <= 0:
+			return False
 
-		if self.hp_cost:
-			if self.get_stat('hp_cost') >= self.caster.cur_hp:
-				return False
+		if self.hp_cost and self.get_stat('hp_cost') >= self.caster.cur_hp:
+			return False
 
 		return True
 
@@ -438,12 +436,11 @@ class Spell(object):
 		if self.caster.is_blind() and distance(Point(x, y), self.caster, diag=True) > 1 + self.owner.radius:
 			return False
 
-		if not distance(Point(x, y), Point(self.caster.x, self.caster.y), diag=self.melee or self.diag_range) <= self.get_stat('range') + self.owner.radius:
+		if distance(Point(x, y), Point(self.caster.x, self.caster.y), diag=self.melee or self.diag_range) > self.get_stat('range') + self.owner.radius:
 			return False
 
-		if self.get_stat('requires_los'):
-			if not self.caster.level.can_see(self.caster.x, self.caster.y, x, y, light_walls=self.cast_on_walls):
-				return False
+		if self.get_stat('requires_los') and not self.caster.level.can_see(self.caster.x, self.caster.y, x, y, light_walls=self.cast_on_walls):
+			return False
 		
 		return True
 
