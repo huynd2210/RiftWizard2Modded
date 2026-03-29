@@ -23,16 +23,10 @@ class FlameTongue(Spell):
 		self.upgrades['damage'] = (5, 1)
 
 	def get_impacted_tiles(self, x, y):
-		start = Point(self.caster.x, self.caster.y)
-		target = Point(x, y)
-
-		for point in Bolt(self.caster.level, start, target):
+		for point in Bolt(self.caster.level, Point(self.caster.x, self.caster.y), Point(x, y)):
 			yield point
 
 	def cast(self, x, y):
-		start = Point(self.caster.x, self.caster.y)
-		target = Point(x, y)
-
 		for point in self.get_impacted_tiles(x, y):
 			self.caster.level.deal_damage(point.x, point.y, self.get_stat('damage'), Tags.Fire, self)
 
@@ -96,8 +90,6 @@ class FireballSpell(Spell):
 					unit.apply_buff(Poison(), self.get_stat('duration', base=5))
 
 			yield
-
-		return
 
 	def get_impacted_tiles(self, x, y):
 		return [p for stage in Burst(self.caster.level, Point(x, y), self.get_stat('radius')) for p in stage]
@@ -172,12 +164,12 @@ class MeteorShower(Spell):
 		for t in targets:
 			annihilate.origin_point = target
 			for _ in self.owner.level.act_cast(self.owner, annihilate, t.x, t.y, pay_costs=False, queue=False):
-				pass
+				pass  # consume generator
 
 	def _cast_dragons(self, target, fire_drake):
 		if random.random() < .50:
 			for _ in self.owner.level.act_cast(self.owner, fire_drake, target.x, target.y, pay_costs=False, queue=False):
-				pass
+				pass  # consume generator
 
 	def _cast_pyrostatic(self, target, lbolt):
 		for _ in range(self.get_stat('num_targets', base=2)):
@@ -189,7 +181,7 @@ class MeteorShower(Spell):
 			t = random.choice(targets)
 			lbolt.origin_point = target
 			for _ in self.owner.level.act_cast(self.owner, lbolt, t.x, t.y, pay_costs=False, queue=False):
-				pass
+				pass  # consume generator
 
 class LightningBoltSpell(Spell):
  
@@ -313,7 +305,7 @@ class AnnihilateSpell(Spell):
 
 		targets = [Point(x, y)]
 		if self.get_stat('doom_storm'):
-			potential_targets = [t for t in self.owner.level.get_units_in_los(Point(x, y))]
+			potential_targets = list(self.owner.level.get_units_in_los(Point(x, y)))
 
 			def is_storm(t):
 				storm_types = [BlizzardCloud, StormCloud, RainCloud]
@@ -9071,8 +9063,6 @@ class Iceball(Spell):
 			for i in range(3):
 				yield
 
-		return
-
 	def get_impacted_tiles(self, x, y):
 		return [p for stage in Burst(self.caster.level, Point(x, y), self.get_stat('radius')) for p in stage]
 
@@ -12850,8 +12840,6 @@ class Bloodshift(Spell):
 							ally_candidates.remove(candidate)
 
 			yield
-
-		return
 
 	def get_impacted_tiles(self, x, y):
 		return [p for stage in Burst(self.caster.level, Point(x, y), self.get_stat('radius')) for p in stage]
