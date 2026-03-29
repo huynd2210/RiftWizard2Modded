@@ -217,6 +217,18 @@ class LightningBoltSpell(Spell):
 		spell.suicide = True
 		return scroll
 
+	def _fire_bolt(self, start, target, dtype):
+		for point in Bolt(self.caster.level, start, target):
+			unit = self.owner.level.get_unit_at(*point)
+			self.caster.level.deal_damage(point.x, point.y, self.get_stat('damage'), dtype, self)
+
+			if unit and self.get_stat('scrolls') and not unit.is_alive():
+				scroll = self.scroll()
+				self.summon(scroll, target=unit)
+
+		for i in range(4):
+			yield
+
 	def cast(self, x, y, channel_cast=False):
 
 		if self.get_stat('channel') and not channel_cast:
@@ -235,17 +247,7 @@ class LightningBoltSpell(Spell):
 			dtypes = [Tags.Lightning, Tags.Arcane]
 
 		for dtype in dtypes:
-			for point in Bolt(self.caster.level, start, target):
-
-				unit = self.owner.level.get_unit_at(*point)
-				self.caster.level.deal_damage(point.x, point.y, self.get_stat('damage'), dtype, self)
-
-				if unit and self.get_stat('scrolls') and not unit.is_alive():
-					scroll = self.scroll()
-					self.summon(scroll, target=unit)
-
-			for i in range(4):
-				yield
+			yield from self._fire_bolt(start, target, dtype)
 
 		# For scrolls
 		if self.suicide:
@@ -286,20 +288,15 @@ class AnnihilateSpell(Spell):
 		desc += " and [{damage}_physical:physical] damage to the target."
 		return desc.format(**self.fmt_dict())
 
-	def cast(self, x, y):
-
-		for p in self.owner.level.get_points_in_line(self.origin_point or self.caster, Point(x, y))[1:-1]:
-			self.owner.level.show_effect(p.x, p.y, Tags.Chaos, minor=True)
-
+	def _get_dtypes(self):
 		dtypes = [Tags.Fire, Tags.Lightning, Tags.Physical]
 		if self.get_stat('extra'):
-			dtypes.append(Tags.Arcane)
-			dtypes.append(Tags.Dark)
-
+			dtypes.extend([Tags.Arcane, Tags.Dark])
 		if self.get_stat('crystal'):
-			dtypes.append(Tags.Ice)
-			dtypes.append(Tags.Holy)
+			dtypes.extend([Tags.Ice, Tags.Holy])
+		return dtypes
 
+	def _get_targets(self, x, y):
 		targets = [Point(x, y)]
 		if self.get_stat('doom_storm'):
 			potential_targets = list(self.owner.level.get_units_in_los(Point(x, y)))
@@ -310,20 +307,31 @@ class AnnihilateSpell(Spell):
 
 			potential_targets = [t for t in potential_targets if is_storm(t)]
 			random.shuffle(potential_targets)
-
 			targets.extend(potential_targets[:self.get_stat('num_targets', base=3)])
+		return targets
+
+	def _cascade_target(self, cur_target):
+		if self.get_stat('cascade_range') and not self.caster.level.get_unit_at(cur_target.x, cur_target.y):
+			other_targets = self.caster.level.get_units_in_ball(cur_target, self.get_stat('cascade_range'))
+			other_targets = [t for t in other_targets if self.caster.level.are_hostile(t, self.caster)]
+			if other_targets:
+				new_target = random.choice(other_targets)
+				for p in self.owner.level.get_points_in_line(cur_target, new_target)[1:-1]:
+					self.owner.level.show_effect(p.x, p.y, Tags.Chaos, minor=True)
+				return random.choice(other_targets)
+		return cur_target
+
+	def cast(self, x, y):
+
+		for p in self.owner.level.get_points_in_line(self.origin_point or self.caster, Point(x, y))[1:-1]:
+			self.owner.level.show_effect(p.x, p.y, Tags.Chaos, minor=True)
+
+		dtypes = self._get_dtypes()
+		targets = self._get_targets(x, y)
 
 		for cur_target in targets:
 			for dtype in dtypes:
-				if self.get_stat('cascade_range') and not self.caster.level.get_unit_at(cur_target.x, cur_target.y):
-					other_targets = self.caster.level.get_units_in_ball(cur_target, self.get_stat('cascade_range'))
-					other_targets = [t for t in other_targets if self.caster.level.are_hostile(t, self.caster)]
-					if other_targets:
-
-						new_target = random.choice(other_targets)
-						for p in self.owner.level.get_points_in_line(cur_target, new_target)[1:-1]:
-							self.owner.level.show_effect(p.x, p.y, Tags.Chaos, minor=True)
-						cur_target = random.choice(other_targets)
+				cur_target = self._cascade_target(cur_target)
 
 				self.caster.level.deal_damage(cur_target.x, cur_target.y, self.get_stat('damage'), dtype, self)
 				for i in range(2):
@@ -370,6 +378,42 @@ class Teleport(Spell):
 	def can_cast(self, x, y):
 		return Spell.can_cast(self, x, y) and self.caster.level.can_move(self.caster, x, y, teleport=True)
 
+	def _do_group_teleport(self, x, y):
+		eligible_targets = [u for u in self.caster.level.units if not are_hostile(u, self.caster) and u != self.caster]
+		if eligible_targets:
+			random.shuffle(eligible_targets)
+			for i in range(min(len(eligible_targets), self.get_stat('num_targets', base=10))):
+				teleport_point = self.caster.level.get_summon_point(x, y)
+				if teleport_point:
+					yield self.caster.level.act_move(eligible_targets[i], teleport_point.x, teleport_point.y, teleport=True)
+					self.caster.level.show_effect(eligible_targets[i].x, eligible_targets[i].y, Tags.Translocation)
+
+	def _do_void_teleport(self):
+		for unit in self.owner.level.get_units_in_los(self.caster):
+			if are_hostile(self.owner, unit):
+				unit.deal_damage(self.get_stat('max_charges'), Tags.Arcane, self)
+
+	def _do_blink_burst(self, start_loc, x, y):
+		dtype = Tags.Lightning if self.get_stat('lightning_blink') else Tags.Dark
+		damage = math.ceil(2*distance(start_loc, Point(x, y)))
+		for stage in Burst(self.caster.level, Point(x, y), 3):
+			for point in stage:
+				if point == Point(x, y):
+					continue
+				self.caster.level.deal_damage(point.x, point.y, damage, dtype, self)
+
+	def _do_dispersal(self, p):
+		disperse = self.caster.get_or_make_spell(DispersalSpell)
+		self.caster.level.act_cast(self.caster, disperse, p.x, p.y, pay_costs=False)
+
+	def _do_thunder(self):
+		tstrike = self.caster.get_or_make_spell(ThunderStrike)
+		targets = [u for u in self.owner.level.units if tstrike.can_cast(u.x, u.y) and are_hostile(u, self.caster)]
+		random.shuffle(targets)
+		targets.sort(key=lambda u: distance(u, self.caster))
+		for t in targets[:self.get_stat('num_targets', base=2)]:
+			self.caster.level.act_cast(self.caster, tstrike, t.x, t.y, pay_costs=False)
+
 	def cast(self, x, y):
 		start_loc = Point(self.caster.x, self.caster.y)
 
@@ -379,40 +423,19 @@ class Teleport(Spell):
 			yield self.caster.level.act_move(self.caster, p.x, p.y, teleport=True)
 			self.caster.level.show_effect(self.caster.x, self.caster.y, Tags.Translocation)
 			if self.get_stat('group_teleport'):
-				eligible_targets = [u for u in self.caster.level.units if not are_hostile(u, self.caster) and u != self.caster]
-				if eligible_targets:
-					random.shuffle(eligible_targets)
-					for i in range(min(len(eligible_targets), self.get_stat('num_targets', base=10))):
-						teleport_point = self.caster.level.get_summon_point(x, y)
-						if teleport_point:
-							yield self.caster.level.act_move(eligible_targets[i], teleport_point.x, teleport_point.y, teleport=True)
-							self.caster.level.show_effect(eligible_targets[i].x, eligible_targets[i].y, Tags.Translocation)
+				yield from self._do_group_teleport(x, y)
 
 		if self.get_stat('void_teleport'):
-			for unit in self.owner.level.get_units_in_los(self.caster):
-				if are_hostile(self.owner, unit):
-					unit.deal_damage(self.get_stat('max_charges'), Tags.Arcane, self)
+			self._do_void_teleport()
 
 		if self.get_stat('lightning_blink') or self.get_stat('dark_blink'):
-			dtype = Tags.Lightning if self.get_stat('lightning_blink') else Tags.Dark
-			damage = math.ceil(2*distance(start_loc, Point(x, y)))
-			for stage in Burst(self.caster.level, Point(x, y), 3):
-				for point in stage:
-					if point == Point(x, y):
-						continue
-					self.caster.level.deal_damage(point.x, point.y, damage, dtype, self)
+			self._do_blink_burst(start_loc, x, y)
 
 		if self.get_stat('dispersal'):
-			disperse = self.caster.get_or_make_spell(DispersalSpell)
-			self.caster.level.act_cast(self.caster, disperse, p.x, p.y, pay_costs=False)
+			self._do_dispersal(p)
 
 		if self.get_stat('thunder'):
-			tstrike = self.caster.get_or_make_spell(ThunderStrike)
-			targets = [u for u in self.owner.level.units if tstrike.can_cast(u.x, u.y) and are_hostile(u, self.caster)]
-			random.shuffle(targets)
-			targets.sort(key=lambda u: distance(u, self.caster))
-			for t in targets[:self.get_stat('num_targets', base=2)]:
-				self.caster.level.act_cast(self.caster, tstrike, t.x, t.y, pay_costs=False)
+			self._do_thunder()
 
 	def get_ai_target(self):
 		points = [p for p in self.owner.level.get_points_in_ball(self.owner.x, self.owner.y, self.get_stat('range'))]
@@ -885,35 +908,46 @@ class ChaosBarrage(Spell):
 		burst = Burst(self.caster.level, self.caster, self.get_stat('range'), expand_diagonals=True, burst_cone_params=BurstConeParams(target, self.angle))
 		return [p for stage in burst for p in stage if self.caster.level.can_see(self.caster.x, self.caster.y, p.x, p.y)]
 
+	def _get_possible_targets(self, cone_points):
+		possible_targets = [self.caster.level.get_unit_at(p.x, p.y) for p in cone_points]
+		possible_targets = [t for t in possible_targets if t and t != self.caster and t.is_alive()]
+
+		if self.get_stat('smart_targeting'):
+			possible_targets = [t for t in possible_targets if are_hostile(self.caster, t)]
+
+		if not possible_targets:
+			possible_targets = cone_points
+
+		return possible_targets
+
+	def _get_cur_element(self, cur_enemy):
+		dtypes = [Tags.Fire, Tags.Lightning, Tags.Physical]
+		random.shuffle(dtypes)
+
+		# If there are no points then do a random element even if smart targeting is enabled
+		if self.get_stat('smart_targeting') and isinstance(cur_enemy, Unit):
+			return min(dtypes, key=lambda t: cur_enemy.resists[t])
+		else:
+			return dtypes[0]
+
+	def _do_shockwaves(self, target, cur_element):
+		for p in self.caster.level.get_adjacent_points(target, filter_walkable=False):
+			u = self.caster.level.get_unit_at(*p)
+			if u and are_hostile(u, self.caster):
+				self.caster.level.deal_damage(p.x, p.y, self.get_stat('damage'), cur_element, self)
+
 	def cast(self, x, y):
 
 		for i in range(self.get_stat('num_targets')):
 			cone_points = self.get_cone_burst(x, y)
-			possible_targets = [self.caster.level.get_unit_at(p.x, p.y) for p in cone_points]
-			possible_targets = [t for t in possible_targets if t and t != self.caster]
-			possible_targets = [t for t in possible_targets if t.is_alive()]
-
-			if self.get_stat('smart_targeting'):
-				possible_targets = [t for t in possible_targets if are_hostile(self.caster, t)]
-
-			if not possible_targets:
-				possible_targets = cone_points
+			possible_targets = self._get_possible_targets(cone_points)
 
 			# If the cone is aimed directly at a wall, dont crash, just abort
 			if not possible_targets:
 				return
 
 			cur_enemy = random.choice(possible_targets)
-
-			dtypes = [Tags.Fire, Tags.Lightning, Tags.Physical]
-			random.shuffle(dtypes)
-
-			# If there are no points then do a random element even if smart targeting is enabled
-			if self.get_stat('smart_targeting') and isinstance(cur_enemy, Unit):
-				cur_element = min(dtypes, key=lambda t: cur_enemy.resists[t])
-			else:
-				# Already shuffled
-				cur_element = dtypes[0]
+			cur_element = self._get_cur_element(cur_enemy)
 
 			start = Point(self.caster.x, self.caster.y)
 			target = Point(cur_enemy.x, cur_enemy.y)
@@ -926,10 +960,7 @@ class ChaosBarrage(Spell):
 
 			if self.get_stat('shockwaves'):
 				yield
-				for p in self.caster.level.get_adjacent_points(target, filter_walkable=False):
-					u = self.caster.level.get_unit_at(*p)
-					if u and are_hostile(u, self.caster):
-						self.caster.level.deal_damage(p.x, p.y, self.get_stat('damage'), cur_element, self)
+				self._do_shockwaves(target, cur_element)
 
 
 	def get_impacted_tiles(self, x, y):
@@ -1007,27 +1038,40 @@ class DispersalSpell(Spell):
 	def get_impacted_tiles(self, x, y):
 		return self.caster.level.get_points_in_ball(x, y, self.get_stat('radius'))
 
+	def _is_valid_target(self, target):
+		return target and target != self.caster and target.can_teleport
+
+	def _get_possible_points(self, target):
+		possible_points = []
+		for i in range(len(self.caster.level.tiles)):
+			for j in range(len(self.caster.level.tiles[i])):
+				if self.caster.level.can_stand(i, j, target):
+					possible_points.append(Point(i, j))
+		return possible_points
+
+	def _do_warp_dagger(self, target):
+		if are_hostile(self.caster, target) and self.get_stat('warpdagger'):
+			magic_missile = self.owner.get_spell(MagicMissile)
+			if not magic_missile:
+				magic_missile = MagicMissile()
+				magic_missile.caster = self.caster
+				magic_missile.owner = self.owner
+			yield from magic_missile.cast(target.x, target.y)
+
+	def _do_shields(self, target):
+		if not are_hostile(self.caster, target) and self.get_stat('sheilds'):
+			target.add_shields(3)
+
 	def cast(self, x, y):
 		for target in self.caster.level.get_units_in_ball(Point(x, y), self.get_stat('radius')):
-			if not target:
-				continue
-
-			if target == self.caster:
-				continue
-			
-			if not target.can_teleport:
+			if not self._is_valid_target(target):
 				continue
 
 			self.caster.level.show_effect(target.x, target.y, Tags.Translocation)
 			yield 
 
 			# Calc possible points directly before moving with no yields in between to gaurantee that the point remains valid when we teleport
-			possible_points = []
-			for i in range(len(self.caster.level.tiles)):
-				for j in range(len(self.caster.level.tiles[i])):
-					if self.caster.level.can_stand(i, j, target):
-						possible_points.append(Point(i, j))
-
+			possible_points = self._get_possible_points(target)
 			if not possible_points:
 				return
 
@@ -1037,17 +1081,8 @@ class DispersalSpell(Spell):
 			yield
 			self.caster.level.show_effect(target.x, target.y, Tags.Translocation)
 
-			if are_hostile(self.caster, target) and self.get_stat('warpdagger'):
-				magic_missile = self.owner.get_spell(MagicMissile)
-				if not magic_missile:
-					magic_missile = MagicMissile()
-					magic_missile.caster = self.caster
-					magic_missile.owner = self.owner
-				for _ in magic_missile.cast(target.x, target.y):
-					yield
-
-			if not are_hostile(self.caster, target) and self.get_stat('sheilds'):
-				target.add_shields(3)
+			yield from self._do_warp_dagger(target)
+			self._do_shields(target)
 
 class PetrifySpell(Spell):
 
@@ -1540,20 +1575,26 @@ class LightningStarUpgrade(Upgrade):
 		
 		self.cloud_groups = []
 
+	def _fire_beams_between(self, chosen_clouds):
+		for i in range(len(chosen_clouds)):
+			start_cloud = chosen_clouds[i]
+			end_cloud = chosen_clouds[(i + 1) % len(chosen_clouds)]
+			for p in self.owner.level.get_points_in_line(start_cloud, end_cloud):
+				if self.owner.level.tiles[p.x][p.y].can_walk:
+					self.owner.level.deal_damage(p.x, p.y, self.spell.get_stat('damage'), Tags.Lightning, self.spell)
+
+	def _process_cloud_group(self, cloud_group):
+		for _ in range(2):
+			random.shuffle(cloud_group)
+			chosen_clouds = cloud_group[:3]
+			self._fire_beams_between(chosen_clouds)
+
 	def on_advance(self):
-		for cloud_group in self.cloud_groups:
+		for cloud_group in list(self.cloud_groups):
 			if not self.owner.level.tiles[cloud_group[0].x][cloud_group[0].y].cloud:
 				self.cloud_groups.remove(cloud_group)
 				continue
-			for i in range(2):
-				random.shuffle(cloud_group)
-				chosen_clouds = []
-				for i in range(3):
-					chosen_clouds.append(cloud_group[i])
-				for i in range(3):
-					for p in self.owner.level.get_points_in_line(chosen_clouds[i], chosen_clouds[(i + 1) % 3]):
-						if self.owner.level.tiles[p.x][p.y].can_walk:
-							self.owner.level.deal_damage(p.x, p.y, self.spell.get_stat('damage'), Tags.Lightning, self.spell)
+			self._process_cloud_group(cloud_group)
 
 class ParticleStormUpgrade(Upgrade):
 
