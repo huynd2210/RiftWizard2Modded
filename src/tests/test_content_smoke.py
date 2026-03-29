@@ -16,7 +16,39 @@ from Spells import *
 from LevelGen import LevelGenerator
 from Mutators import *
 
-def test_cast(spell, upg=False):
+def setup_test_board(level):
+    # Checker the board with high hp low damage enemies with each tag
+    for tile in level.iter_tiles():
+        if tile.x == tile.y == 0 or tile.unit:
+            continue
+
+        # Leave empty space from indices 5 to 8
+        if tile.x > 5 or tile.y > 5:
+            continue
+
+        if ((tile.x + tile.y) % 2 == 0):
+            unit = Unit()
+            unit.cur_hp = 39
+            unit.max_hp = 40
+            unit.tags = list(monster_tags)
+            team_idx = ((tile.x + tile.y) % 4) // 2
+            unit.team = [TEAM_PLAYER, TEAM_ENEMY][team_idx]
+
+            # Always physical for now- make varied?
+            unit.spells.append(SimpleMeleeAttack(1))
+            level.add_obj(unit, tile.x, tile.y)
+
+def get_test_target(level, player, spell):
+    if spell.can_target_self:
+        return player
+    
+    targets = [Point(t.x, t.y) for t in level.iter_tiles() if spell.can_cast(t.x, t.y)]
+    # IN full mode its ok to have no targets, but we expect them otherwise
+    if not targets:
+        assert(targets)
+    return targets[-1]
+
+def run_cast_test(spell, upg=False):
     level = Level(9, 9)
     player = Unit()
     player.max_hp = 6000
@@ -48,47 +80,15 @@ def test_cast(spell, upg=False):
     level.make_wall(1, 0)
     level.make_chasm(0, 1)
 
-    # Checker the board with high hp low damage enemies with each tag
-    for tile in level.iter_tiles():
-        if tile.x == tile.y == 0:
-            continue
-
-        if tile.unit:
-            continue
-
-        # Leave empty space from indices 5 to 8
-        if tile.x > 5:
-            continue
-        if tile.y > 5:
-            continue
-
-        if ((tile.x + tile.y) % 2 == 0):
-            unit = Unit()
-            unit.cur_hp = 39
-            unit.max_hp = 40
-            unit.tags = [t for t in monster_tags]
-            team_idx = ((tile.x + tile.y) % 4) // 2
-            unit.team = [TEAM_PLAYER, TEAM_ENEMY][team_idx]
-
-            # Always physical for now- make varied?
-            unit.spells.append(SimpleMeleeAttack(1))
-            level.add_obj(unit, tile.x, tile.y)
+    setup_test_board(level)
 
     spell.modify_test_level(level)
 
-    target = None
-    if spell.can_target_self:
-        target = player
-    else:
-        targets = [Point(t.x, t.y) for t in level.iter_tiles() if spell.can_cast(t.x, t.y)]
-        # IN full mode its ok to have no targets, but we expect them otherwise
-        if not targets:
-            assert(targets)
-        target = targets[-1]
+    target = get_test_target(level, player, spell)
     
     print(target)
     level.act_cast(player, spell, target.x, target.y)
-    for i in range(10):
+    for _ in range(10):
         # This only channels for one turn- thats fine?
         level.advance(full_turn=True)
 
@@ -100,7 +100,7 @@ def test_given_player_spells_when_cast_then_no_errors():
         for spell in reversed(game.all_player_spells):
             # When
             print(spell.name)
-            test_cast(spell, upg)
+            run_cast_test(spell, upg)
             # Then (implicitly, no exception should be raised)
 
 def test_given_rare_monsters_when_spawned_then_no_errors():
@@ -199,7 +199,7 @@ def test_given_trials_when_run_then_no_errors():
         game.p1.is_player_controlled = False
         game.p1.add_spell(SimpleRangedAttack(damage=10, damage_type=Tags.Physical, range=5))
 
-        for i in range(25):
+        for _ in range(25):
             game.cur_level.advance(full_turn=True)
         # Then (implicitly, no exception should be raised)
 
@@ -213,7 +213,7 @@ def test_given_weekly_mods_when_run_then_no_errors():
 
         game.p1.add_spell(SimpleRangedAttack(damage=10, damage_type=Tags.Physical, range=5))
 
-        for i in range(25):
+        for _ in range(25):
             game.cur_level.advance(full_turn=True)
         # Then (implicitly, no exception should be raised)
 

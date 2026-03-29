@@ -314,7 +314,7 @@ class Spell(object):
 		
 		return self.can_cast(p.x, p.y)
 
-	def get_corner_target(self, radius, _requires_los=True):
+	def get_corner_target(self, radius, requires_los=True):
 		# Find targets possibly around corners
 		# Returns the first randomly found target which will hit atleast one enemy with a splash of the given radius
 		dtypes = self._get_target_dtypes()

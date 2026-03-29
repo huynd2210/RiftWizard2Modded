@@ -1,0 +1,11 @@
+﻿=================================== ERRORS ====================================
+______________ ERROR collecting src/tests/monster_level_test.py _______________
+src\tests\monster_level_test.py:15: in <module>
+E   NameError: name 'get_spawn_options' is not defined
+src\tests\test_buff_mechanics.py:18
+C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_buff_mechanics.py:18: PytestCollectionWarning: cannot collect test class 'TestBuff1' because it has a __init__ constructor (from: src/tests/test_buff_mechanics.py)
+src\tests\test_buff_mechanics.py:21
+C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_buff_mechanics.py:21: PytestCollectionWarning: cannot collect test class 'TestBuff2' because it has a __init__ constructor (from: src/tests/test_buff_mechanics.py)
+src\tests\test_buff_mechanics.py:24
+C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_buff_mechanics.py:24: PytestCollectionWarning: cannot collect test class 'TestBuff3' because it has a __init__ constructor (from: src/tests/test_buff_mechanics.py)
+ERROR src/tests/monster_level_test.py - NameError: name 'get_spawn_options' i...

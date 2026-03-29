@@ -1,4 +1,4 @@
-from Level import Tags, Point, Tag, Bolt, Burst, are_hostile, RANGE_GLOBAL, ITEM_SLOT_AMULET
+from Level import Tags, Point, Tag, Bolt, Burst, are_hostile, RANGE_GLOBAL, ITEM_SLOT_AMULET, distance
 from Spell import Spell
 from Unit import Unit
 from Buff import Buff, BUFF_TYPE_BLESS, STACK_INTENSITY, BUFF_TYPE_CURSE, STACK_NONE, ChannelBuff, BUFF_TYPE_PASSIVE, STACK_REPLACE, STACK_DURATION, STACK_TYPE_TRANSFORM, ABORT_BUFF_APPLY, Stun

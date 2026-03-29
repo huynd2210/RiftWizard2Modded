@@ -8,7 +8,7 @@ from Spells import make_player_spells
 from Equipment import get_forced_equip
 from collections import OrderedDict, defaultdict
 
-import dill as pickle
+import dill
 import random
 
 BUILD_NUM = 4
@@ -33,7 +33,7 @@ def can_continue_game():
 def continue_game(filename=None):
 	if filename and os.path.exists(filename):
 		with open(filename, 'rb') as savefile:
-			game = pickle.load(savefile)
+			game = dill.load(savefile)
 			
 			if getattr(game, 'build_compat_num', 0) != BUILD_NUM:
 				raise RuntimeError("Error: Incompatible save file.")
@@ -48,7 +48,7 @@ def continue_game(filename=None):
 		if run_folders:
 			filename = os.path.join('saves', run_folders[0], SAVE_FILENAME)
 			with open(filename, 'rb') as savefile:
-				game = pickle.load(savefile)
+				game = dill.load(savefile)
 
 			# Setup up logging (and other systems that needs to be reset on load)
 			game.on_loaded(filename)
@@ -78,7 +78,7 @@ class Game():
 			os.makedirs(dirname)
 
 		with open(filename, 'wb') as save:
-			pickle.dump(self, file=save)
+			dill.dump(self, file=save)
 
 		# If the save is succesful, overwrite the main save file
 		# Do this to avoid corrupting save files when pickle crashes
@@ -100,7 +100,7 @@ class Game():
 			os.makedirs(dirname)
 
 		with open(filename, 'wb') as save:
-			pickle.dump(self, file=save)
+			dill.dump(self, file=save)
 
 	def get_run_number(self):
 		if os.path.exists('saves'):

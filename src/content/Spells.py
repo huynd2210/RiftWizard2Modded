@@ -156,31 +156,40 @@ class MeteorShower(Spell):
 				yield
 
 			if self.get_stat('chaos'):
-				targets = self.owner.level.get_units_in_ball(target, self.get_stat('radius', base=4))
-				targets = [t for t in targets if are_hostile(self.caster, t)]
-				random.shuffle(targets)
-				targets = targets[:self.get_stat('num_targets', base=3)]
-				for t in targets:
-					annihilate.origin_point = target
-					for _ in self.owner.level.act_cast(self.owner, annihilate, t.x, t.y, pay_costs=False, queue=False):
-						pass
+				self._cast_chaos(target, annihilate)
 
 			if self.get_stat('dragons'):
-				if random.random() < .50:
-					for _ in self.owner.level.act_cast(self.owner, fire_drake, target.x, target.y, pay_costs=False, queue=False):
-						pass
+				self._cast_dragons(target, fire_drake)
 
 			if self.get_stat('pyrostatic'):
-				for _ in range(self.get_stat('num_targets', base=2)):
-					targets = self.owner.level.get_units_in_los(target)
-					targets = [t for t in targets if are_hostile(t, self.owner)]
-					if not targets:
-						continue
+				self._cast_pyrostatic(target, lbolt)
 
-					t = random.choice(targets)
-					lbolt.origin_point = target
-					for _ in self.owner.level.act_cast(self.owner, lbolt, t.x, t.y, pay_costs=False, queue=False):
-						pass
+	def _cast_chaos(self, target, annihilate):
+		targets = self.owner.level.get_units_in_ball(target, self.get_stat('radius', base=4))
+		targets = [t for t in targets if are_hostile(self.caster, t)]
+		random.shuffle(targets)
+		targets = targets[:self.get_stat('num_targets', base=3)]
+		for t in targets:
+			annihilate.origin_point = target
+			for _ in self.owner.level.act_cast(self.owner, annihilate, t.x, t.y, pay_costs=False, queue=False):
+				pass
+
+	def _cast_dragons(self, target, fire_drake):
+		if random.random() < .50:
+			for _ in self.owner.level.act_cast(self.owner, fire_drake, target.x, target.y, pay_costs=False, queue=False):
+				pass
+
+	def _cast_pyrostatic(self, target, lbolt):
+		for _ in range(self.get_stat('num_targets', base=2)):
+			targets = self.owner.level.get_units_in_los(target)
+			targets = [t for t in targets if are_hostile(t, self.owner)]
+			if not targets:
+				continue
+
+			t = random.choice(targets)
+			lbolt.origin_point = target
+			for _ in self.owner.level.act_cast(self.owner, lbolt, t.x, t.y, pay_costs=False, queue=False):
+				pass
 
 class LightningBoltSpell(Spell):
  
@@ -4035,7 +4044,11 @@ class WheelOfFate(Spell):
 			if not self.get_stat('cheater'):
 				target = random.choice(valid_targets)
 			else:
-				target = random.choices(valid_targets, weights=[t.cur_hp * (100 - t.resists[Tags.Dark]) for t in valid_targets], k=1)[0]
+				weights = [max(0, t.cur_hp * (100 - t.resists[Tags.Dark])) for t in valid_targets]
+				if sum(weights) > 0:
+					target = random.choices(valid_targets, weights=weights, k=1)[0]
+				else:
+					target = random.choice(valid_targets)
 
 			prev_hit.add(target)
 			target.deal_damage(self.get_stat('damage'), self.element, self)

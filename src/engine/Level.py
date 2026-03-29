@@ -1054,11 +1054,11 @@ class Level(object):
 			if self.can_see(points[0].x, points[0].y, cur.x, cur.y):
 				continue
 
-			better_opt = self._find_better_beam_point(cur, pre, nex)
+			better_opt = self._find_clear_beam_detour(cur, pre, nex)
 			if better_opt:
 				points[i] = better_opt
 
-	def _find_better_beam_point(self, cur, pre, nex):
+	def _find_clear_beam_detour(self, cur, pre, nex):
 		for opt in self.get_points_in_rect(cur.x-1, cur.y-1, cur.x+1, cur.y+1):
 			if opt == cur:
 				continue

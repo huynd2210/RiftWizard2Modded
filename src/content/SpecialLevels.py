@@ -67,16 +67,13 @@ vault_table = [
 
 
 def roll_vault(difficulty):
-	# temp
-	return HillFort()
-
 	# 95% of the time do not make a special level
 	if random.random() < .95:
 		return None
-	else:
-		candidates = [l for (l, mn, mx) in vault_table if mn <= difficulty <= mx]
-		if not candidates:
-			return None
-		return random.choice(candidates)()
+
+	candidates = [l for (l, mn, mx) in vault_table if mn <= difficulty <= mx]
+	if not candidates:
+		return None
+	return random.choice(candidates)()
 
 	# TODO- cmd line arg to force special level

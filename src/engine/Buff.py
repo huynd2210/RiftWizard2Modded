@@ -266,6 +266,8 @@ class Buff(object):
 	def _process_source_conversions(self, evt):
 		sources = self._get_conversion_sources(evt)
 		for source in sources:
+			if not source:
+				continue
 			# Spell conversions only convert damage from the owner's spells (or minions)
 			if source.owner != self.owner:
 				continue
@@ -282,7 +284,7 @@ class Buff(object):
 	def _get_conversion_sources(self, evt):
 		# Check for conversions of 1) the spell which dealt the damage and 2) the spell which summoned the creature that cast the spell (if applicable)
 		sources = [evt.source]
-		if evt.source.owner:
+		if evt.source and hasattr(evt.source, 'owner') and evt.source.owner:
 			if type(evt.source.owner.source) in self.spell_conversions:
 				sources.append(evt.source.owner.source)
 		return sources

@@ -19,20 +19,10 @@ class Breath():
 
 	def __iter__(self):
 		#yield self.origin
-		visited = set([self.origin])
+		visited = {self.origin}
 
-		for i in range(self.size):
-			candidates = []
-			for previous in visited:
-				for adj in self.level.get_points_in_ball(previous.x, previous.y, 1.5):
-
-					if adj in visited:
-						continue
-
-					if not self.level.can_walk(adj.x, adj.y):
-						continue
-
-					candidates.append(adj)
+		for _ in range(self.size):
+			candidates = self._get_expansion_candidates(visited)
 
 			# Cut out anything behind the self.caster
 			candidates = [c for c in candidates if abs(get_min_angle(self.origin.x, self.origin.y, self.target.x, self.target.y, c.x, c.y)) < (math.pi / 2.0)]
@@ -45,6 +35,17 @@ class Breath():
 
 			yield best_candidate
 			visited.add(best_candidate)
+
+	def _get_expansion_candidates(self, visited):
+		candidates = []
+		for previous in visited:
+			for adj in self.level.get_points_in_ball(previous.x, previous.y, 1.5):
+				if adj in visited:
+					continue
+				if not self.level.can_walk(adj.x, adj.y):
+					continue
+				candidates.append(adj)
+		return candidates
 
 
 
@@ -192,7 +193,7 @@ class DarkBreath(BreathWeapon):
 		unit = self.caster.level.get_unit_at(x, y)
 		damage = self.get_stat('damage')
 		
-		self.caster.level.deal_damage(x, y, self.damage, self.damage_type, self)
+		self.caster.level.deal_damage(x, y, damage, self.damage_type, self)
 
 		if unit and not unit.is_alive():
 			raise_skeleton(self.caster, unit)
@@ -326,7 +327,7 @@ class BlizzardBeastBuff(Buff):
 		self.description = "When damaged, creates 2 blizzards up to %d tiles away" % self.radius
 
 	def on_damaged(self, evt):
-		for i in range(2):
+		for _ in range(2):
 			points = self.owner.level.get_points_in_ball(self.owner.x, self.owner.y, self.radius)
 			points = [p for p in points if not self.owner.level.tiles[p.x][p.y].cloud and self.owner.level.tiles[p.x][p.y].can_see]
 			if points:
@@ -360,7 +361,7 @@ class VoidBomberBuff(Buff):
 			if not cur_tile.is_chasm:
 				level.make_floor(p.x, p.y)
 
-		for i in range(self.clusters):
+		for _ in range(self.clusters):
 			p = self.owner.level.get_summon_point(self.owner.x, self.owner.y, sort_dist=False, radius_limit=2)
 			if p:
 				for q in self.owner.level.get_points_in_line(self.owner, p)[1:-1]:
@@ -410,7 +411,7 @@ class FireBomberBuff(Buff):
 			self.owner.level.deal_damage(point.x, point.y, self.damage, Tags.Fire, self)
 
 
-		for i in range(self.clusters):
+		for _ in range(self.clusters):
 			p = self.owner.level.get_summon_point(self.owner.x, self.owner.y, sort_dist=False, radius_limit=2)
 			if p:
 				for q in self.owner.level.get_points_in_line(self.owner, p)[1:-1]:
@@ -2659,7 +2660,7 @@ class FalseProphetHolyBlast(Spell):
 
 		def deal_damage(point):
 			unit = self.caster.level.get_unit_at(point.x, point.y)
-			if unit and not are_hostile(unit, self.caster) and not unit == self.caster:
+			if unit and not are_hostile(unit, self.caster) and unit != self.caster:
 				unit.deal_damage(-self.get_stat('damage'), Tags.Heal, self)
 			elif unit == self.caster:
 				pass
@@ -3267,22 +3268,22 @@ class MonsterChainLightning(Spell):
 
 			already_hit.add(target)
 
-			def can_arc(u, prev):
-				if not self.caster.level.are_hostile(self.caster, u):
-					return False
-				if u in already_hit:
-					return False
-				if not self.caster.level.can_see(prev.x, prev.y, u.x, u.y):
-					return False
-				return True
-
-			units = [u for u in self.caster.level.get_units_in_ball(target, self.arc_range) if can_arc(u, target)]
+			units = [u for u in self.caster.level.get_units_in_ball(target, self.arc_range) if self._can_arc(u, target, already_hit)]
 			
 			prev = target
 			if units:
 				target = random.choice(units)
 			else:
-				target = None			
+				target = None
+
+	def _can_arc(self, u, prev, already_hit):
+		if not self.caster.level.are_hostile(self.caster, u):
+			return False
+		if u in already_hit:
+			return False
+		if not self.caster.level.can_see(prev.x, prev.y, u.x, u.y):
+			return False
+		return True
 
 	def get_description(self):
 		return "Chains to targets up to %d tiles away." % self.arc_range

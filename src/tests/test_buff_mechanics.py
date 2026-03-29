@@ -240,8 +240,7 @@ def test_given_unit_with_conversion_buff_when_taking_damage_then_conversion_trig
     
     # Then
     # Check if a spell was queued (conversion damage is queued)
-    self_target = False
-    for queued in level.queued_spells:
+    for queued in level.active_spells:
         # conversion damage is a generator
         for _ in queued:
             pass
@@ -251,7 +250,7 @@ def test_given_unit_with_conversion_buff_when_taking_damage_then_conversion_trig
     # Actually, the test above just exhausts the generator.
     
     # Verify target took fire damage (Fire damage is dealt at the end of generator)
-    self.assertLess(target.cur_hp, 100)
+    assert(target.cur_hp < 100)
 
 if __name__ == "__main__":
     import unittest

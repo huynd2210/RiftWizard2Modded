@@ -129,10 +129,10 @@ class SeasonCrown(Equipment):
 	def on_advance(self):
 		self.counter += 1
 		if self.counter == 25:
-			for i in range(self.num_minor_summons):
+			for _ in range(self.num_minor_summons):
 				unit = self.minor_summon()
 				self.summon(unit, sort_dist=False, radius=2)
-			for i in range(self.num_major_summons):
+			for _ in range(self.num_major_summons):
 				unit = self.major_summon()
 				self.summon(unit, sort_dist=False, radius=6)
 
@@ -160,13 +160,10 @@ class GenericOculusEquip(Equipment):
 		self.global_triggers[EventOnDamaged] = self.on_damage
 		self.slot = ITEM_SLOT_STAFF
 		self.name = "%s Oculus" % name
-		damage_str = ' or '.join(t.name for t in self.tags)
-		resist_str = ' and '
 		self.description = "Whenever an enemy unit takes [%s] or [%s] damage, it gets -25 [%s] and [%s] resist.  This debuff does not stack." % (self.tags[0].name, self.tags[1].name, self.tags[0].name, self.tags[1].name)
 
 	def on_damage(self, evt):
 		if are_hostile(evt.unit, self.owner) and evt.damage_type in self.tags:
-			buff = GenericOculusDebuff
 			for tag in self.tags:
 				evt.unit.apply_buff(GenericOculusDebuff(tag))
 
@@ -218,7 +215,7 @@ class RobeOfStorms(Equipment):
 		if not are_hostile(self.owner, evt.unit):
 			return
 
-		if not evt.damage_type in [Tags.Ice, Tags.Lightning]:
+		if evt.damage_type not in [Tags.Ice, Tags.Lightning]:
 			return
 
 		if self.owner.shields < 1:
@@ -352,7 +349,7 @@ class CrownOfTheFireFiend(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_unit_added
 
 	def on_unit_added(self, evt):
-		for i in range(2):
+		for _ in range(2):
 			lair = monster_spawner(FireImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
@@ -371,7 +368,7 @@ class CrownOfTheSparkFiend(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_unit_added
 
 	def on_unit_added(self, evt):
-		for i in range(2):
+		for _ in range(2):
 			lair = monster_spawner(SparkImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
@@ -390,7 +387,7 @@ class CrownOfTheIronFiend(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_unit_added
 
 	def on_unit_added(self, evt):
-		for i in range(2):
+		for _ in range(2):
 			lair = monster_spawner(IronImp)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
@@ -731,14 +728,10 @@ class VampireScepte(Equipment):
 		self.slot = ITEM_SLOT_STAFF
 		self.name = "Vampire Wand"
 
-		self.tag_bonuses[Tags.Blood]['max_charges'] = 1
-		self.tag_bonuses[Tags.Dark]['max_charges'] = 1
-
-		self.tag_bonuses[Tags.Blood]['range'] = 1
-		self.tag_bonuses[Tags.Dark]['range'] = 1
-
-		self.tag_bonuses_pct[Tags.Blood]['minion_damage'] = 25
-		self.tag_bonuses_pct[Tags.Dark]['minion_damage'] = 25
+		for tag in [Tags.Blood, Tags.Dark]:
+			self.tag_bonuses[tag]['max_charges'] = 1
+			self.tag_bonuses[tag]['range'] = 1
+			self.tag_bonuses_pct[tag]['minion_damage'] = 25
 
 class EyeNecklace(Equipment):
 
@@ -790,7 +783,7 @@ class RedObsidianShard(Equipment):
 				continue
 			if are_hostile(u, self.owner):
 				continue
-			if not (Tags.Undead in u.tags or Tags.Demon in u.tags):
+			if Tags.Undead not in u.tags and Tags.Demon not in u.tags:
 				continue
 
 			for w in self.owner.level.get_units_in_ball(u, radius=1, diag=True):
@@ -815,7 +808,7 @@ class JadeShard(Equipment):
 				continue
 			if are_hostile(u, self.owner):
 				continue
-			if not (Tags.Living in u.tags):
+			if Tags.Living not in u.tags:
 				continue
 
 			for w in self.owner.level.get_units_in_ball(u, radius=1, diag=True):
@@ -1113,7 +1106,7 @@ class TricksterStaff(Equipment):
 		self.charge += evt.damage
 
 		while self.charge > 50:
-			for i in range(3):
+			for _ in range(3):
 				self.charge -= 50
 				troubler = Troubler()
 				troubler.turns_to_death = 7
@@ -1168,7 +1161,7 @@ class TrollCrown(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_start
 
 	def on_start(self, evt):
-		for i in range(1):
+		for _ in range(1):
 			lair = monster_spawner(Troll)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
@@ -1185,7 +1178,7 @@ class FlyCrown(Equipment):
 		self.owner_triggers[EventOnUnitAdded] = self.on_start
 
 	def on_start(self, evt):
-		for i in range(2):
+		for _ in range(2):
 			lair = monster_spawner(BagOfBugs)
 			apply_minion_bonuses(self, lair)
 			self.summon(lair, sort_dist=False)
@@ -1214,7 +1207,7 @@ class CannibalCrown(Equipment):
 		if are_hostile(evt.unit, self.owner):
 			return
 
-		if not Tags.Living in evt.unit.tags:
+		if Tags.Living not in evt.unit.tags:
 			return
 
 		heal_targets = [u for u in self.owner.level.get_units_in_ball(evt.unit, 3) if not are_hostile(self.owner, u)]
@@ -1713,7 +1706,7 @@ class MaskOfIcyChill(Equipment):
 
 	def on_cast(self, evt):
 		if Tags.Ice in evt.spell.tags:
-			for u in list(self.owner.level.units):
+			for u in self.owner.level.units[:]:
 				if not self.owner.level.are_hostile(u, self.owner):
 					continue
 				if not self.owner.level.can_see(evt.x, evt.y, u.x, u.y):
@@ -2199,7 +2192,6 @@ class MinionCastHat(Equipment):
 
 	def on_advance(self):
 		# Cast the spell from one random minion that has a valid target on a random valid target
-		has_cast = False
 		potential_casters = [u for u in self.owner.level.units if not are_hostile(self.owner, u) and self.tag in u.tags]
 
 		random.shuffle(potential_casters)
@@ -2344,7 +2336,7 @@ class Jormancrown(Equipment):
 		if are_hostile(self.owner, evt.unit):
 			return
 
-		if not Tags.Dragon in evt.unit.tags:
+		if Tags.Dragon not in evt.unit.tags:
 			return
 
 		self.owner.level.queue_spell(self.do_summon(evt.unit))
@@ -2391,7 +2383,7 @@ class DwarfHat(Equipment):
 			self.owner.level.queue_spell(self.do_summon())
 
 	def do_summon(self):
-		for i in range(7):
+		for _ in range(7):
 			dwarf = Dwarf()
 			self.summon(dwarf)
 			yield
@@ -2684,7 +2676,7 @@ ring_stats = [
 
 ring_stat_weights = [r[3] for r in ring_stats]
 
-def ring_chest(difficulty, prng=random):
+def ring_chest(_difficulty, prng=random):
 	num_rings = CHEST_SIZE + 2
 
 	roll = prng.random()
@@ -2727,12 +2719,12 @@ hat_tag_names = [
 	(Tags.Arcane, "star"),
 ]
 
-def damage_hat_chest(level, prng):
+def damage_hat_chest(_level, prng):
 
 	shop = Shop()
 	shop.name = "Box of Wizard Caps"
 
-	shop.items = [ConversionHat(prng) for i in range(4)]
+	shop.items = [ConversionHat(prng) for _ in range(4)]
 	content_str = '\n'.join(" %s" % i.name for i in shop.items)
 	shop.description = "Obtain one of:\n%s" % content_str
 
@@ -2755,15 +2747,15 @@ def get_forced_equip():
 	# Crash if the item isnt found, its debug anyway
 	assert(False)
 
-def roll_staff(difficulty, prng=random):
+def roll_staff(_difficulty, prng=random):
 	# For now return random staff.  Maybe break them out into freeproc staves, attr staffs, random wands, ect later.
 	return prng.choice(Staves)()
 
-def roll_armor(difficulty, prng=random):
+def roll_armor(_difficulty, prng=random):
 	# For now return random armor.
 	return prng.choice(Robes)()
 
-def roll_shoes(difficulty, prng=random):
+def roll_shoes(_difficulty, prng=random):
 	# For now return random boots.
 	return prng.choice(Boots)()
 
@@ -2786,7 +2778,7 @@ def roll_crown(difficulty, prng=random):
 	return PetSigil(prng.choice(cur_options))
 
 # Create a random hat for a hat box or treasure chest
-def roll_hat(difficulty, prng=random):
+def roll_hat(_difficulty, prng=random):
 	roll = prng.random()
 
 	# 35% chance of damage cap
@@ -2899,7 +2891,7 @@ def trinket_chest(difficulty, prng=random):
 # Chest full of completely random stuff
 # TODO- controlled chances per slot?
 #  Maybe make a staff chest, armor chest, hat chest, boot chest, and amulet chest, and sample from each with % chance?
-def treasure_chest(difficulty, prng=random):
+def treasure_chest(_difficulty, prng=random):
 	items = Staves + Robes + Hats + Boots + Amulets
 	k = CHEST_SIZE + 1
 	prng.shuffle(items)
@@ -2940,7 +2932,7 @@ def mini_treasure_chest(difficulty, prng=random):
 	return shop
 
 def exotic_pet_chest(difficulty, prng, player):
-	min_level, max_level = get_spawn_min_max(difficulty + 2)
+	_, max_level = get_spawn_min_max(difficulty + 2)
 	pet_level = max_level
 	cur_options = [s for (s, l) in spawn_options if pet_level <= l <= pet_level]
 	k = CHEST_SIZE
@@ -2974,6 +2966,14 @@ def test_equipment():
 		if item.global_triggers or item.owner_triggers:
 			assert(item.get_description())
 
+SLOT_NAMES = {
+	ITEM_SLOT_AMULET: "Amulet",
+	ITEM_SLOT_STAFF: "Staff",
+	ITEM_SLOT_HEAD: "Helmet",
+	ITEM_SLOT_ROBE: "Robe",
+	ITEM_SLOT_BOOTS: "Boots",
+}
+
 def print_item_blurbs():
 	for item in all_items:
 		item = item()
@@ -2985,44 +2985,32 @@ def print_item_blurbs():
 			continue
 
 		print(item.name)
-		if item.slot == ITEM_SLOT_AMULET:
-			slot_str = "Amulet"
-		elif item.slot == ITEM_SLOT_STAFF:
-			slot_str = "Staff"
-		elif item.slot == ITEM_SLOT_HEAD:
-			slot_str = "Helmet"
-		elif item.slot == ITEM_SLOT_ROBE:
-			slot_str = "Robe"
-		elif item.slot == ITEM_SLOT_BOOTS:
-			slot_str = "Boots"
-		print(slot_str)
-
+		print(SLOT_NAMES.get(item.slot, "Unknown"))
 		print(item.get_description())
-
-		for attr, bonus in item.global_bonuses.items():
-			print("+%d %s" % (bonus, attr))
-
-		for attr, bonus in item.global_bonuses_pct.items():
-			print("+%d%% %s" % (bonus, attr))
-
-		for tag in item.tag_bonuses:
-			for attr, bonus in item.tag_bonuses[tag].items():
-				print("+%d %s for %s" % (bonus, attr, tag.name))
-
-		for tag in item.tag_bonuses_pct:
-			for attr, bonus in item.tag_bonuses_pct[tag].items():
-				print("+%d%% %s for %s" % (bonus, attr, tag.name))
-
-		for tag, resist in item.resists.items():
-			print("%d%% resist %s" % (resist, tag.name))
-
-
-
+		_print_item_bonuses(item)
 		print('\n')
+
+def _print_item_bonuses(item):
+	for attr, bonus in item.global_bonuses.items():
+		print("+%d %s" % (bonus, attr))
+
+	for attr, bonus in item.global_bonuses_pct.items():
+		print("+%d%% %s" % (bonus, attr))
+
+	for tag in item.tag_bonuses:
+		for attr, bonus in item.tag_bonuses[tag].items():
+			print("+%d %s for %s" % (bonus, attr, tag.name))
+
+	for tag in item.tag_bonuses_pct:
+		for attr, bonus in item.tag_bonuses_pct[tag].items():
+			print("+%d%% %s for %s" % (bonus, attr, tag.name))
+
+	for tag, resist in item.resists.items():
+		print("%d%% resist %s" % (resist, tag.name))
 
 if __name__ == "__main__":
 	#roll_equipment(5)
 	#test_equipment()
 	#print_item_blurbs()
-	for i in range(100):
+	for _ in range(100):
 		ring_chest(5)

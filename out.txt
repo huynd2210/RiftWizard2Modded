@@ -1,0 +1,225 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Games\Rift Wizard 2\RiftWizMod
+plugins: anyio-4.11.0, asyncio-1.3.0, base-url-2.1.0, mock-3.15.1, playwright-0.7.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 6 items
+
+src/tests/test_combat_scenarios.py::test_equipment PASSED                [ 16%]
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected PASSED [ 33%]
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times PASSED [ 50%]
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable PASSED [ 66%]
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors PASSED [ 83%]
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes PASSED [100%]
+
+============================== warnings summary ===============================
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:354: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.FOV_PERMISSIVE' with 'libtcodpy.FOV_PERMISSIVE'
+    self.fov = libtcod.FOV_PERMISSIVE(8)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1652: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_new' with 'libtcodpy.map_new'
+    self.tcod_map = libtcod.map_new(len(self.tiles), len(self.tiles[0]))
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1652: FutureWarning: Call tcod.map.Map(width, height) instead.
+    self.tcod_map = libtcod.map_new(len(self.tiles), len(self.tiles[0]))
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\tcod\libtcodpy.py:3282: DeprecationWarning: This class may perform poorly and is no longer needed.
+    return tcod.map.Map(w, h)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1654: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_set_properties' with 'libtcodpy.map_set_properties'
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1654: FutureWarning: Set properties using the m.transparent and m.walkable arrays.
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1663: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_compute_fov' with 'libtcodpy.map_compute_fov'
+    libtcod.map_compute_fov(self.tcod_map, x1, y1, radius=40, light_walls=False, algo=self.fov)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1663: FutureWarning: Call the map.compute_fov method instead.
+    libtcod.map_compute_fov(self.tcod_map, x1, y1, radius=40, light_walls=False, algo=self.fov)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1664: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_is_in_fov' with 'libtcodpy.map_is_in_fov'
+    first = libtcod.map_is_in_fov(self.tcod_map, x2, y2)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_two_units_when_combat_occurs_then_damage_is_predictable
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1664: FutureWarning: Use map.fov to check for this property.
+    first = libtcod.map_is_in_fov(self.tcod_map, x2, y2)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1624: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_set_properties' with 'libtcodpy.map_set_properties'
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_nine_the_cat_when_killed_then_revives_nine_times
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1624: FutureWarning: Set properties using the m.transparent and m.walkable arrays.
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1641: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_set_properties' with 'libtcodpy.map_set_properties'
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_cyclops_and_goblin_when_cyclops_acts_then_bat_mechanic_works_as_expected
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1641: FutureWarning: Set properties using the m.transparent and m.walkable arrays.
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:718: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.path_new_using_function' with 'libtcodpy.path_new_using_function'
+    path = libtcod.path_new_using_function(self.width, self.height, path_func)
+
+src/tests/test_combat_scenarios.py: 2633 warnings
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:718: PendingDeprecationWarning: This function may be deprecated in the future. Consider raising an issue on GitHub if you need this feature.
+    path = libtcod.path_new_using_function(self.width, self.height, path_func)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:719: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.path_compute' with 'libtcodpy.path_compute'
+    libtcod.path_compute(path, start.x, start.y, target.x, target.y)
+
+src/tests/test_combat_scenarios.py: 2633 warnings
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:719: PendingDeprecationWarning: This function may be deprecated in the future. Consider raising an issue on GitHub if you need this feature.
+    libtcod.path_compute(path, start.x, start.y, target.x, target.y)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:380: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.path_size' with 'libtcodpy.path_size'
+    if libtcod.path_size(path) > 0:
+
+src/tests/test_combat_scenarios.py: 2633 warnings
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:380: PendingDeprecationWarning: This function may be deprecated in the future. Consider raising an issue on GitHub if you need this feature.
+    if libtcod.path_size(path) > 0:
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:381: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.path_get' with 'libtcodpy.path_get'
+    x, y = libtcod.path_get(path, 0)
+
+src/tests/test_combat_scenarios.py: 2624 warnings
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:381: PendingDeprecationWarning: This function may be deprecated in the future. Consider raising an issue on GitHub if you need this feature.
+    x, y = libtcod.path_get(path, 0)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1671: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_compute_fov' with 'libtcodpy.map_compute_fov'
+    libtcod.map_compute_fov(self.tcod_map, x2, y2, radius=40, light_walls=False, algo=self.fov)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1671: FutureWarning: Call the map.compute_fov method instead.
+    libtcod.map_compute_fov(self.tcod_map, x2, y2, radius=40, light_walls=False, algo=self.fov)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1672: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_is_in_fov' with 'libtcodpy.map_is_in_fov'
+    return libtcod.map_is_in_fov(self.tcod_map, x1, y1)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1672: FutureWarning: Use map.fov to check for this property.
+    return libtcod.map_is_in_fov(self.tcod_map, x1, y1)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1603: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.map_set_properties' with 'libtcodpy.map_set_properties'
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py:1603: FutureWarning: Set properties using the m.transparent and m.walkable arrays.
+    libtcod.map_set_properties(self.tcod_map, tile.x, tile.y, tile.can_see, tile.can_walk)
+
+src/tests/test_combat_scenarios.py::test_given_apep_when_combat_lasts_long_then_no_errors
+src/tests/test_combat_scenarios.py::test_given_many_monsters_when_berserk_then_battle_royale_completes
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:385: FutureWarning: Soon the 'tcod' module will no longer be an implicit reference to 'libtcodpy'.
+  Add 'from tcod import libtcodpy' if you haven't already.
+  Replace 'tcod.path_delete' with 'libtcodpy.path_delete'
+    libtcod.path_delete(path)
+
+src/tests/test_combat_scenarios.py: 217 warnings
+  C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Unit.py:385: DeprecationWarning: libtcod objects are deleted automatically.
+    libtcod.path_delete(path)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+===================== 6 passed, 10822 warnings in 21.19s ======================
