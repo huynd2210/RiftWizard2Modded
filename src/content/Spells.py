@@ -1824,7 +1824,6 @@ class FlameStrikeSpell(Spell):
 
 				yield
 
-		return
  
 	def get_impacted_tiles(self, x, y):
 			return [p for stage in Burst(self.caster.level, Point(x, y), self.get_stat('radius')) for p in stage]
@@ -7688,7 +7687,6 @@ class PyrostaticPulse(Spell):
 		lightning_cascades = []
 
 		for p in center_beam:
-			unit = self.caster.level.get_unit_at(p.x, p.y)
 			self.caster.level.deal_damage(p.x, p.y, self.get_stat('damage'), Tags.Fire, self)
 
 		yield
@@ -7702,7 +7700,6 @@ class PyrostaticPulse(Spell):
 		yield
 
 		for p in physical_beam:
-			unit = self.caster.level.get_unit_at(p.x, p.y)
 			self.caster.level.deal_damage(p.x, p.y, self.get_stat('damage'), Tags.Physical, self)
 		
 		yield
