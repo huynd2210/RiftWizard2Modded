@@ -40,6 +40,8 @@ test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are
 test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved (test_save_load.TestSaveLoad.test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved) ... ok
 test_given_fireball_when_cast_then_area_damaged (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_fireball_when_cast_then_area_damaged) ... ok
 test_given_magic_missile_when_cast_then_target_damaged (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_magic_missile_when_cast_then_target_damaged) ... ok
+test_given_mock_spell_when_cast_instant_then_effects_applied_immediately (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_mock_spell_when_cast_instant_then_effects_applied_immediately) ... ok
+test_given_mock_spell_when_cast_not_instant_then_queued (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_mock_spell_when_cast_not_instant_then_queued) ... ok
 test_given_player_when_learning_spell_then_spell_in_inventory (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_player_when_learning_spell_then_spell_in_inventory) ... ok
 test_given_portal_when_entered_then_level_transitions (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_portal_when_entered_then_level_transitions) ... ok
 test_given_fireball_spell_when_initialized_then_attributes_are_correct (test_spell_mechanics.TestSpellMechanics.test_given_fireball_spell_when_initialized_then_attributes_are_correct) ... ok
@@ -53,6 +55,6 @@ test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed (tes
 test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed) ... ok
 
 ----------------------------------------------------------------------
-Ran 48 tests in 2.437s
+Ran 50 tests in 1.899s
 
 OK

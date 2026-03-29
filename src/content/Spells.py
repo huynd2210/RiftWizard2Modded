@@ -163,13 +163,11 @@ class MeteorShower(Spell):
 		targets = targets[:self.get_stat('num_targets', base=3)]
 		for t in targets:
 			annihilate.origin_point = target
-			for _ in self.owner.level.act_cast(self.owner, annihilate, t.x, t.y, pay_costs=False, queue=False):
-				pass  # consume generator
+			self.owner.level.act_cast(self.owner, annihilate, t.x, t.y, pay_costs=False, instant=True)
 
 	def _cast_dragons(self, target, fire_drake):
 		if random.random() < .50:
-			for _ in self.owner.level.act_cast(self.owner, fire_drake, target.x, target.y, pay_costs=False, queue=False):
-				pass  # consume generator
+			self.owner.level.act_cast(self.owner, fire_drake, target.x, target.y, pay_costs=False, instant=True)
 
 	def _cast_pyrostatic(self, target, lbolt):
 		for _ in range(self.get_stat('num_targets', base=2)):
@@ -180,8 +178,7 @@ class MeteorShower(Spell):
 
 			t = random.choice(targets)
 			lbolt.origin_point = target
-			for _ in self.owner.level.act_cast(self.owner, lbolt, t.x, t.y, pay_costs=False, queue=False):
-				pass  # consume generator
+			self.owner.level.act_cast(self.owner, lbolt, t.x, t.y, pay_costs=False, instant=True)
 
 class LightningBoltSpell(Spell):
  
@@ -734,7 +731,6 @@ class VoidBeamSpell(Spell):
 			yield point
 
 	def cast(self, x, y):
-		damage = self.get_stat('damage')
 		for point in self.aoe(x, y):
 			
 			# Kill walls
@@ -796,7 +792,6 @@ class ThunderStrike(Spell):
 		self.owner.level.show_beam(self.caster, Point(x, y), Tags.Lightning)
 
 		in_cloud = isinstance(self.caster.level.tiles[x][y].cloud, StormCloud)
-		duration = self.get_stat('duration')
 		radius = self.get_stat('radius')
 		damage = self.get_stat('damage')
 
@@ -1710,7 +1705,7 @@ class ThornyPrisonSpell(Spell):
 
 				for q in unit.iter_occupied_points():
 					for p in self.caster.level.get_adjacent_points(Point(q.x, q.y), filter_walkable=False):
-						if not self.caster.level.get_unit_at(p.x, p.y) == unit:
+						if self.caster.level.get_unit_at(p.x, p.y) != unit:
 							candidates.add(p)
 
 		outline = set()
@@ -1756,7 +1751,6 @@ class FlameStrikeSpell(Spell):
 			self.caster.apply_buff(ChannelBuff(self.cast, Point(x, y)))
 			return
 
-		start = Point(self.caster.x, self.caster.y)
 		target = Point(x, y)
 
 		for stage in Burst(self.caster.level, target, self.get_stat('radius')):
@@ -1785,8 +1779,7 @@ class FlameStrikeSpell(Spell):
 					num_targets = self.get_stat('num_targets', base=4)
 
 					for t in possible_targets[:num_targets]:
-						for _ in self.owner.level.act_cast(self.caster, annihilate, t.x, t.y, pay_costs=False, queue=False):
-							pass		
+						self.owner.level.act_cast(self.caster, annihilate, t.x, t.y, pay_costs=False, instant=True)
 
 				yield
 
@@ -1837,7 +1830,6 @@ class CloudArmorSpell(Spell):
 		buff.hp_regen = self.hp_regen
 		self.caster.level.get_unit_at(x, y).apply_buff(buff, self.get_stat('duration'))
 		yield
-		return
 
 class BloodlustBuff(Buff):
 
@@ -2124,7 +2116,6 @@ class OrbSpell(Spell):
 		unit.buffs.append(buff)
 		
 		self.on_make_orb(unit)
-		blocker = self.caster.level.get_unit_at(start_point.x, start_point.y)
 
 		self.summon(unit, start_point)
 
@@ -2159,8 +2150,6 @@ class VoidOrbSpell(OrbSpell):
 
 	def on_orb_walk(self, existing):
 		# Burst
-		x = existing.x
-		y = existing.y
 
 		for i in range(self.get_stat('num_targets', base=12)):
 			elligible_targets = [u for u in self.caster.level.get_units_in_ball(existing, existing.spells[0].range) if are_hostile(self.caster, u)]
@@ -2177,8 +2166,7 @@ class VoidOrbSpell(OrbSpell):
 			elligible_targets = [u for u in self.caster.level.get_units_in_los(orb) if are_hostile(self.caster, u)]
 			if elligible_targets:
 				u = random.choice(elligible_targets)
-				for _ in self.caster.level.act_cast(orb, orb.spells[0], u.x, u.y, pay_costs=False, queue=False):
-					pass
+				self.caster.level.act_cast(orb, orb.spells[0], u.x, u.y, pay_costs=False, instant=True)
 
 	def on_make_orb(self, orb):
 		orb.tags.append(Tags.Arcane) #append Arcane tag
@@ -2364,8 +2352,7 @@ class GlassRefractionBuff(Buff):
 		enchantment_spell.owner = self.owner
 		enchantment_spell.caster = self.owner
 	
-		for _ in self.owner.level.act_cast(self.owner, enchantment_spell, self.owner.x, self.owner.y, pay_costs=False, queue=False):
-			pass
+		self.owner.level.act_cast(self.owner, enchantment_spell, self.owner.x, self.owner.y, pay_costs=False, instant=True)
 
 
 class EnchantmentRefractionUpgrade(Upgrade):
@@ -2388,8 +2375,7 @@ class EnchantmentRefractionUpgrade(Upgrade):
 					enchantment_spell.statholder = self.owner
 					enchantment_spell.owner = u
 					enchantment_spell.caster = u
-					for _ in self.owner.level.act_cast(u, enchantment_spell, u.x, u.y, pay_costs=False, queue=False):
-						pass
+					self.owner.level.act_cast(u, enchantment_spell, u.x, u.y, pay_costs=False, instant=True)
 
 class GlassOrbSpell(OrbSpell):
 
@@ -2437,8 +2423,7 @@ class GlassOrbSpell(OrbSpell):
 					unit.apply_buff(GlassPetrifyBuff(), self.get_stat('duration'))
 					if self.get_stat('petrification') and unit:
 						petrify_spell = self.caster.get_or_make_spell(PetrifySpell)
-						for _ in self.caster.level.act_cast(self.caster, petrify_spell, unit.x, unit.y, pay_costs=False, queue=False):
-							pass
+						self.caster.level.act_cast(self.caster, petrify_spell, unit.x, unit.y, pay_costs=False, instant=True)
 		
 		if self.get_stat('shards'):
 			elligible_targets = [u for u in self.caster.level.get_units_in_los(Point(next_point.x, next_point.y)) if are_hostile(u, self.caster)]
@@ -2667,7 +2652,6 @@ class ElementalEyeBuff(Buff):
 
 			for point in path:
 				self.owner.level.deal_damage(point.x, point.y, 0, self.element, self.spell)
-				u = self.owner.level.get_unit_at(point.x, point.y)
 
 			unit = self.owner.level.get_unit_at(target.x, target.y)
 			self.owner.level.deal_damage(target.x, target.y, self.damage, self.element, self.spell)
@@ -2687,8 +2671,7 @@ class ElementalEyeBuff(Buff):
 				self.owner.level.deal_damage(point.x, point.y, 0, self.element, self.spell)
 			
 			replacement_spell = self.owner.get_or_make_spell(self.replacement_spell)
-			for _ in self.owner.level.act_cast(self.owner, replacement_spell, target.x, target.y, pay_costs=False, queue=False):
-				pass
+			self.owner.level.act_cast(self.owner, replacement_spell, target.x, target.y, pay_costs=False, instant=True)
 		
 		self.on_shoot(target)
 		yield
@@ -4828,8 +4811,7 @@ class InvokeSavagerySpell(Spell):
 				attack.statholder = unit
 				attack.caster = unit
 				attack.owner = unit
-				for _ in self.caster.level.act_cast(unit, attack, target.x, target.y, pay_costs=False, queue=False):
-					pass
+				self.caster.level.act_cast(unit, attack, target.x, target.y, pay_costs=False, instant=True)
 				if not target.is_alive() and self.get_stat('recharge_wolf'):
 					self.kills += 1
 				yield
@@ -7902,8 +7884,7 @@ class VoidRip(Spell):
 			target.deal_damage(self.get_stat('damage'), Tags.Arcane, self)
 			if self.get_stat('petrify') and target:
 				petrify_spell = self.caster.get_or_make_spell(PetrifySpell)
-				for _ in self.caster.level.act_cast(self.caster, petrify_spell, target.x, target.y, pay_costs=False, queue=False):
-					pass
+				self.caster.level.act_cast(self.caster, petrify_spell, target.x, target.y, pay_costs=False, instant=True)
 
 class ShieldSiphon(Spell):
 
@@ -9512,8 +9493,7 @@ class WordOfIce(Spell):
 				random.shuffle(eligible_targets)
 				for i in range(min(self.get_stat('num_targets', base=3), len(eligible_targets))):
 					chill_wind = self.caster.get_or_make_spell(IceWind)
-					for _ in self.caster.level.act_cast(self.caster, chill_wind, eligible_targets[i].x, eligible_targets[i].y,  pay_costs=False, queue=False):
-						pass #passing for animation speed, lmk if you want to yield instead
+					self.caster.level.act_cast(self.caster, chill_wind, eligible_targets[i].x, eligible_targets[i].y,  pay_costs=False, instant=True)
 		
 		units = [u for u in self.caster.level.units if are_hostile(u, self.caster)]
 		random.shuffle(units)
@@ -9682,8 +9662,7 @@ class IceWind(Spell):
 					unit.apply_buff(FrozenBuff(), self.get_stat('duration'))
 				elif self.get_stat('cast_blazerip'):
 					blazerip_spell = self.caster.get_or_make_spell(Blazerip)
-					for _ in self.caster.level.act_cast(self.caster, blazerip_spell, p.x, p.y, pay_costs=False, queue=False):
-						pass
+					self.caster.level.act_cast(self.caster, blazerip_spell, p.x, p.y, pay_costs=False, instant=True)
 			if random.random() < .4:
 				yield
 

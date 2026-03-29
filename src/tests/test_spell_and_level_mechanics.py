@@ -124,5 +124,57 @@ class TestSpellAndLevelMechanics(unittest.TestCase):
         self.assertEqual(player.x, 5)
         self.assertEqual(player.y, 5)
 
+    def test_given_mock_spell_when_cast_instant_then_effects_applied_immediately(self):
+        from Spells import Spell
+        
+        class MockYieldingSpell(Spell):
+            def __init__(self):
+                Spell.__init__(self)
+                self.name = "Mock Yielding Spell"
+                self.range = 5
+                self.effects_applied = 0
+            def can_cast(self, x, y):
+                return True
+            def cast(self, x, y):
+                for _ in range(3):
+                    self.effects_applied += 1
+                    yield
+
+        spell = MockYieldingSpell()
+        self.player.add_spell(spell)
+        
+        # When: cast with instant=True
+        self.level.act_cast(self.player, spell, 5, 5, instant=True)
+        
+        # Then: the generator was fully consumed and effects applied instantly
+        self.assertEqual(spell.effects_applied, 3)
+        self.assertEqual(len(self.level.active_spells), 0)
+
+    def test_given_mock_spell_when_cast_not_instant_then_queued(self):
+        from Spells import Spell
+        
+        class MockYieldingSpell(Spell):
+            def __init__(self):
+                Spell.__init__(self)
+                self.name = "Mock Yielding Spell"
+                self.range = 5
+                self.effects_applied = 0
+            def can_cast(self, x, y):
+                return True
+            def cast(self, x, y):
+                for _ in range(3):
+                    self.effects_applied += 1
+                    yield
+
+        spell = MockYieldingSpell()
+        self.player.add_spell(spell)
+        
+        # When: cast with instant=False (default)
+        self.level.act_cast(self.player, spell, 5, 5, instant=False)
+        
+        # Then: the generator was queued and NOT consumed yet
+        self.assertEqual(spell.effects_applied, 0)
+        self.assertEqual(len(self.level.active_spells), 1)
+
 if __name__ == "__main__":
     unittest.main()

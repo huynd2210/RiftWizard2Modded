@@ -589,7 +589,7 @@ class Level(object):
 		if cloud:
 			cloud.on_unit_enter(unit)
 		
-	def act_cast(self, unit, spell, x, y, pay_costs=True, queue=True):		
+	def act_cast(self, unit, spell, x, y, pay_costs=True, queue=True, instant=False):
 		assert(isinstance(unit, Unit)), "caster is not of type unit, is %s" % type(unit)
 
 		if unit.is_player_controlled:
@@ -610,14 +610,17 @@ class Level(object):
 			assert(spell.can_cast(x, y)), "%s trying to cast spell %s on untargetable tile %d, %d" % (unit.name, spell.name, x, y)
 			assert(spell.can_pay_costs()), "%s trying to cast spell %s, but cannot pay costs" % (unit.name, spell.name)
 			spell.pay_costs()
-		
-		# If we want to queue the spell, queue it.  Else return the generator so the calling spell can iterate over it.
-		if queue:
+
+		# If instant, consume the generator immediately for synchronous execution without animation delays.
+		if instant:
+			import collections
+			collections.deque(spell.cast(x, y), maxlen=0)
+			rval = None
+		elif queue:
 			self.queue_spell(spell.cast(x, y))
 			rval = None
 		else:
 			rval = spell.cast(x, y)
-
 		if spell.item:
 			self.event_manager.raise_event(EventOnItemUsed(unit, spell.item), unit)
 		else:
