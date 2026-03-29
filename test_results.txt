@@ -55,6 +55,6 @@ test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed (tes
 test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed) ... ok
 
 ----------------------------------------------------------------------
-Ran 50 tests in 2.020s
+Ran 50 tests in 9.000s
 
 OK
