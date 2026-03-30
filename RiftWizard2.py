@@ -4255,6 +4255,11 @@ class PyGameView(object):
 		lines = self.draw_wrapped_string(unit.name, self.examine_display, cur_x, cur_y, width=17*16)
 		cur_y += (lines+1) * linesize
 
+		if self.state == STATE_SHOP and self.shop_type == SHOP_TYPE_BESTIARY:
+			kill_count = SteamAdapter.get_kill_count(unit.name)
+			self.draw_string("Kill Count: %d" % kill_count, self.examine_display, cur_x, cur_y, (255, 255, 255))
+			cur_y += linesize
+
 		if unit.team == TEAM_PLAYER:
 			self.draw_string("Friendly", self.examine_display, cur_x, cur_y, Tags.Conjuration.color.to_tup())
 			cur_y += linesize
@@ -4566,6 +4571,7 @@ class PyGameView(object):
 			import webbrowser
 			webbrowser.open("https://discord.gg/NngFZ7B")
 		if selection == TITLE_SELECTION_EXIT:
+			SteamAdapter.save_stats()
 			self.running = False
 		if selection == TITLE_SELECTION_BESTIARY:
 			SteamAdapter.check_bestiary_ach()
@@ -4946,6 +4952,7 @@ class PyGameView(object):
 							self.save_options()
 							if self.game:
 								self.game.save_game()
+							SteamAdapter.save_stats()
 							self.return_to_title()
 							break
 						if o == OPTION_RETURN:

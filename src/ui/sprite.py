@@ -290,6 +290,7 @@ class UnitSprite(object):
 			else:
 				get_main_view().play_sound("death_enemy")
 
+		SteamAdapter.record_kill(self.unit.name)
 		SteamAdapter.unlock_bestiary(self.unit.name)
 		if self.unit.parent:
 			SteamAdapter.unlock_bestiary(self.unit.parent.name)

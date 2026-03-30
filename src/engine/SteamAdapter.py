@@ -26,6 +26,7 @@ default_vals = {
 	'bestiary': set(), # Set of strings of defeated monster names
 	'purchases': set(), # Set of strings of spells and skills ever purchased
 	'victories': set(), # Set of strings of spells and skills ever won with
+	'kills': {}, # Dict of monster_name -> int count
 }
 
 
@@ -195,6 +196,20 @@ def check_bestiary_ach():
 	if get_num_slain() >= len(all_monster_names):
 		name = "BESTIARY"
 		s.SetAchievement(name.encode('ascii'))
+
+def record_kill(monster_name):
+	if "kills" not in stats:
+		stats["kills"] = {}
+	stats["kills"][monster_name] = stats["kills"].get(monster_name, 0) + 1
+
+def get_kill_count(monster_name):
+	if "kills" not in stats:
+		return 0
+	return stats["kills"].get(monster_name, 0)
+
+def save_stats():
+	with open('stats.dat', 'wb') as stats_file:
+		pickle.dump(stats, file=stats_file)
 
 def has_slain(monster_name):
 	return monster_name in stats["bestiary"]
