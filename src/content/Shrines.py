@@ -24,7 +24,7 @@ def hp_shrine(difficulty, prng, _):
 	shrine = HeartDot(25)
 	return shrine
 
-def library(level=None):
+def library():
 	lib = PlaceOfPower(random_spell_tag())
 	return lib
 
@@ -248,7 +248,7 @@ class StormCloudShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		if type(self.owner.level.tiles[evt.unit.x][evt.unit.y].cloud) in [StormCloud, BlizzardCloud]:
@@ -285,7 +285,7 @@ class ShrineSummonBuff(ShrineBuff):
 
 		self.on_summon(evt.unit)
 
-	def on_summon(self):
+	def on_summon(self, unit):
 		assert(False)
 
 class OakenShrineBuff(ShrineSummonBuff):
@@ -374,9 +374,9 @@ class ThunderShrineBuff(ShrineBuff):
 	def on_spell_cast(self, evt):
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.damage_type == Tags.Lightning:
+		if evt.damage_type != Tags.Lightning:
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		for p in self.owner.level.get_points_in_ball(evt.unit.x, evt.unit.y, 1, diag=True):
@@ -703,7 +703,7 @@ class CharredBoneShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.unit.source, self.spell_class):
 			return
-		if not evt.unit.source.owner == self.owner:
+		if evt.unit.source.owner != self.owner:
 			return
 
 		self.owner.level.queue_spell(self.do_damage(evt))
@@ -840,7 +840,7 @@ class BrightShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		evt.unit.apply_buff(BlindBuff(), 3)
@@ -923,7 +923,7 @@ class BerserkShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		evt.unit.apply_buff(BerserkBuff(), 1)
@@ -978,7 +978,7 @@ class EntropyShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		evt.unit.apply_buff(EntropyBuff(), 10)
@@ -1013,7 +1013,7 @@ class EnervationShrineBuff(ShrineBuff):
 			return
 		if not isinstance(evt.source, self.spell_class):
 			return
-		if not evt.source.owner == self.owner:
+		if evt.source.owner != self.owner:
 			return
 
 		evt.unit.apply_buff(EnervationBuff(), 10)
@@ -1086,7 +1086,7 @@ class BoonShrineBuff(ShrineBuff):
 		self.owner_triggers[EventOnSpellCast] = self.on_spell_cast
 
 	def on_spell_cast(self, evt):
-		if not type(evt.spell) == self.spell_class:
+		if type(evt.spell) != self.spell_class:
 			return
 
 		allies = [u for u in self.owner.level.units if u != self.owner and not are_hostile(self.owner, u)]
@@ -1178,8 +1178,6 @@ class BoneSplinterBuff(OnKillShrineBuff):
 			for point in stage:
 				self.owner.level.deal_damage(point.x, point.y, damage, Tags.Physical, self)
 			yield
-
-		return
 
 class BoneSplinterShrine(Shrine):
 
@@ -1476,7 +1474,7 @@ class ElementalClawBuff(ShrineBuff):
 			return
 		if evt.damage_type != Tags.Physical:
 			return
-		if not type(evt.source.owner.source) == self.spell_class:
+		if type(evt.source.owner.source) != self.spell_class:
 			return
 		evt.unit.deal_damage(evt.damage, self.dtype, self)
 

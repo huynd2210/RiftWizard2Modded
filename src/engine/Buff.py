@@ -75,7 +75,7 @@ class Buff(object):
 
 		self.prereq = None
 
-	def can_threaten(self, x, y):
+	def can_threaten(self, _x, _y):
 		return False
 
 	def on_init(self):
@@ -102,7 +102,7 @@ class Buff(object):
 		return True
 
 	# Override to prevent application in some circumstances- ie, not letting stun refresh on the player
-	def on_attempt_apply(self, owner):
+	def on_attempt_apply(self, _owner):
 		return True
 
 	def advance(self):
