@@ -1641030,3 +1641030,31 @@ Level 0, Turn 1 begins.
 [Caster:enemy] uses Fireball
 Caster pays 10 HP to cast Fireball
 [Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball

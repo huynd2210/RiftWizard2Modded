@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5652, in <module>
+    main_view.run()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5484, in run
+    self.draw_run_history()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 4526, in draw_run_history
+    self.screen.blit(self.border, (0, 0))
+                     ^^^^^^^^^^^
+AttributeError: 'PyGameView' object has no attribute 'border'

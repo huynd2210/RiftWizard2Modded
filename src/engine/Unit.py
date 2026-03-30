@@ -740,6 +740,8 @@ class Unit(object):
 		# TODO- trigger on death events and such?
 		if trigger_death_event:
 			self.level.event_manager.raise_event(EventOnDeath(self, damage_event), self)
+			if self.is_player_controlled and hasattr(self, 'game') and self.game:
+				self.game.cause_of_death_event = damage_event
 			if self.level.player_unit and self.level.player_unit != self:
 				if _Level.are_hostile(self.level.player_unit, self):
 					self.level.turn_summary.enemy_kill_counts[self.name] += 1

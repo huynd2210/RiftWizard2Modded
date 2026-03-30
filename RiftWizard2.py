@@ -4471,9 +4471,12 @@ class PyGameView(object):
 
 		opts.extend([(TITLE_SELECTION_OPTIONS, "OPTIONS"),
 					 (TITLE_SELECTION_BESTIARY, "BESTIARY"),
+					 (TITLE_SELECTION_HISTORY, "RUN HISTORY"),
 					 (TITLE_SELECTION_DISCORD, "DISCORD"),
 					 (TITLE_SELECTION_MOD, "MOD"),
 					 (TITLE_SELECTION_EXIT, "QUIT")])
+
+		self.title_opts_ids = [o for o, w in opts]
 
 		for o, w in opts:
 			cur_color = (255, 255, 255)
@@ -4494,6 +4497,80 @@ class PyGameView(object):
 
 		screen_tile_height = self.screen.get_height() // (SPRITE_SIZE*2)
 		screen_tile_width = self.screen.get_width() // (SPRITE_SIZE*2)
+
+	def process_run_history_input(self):
+		for evt in self.events:
+			if evt.type == pygame.KEYDOWN:
+				if evt.key in self.key_binds[KEY_BIND_ABORT]:
+					self.play_sound('menu_abort')
+					self.state = STATE_TITLE
+				
+				direction = 0
+				if evt.key in self.key_binds[KEY_BIND_LEFT]:
+					direction = -1
+				elif evt.key in self.key_binds[KEY_BIND_RIGHT]:
+					direction = 1
+
+				if direction != 0:
+					runs = SteamAdapter.get_runs()
+					items_per_page = 8
+					total_pages = max(1, (len(runs) + items_per_page - 1) // items_per_page)
+					new_page = self.history_page + direction
+					if 0 <= new_page < total_pages:
+						self.play_sound('menu_confirm')
+						self.history_page = new_page
+
+			if evt.type == pygame.MOUSEBUTTONDOWN and evt.button == pygame.BUTTON_RIGHT:
+				self.play_sound('menu_abort')
+				self.state = STATE_TITLE
+
+	def draw_run_history(self):
+		self.screen.fill((0, 0, 0))
+		runs = list(reversed(SteamAdapter.get_runs()))
+		
+		items_per_page = 8
+		total_pages = max(1, (len(runs) + items_per_page - 1) // items_per_page)
+		
+		if hasattr(self, 'history_page'):
+			if self.history_page >= total_pages:
+				self.history_page = 0
+		else:
+			self.history_page = 0
+			
+		start_idx = self.history_page * items_per_page
+		end_idx = min(start_idx + items_per_page, len(runs))
+		
+		cur_y = 60
+		title = "Run History (Page %d / %d)" % (self.history_page + 1, total_pages)
+		self.draw_string(title, self.screen, 50, cur_y, (255, 255, 255))
+		
+		self.draw_string("Press [LEFT]/[RIGHT] arrow keys to page. [ESC] to return.", self.screen, 450, cur_y, (150, 150, 150))
+		cur_y += 40
+		
+		if not runs:
+			self.draw_string("No Runs recorded", self.screen, 50, cur_y, (200, 200, 200))
+			return
+			
+		for i in range(start_idx, end_idx):
+			run = runs[i]
+			
+			header_color = (135, 206, 250) if run['outcome'] == 'Win' else (255, 100, 100)
+			
+			label = "Lvl %d | Outcome: %s | Cause: %s | Kills: %d" % (run['levels_completed'], run['outcome'], run['cause_of_death'], run['kills'])
+			self.draw_string(label, self.screen, 50, cur_y, header_color)
+			cur_y += 20
+			
+			spells_str = "Spells: " + ", ".join(run.get('spells', []))
+			if len(spells_str) > 130:
+				spells_str = spells_str[:127] + "..."
+			self.draw_string(spells_str, self.screen, 70, cur_y, (180, 180, 180))
+			cur_y += 20
+			
+			items_str = "Items: " + ", ".join(run.get('items', []) + run.get('equipment', []))
+			if len(items_str) > 130:
+				items_str = items_str[:127] + "..."
+			self.draw_string(items_str, self.screen, 70, cur_y, (150, 150, 150))
+			cur_y += 40
 
 	def process_title_input(self):
 		selection = None
@@ -4516,20 +4593,15 @@ class PyGameView(object):
 				if direction:
 					self.play_sound('menu_confirm')
 					
-					if self.examine_target is None:
-						self.examine_target = 0
+					if not hasattr(self, 'title_opts_ids') or not self.title_opts_ids:
+						pass
+					elif self.examine_target not in self.title_opts_ids:
+						self.examine_target = self.title_opts_ids[0]
 					else:
-
-						self.examine_target += direction
-						self.examine_target = min(self.examine_target, TITLE_SELECTION_MAX)
-
-						min_selection = TITLE_SELECTION_LOAD if can_continue_game() else TITLE_SELECTION_NEW
-						self.examine_target = max(min_selection, self.examine_target)
-
-						# do not allow selection of new game no savegame exists
-						if can_continue_game():
-							if self.examine_target == TITLE_SELECTION_NEW:
-								self.examine_target += direction
+						idx = self.title_opts_ids.index(self.examine_target)
+						idx += direction
+						idx = max(0, min(idx, len(self.title_opts_ids) - 1))
+						self.examine_target = self.title_opts_ids[idx]
 
 			if evt.type == pygame.MOUSEBUTTONDOWN:
 
@@ -4576,6 +4648,9 @@ class PyGameView(object):
 		if selection == TITLE_SELECTION_BESTIARY:
 			SteamAdapter.check_bestiary_ach()
 			self.open_shop(SHOP_TYPE_BESTIARY)
+		if selection == TITLE_SELECTION_HISTORY:
+			self.state = STATE_RUN_HISTORY
+			self.history_page = 0
 		if selection == TITLE_SELECTION_MOD:
 			self.state = STATE_MESSAGE
 			self.message = "successs"
@@ -5402,6 +5477,8 @@ class PyGameView(object):
 
 			if self.state == STATE_TITLE:
 				self.draw_title()
+			elif self.state == STATE_RUN_HISTORY:
+				self.draw_run_history()
 			elif self.state == STATE_PICK_MODE:
 				self.draw_pick_mode()
 			elif self.state == STATE_PICK_TRIAL:
@@ -5496,6 +5573,8 @@ class PyGameView(object):
 				self.process_char_sheet_input()
 			elif self.state == STATE_TITLE:
 				self.process_title_input()
+			elif self.state == STATE_RUN_HISTORY:
+				self.process_run_history_input()
 			elif self.state == STATE_PICK_MODE:
 				self.process_pick_mode_input()
 			elif self.state == STATE_PICK_TRIAL:

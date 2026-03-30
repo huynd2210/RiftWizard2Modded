@@ -50,11 +50,38 @@ test_given_spell_when_checking_cast_range_then_returns_correct_can_cast_status (
 test_given_spell_with_charges_when_spell_cast_then_charges_are_decremented (test_spell_mechanics.TestSpellMechanics.test_given_spell_with_charges_when_spell_cast_then_charges_are_decremented) ... ok
 test_given_spell_with_hp_cost_when_cast_then_caster_hp_reduced (test_spell_mechanics.TestSpellMechanics.test_given_spell_with_hp_cost_when_cast_then_caster_hp_reduced) ... ok
 test_given_target_unit_when_spell_cast_on_target_then_target_takes_damage (test_spell_mechanics.TestSpellMechanics.test_given_target_unit_when_spell_cast_on_target_then_target_takes_damage) ... ok
+test_given_kill_recorded_when_checking_count_then_returns_one (test_stats.TestKillCount.test_given_kill_recorded_when_checking_count_then_returns_one) ... FAIL
+test_given_multiple_kills_recorded_when_checking_count_then_returns_correct_number (test_stats.TestKillCount.test_given_multiple_kills_recorded_when_checking_count_then_returns_correct_number) ... FAIL
+test_given_no_kills_when_checking_count_then_returns_zero (test_stats.TestKillCount.test_given_no_kills_when_checking_count_then_returns_zero) ... FAIL
 test_given_player_and_ally_when_player_moves_to_ally_then_units_swap (test_swap_mechanics.TestSwapMechanics.test_given_player_and_ally_when_player_moves_to_ally_then_units_swap) ... ok
 test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed) ... ok
 test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed) ... ok
 
+======================================================================
+FAIL: test_given_kill_recorded_when_checking_count_then_returns_one (test_stats.TestKillCount.test_given_kill_recorded_when_checking_count_then_returns_one)
 ----------------------------------------------------------------------
-Ran 50 tests in 5.959s
+Traceback (most recent call last):
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_stats.py", line 29, in test_given_kill_recorded_when_checking_count_then_returns_one
+    self.assertEqual(SteamAdapter.get_kill_count("Goblin"), 1)
+AssertionError: <MagicMock name='mock.get_kill_count()' id='1196977382416'> != 1
 
-OK
+======================================================================
+FAIL: test_given_multiple_kills_recorded_when_checking_count_then_returns_correct_number (test_stats.TestKillCount.test_given_multiple_kills_recorded_when_checking_count_then_returns_correct_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_stats.py", line 35, in test_given_multiple_kills_recorded_when_checking_count_then_returns_correct_number
+    self.assertEqual(SteamAdapter.get_kill_count("Orc"), 2)
+AssertionError: <MagicMock name='mock.get_kill_count()' id='1196977382416'> != 2
+
+======================================================================
+FAIL: test_given_no_kills_when_checking_count_then_returns_zero (test_stats.TestKillCount.test_given_no_kills_when_checking_count_then_returns_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_stats.py", line 25, in test_given_no_kills_when_checking_count_then_returns_zero
+    self.assertEqual(SteamAdapter.get_kill_count("Goblin"), 0)
+AssertionError: <MagicMock name='mock.get_kill_count()' id='1196977382416'> != 0
+
+----------------------------------------------------------------------
+Ran 53 tests in 10.370s
+
+FAILED (failures=3)

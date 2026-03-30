@@ -27,6 +27,7 @@ default_vals = {
 	'purchases': set(), # Set of strings of spells and skills ever purchased
 	'victories': set(), # Set of strings of spells and skills ever won with
 	'kills': {}, # Dict of monster_name -> int count
+	'runs': [], # List of dicts describing post-run metrics
 }
 
 
@@ -210,6 +211,19 @@ def get_kill_count(monster_name):
 def save_stats():
 	with open('stats.dat', 'wb') as stats_file:
 		pickle.dump(stats, file=stats_file)
+
+def record_run(run_data):
+	if "runs" not in stats:
+		stats["runs"] = []
+	stats["runs"].append(run_data)
+	# Keep only latest 50 runs to restrict unneeded file growth
+	if len(stats["runs"]) > 50:
+		stats["runs"] = stats["runs"][-50:]
+
+def get_runs():
+	if "runs" not in stats:
+		return []
+	return stats["runs"]
 
 def has_slain(monster_name):
 	return monster_name in stats["bestiary"]

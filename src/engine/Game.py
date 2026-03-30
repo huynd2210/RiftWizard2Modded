@@ -10,6 +10,7 @@ from collections import OrderedDict, defaultdict
 
 import dill
 import random
+import SteamAdapter
 
 BUILD_NUM = 4
 SAVE_FILENAME = 'game.dat'
@@ -140,10 +141,29 @@ class Game():
 		# Finalize current level first
 		self.finalize_level(victory)
 
+		# Format cause of death
+		cod = "Unknown Cause" if not victory else ""
+		if not victory and self.cause_of_death_event:
+			source = self.cause_of_death_event.source
+			if source:
+				cod = "Killed by %s" % (source.name)
+
+		run_data = {
+			'outcome': 'Win' if victory else 'Lose',
+			'kills': self.session_kills,
+			'cause_of_death': cod,
+			'spells': [s.name for s in self.p1.spells],
+			'skills': [s.name for s in self.p1.get_skills()],
+			'items': [i.name for i in self.p1.items],
+			'equipment': [self.p1.equipment[k].name for k in self.p1.equipment if self.p1.equipment[k]] + [t.name for t in self.p1.trinkets],
+			'levels_completed': self.level_num - (0 if victory else 1)
+		}
+		SteamAdapter.record_run(run_data)
+		SteamAdapter.save_stats()
+
 		filename = os.path.join('saves', str(self.run_number), SAVE_FILENAME)
 		if os.path.exists(filename):
 			os.remove(filename)
-
 
 	def finalize_level(self, victory):
 		filename = os.path.join('saves', str(self.run_number), 'stats.level_%d.txt' % self.level_num)
@@ -265,6 +285,8 @@ class Game():
 
 		self.total_turns = 0
 
+		self.session_kills = 0
+		self.cause_of_death_event = None
 
 		# Gather all spell tags for UI and other consumers
 		self.spell_tags = []
