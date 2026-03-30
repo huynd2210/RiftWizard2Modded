@@ -1,0 +1,26 @@
+After level 1:
+function: 31558
+list: 15400
+defaultdict: 15271
+dict: 12719
+tuple: 9059
+Color: 8673
+Sprite: 8471
+Tile: 7839
+ReferenceType: 5087
+builtin_function_or_method: 4882
+
+
+After level 2:
+function: 30492
+list: 15265
+defaultdict: 14206
+dict: 12632
+tuple: 8819
+Color: 8709
+Sprite: 8412
+Tile: 7839
+ReferenceType: 5087
+builtin_function_or_method: 4882
+
+

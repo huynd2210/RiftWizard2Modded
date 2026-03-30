@@ -237,6 +237,34 @@ all_player_spell_constructors = [
 	StarwhaleDream,
 ]
 
+def _validate_spell(spell):
+	# Insist that all spells are spells (to catch mod bugs mostly)
+	if not isinstance(spell, Spell):
+		print(spell.name)
+		assert(isinstance(spell, Spell))
+
+	# Insist that no spells have none descs, a common bug
+	if not spell.get_description():
+		print(spell.name)
+		assert(spell.get_description())
+
+	# Insist that no spells have no tags
+	if not spell.level or not len(spell.tags):
+		print(spell.name)
+		assert(spell.level)
+		assert(len(spell.tags))
+
+	# Insist that the spell has consistant desc
+	if spell.description:
+		print(spell.name)
+		assert(spell.description == spell.get_description())
+
+	# Insist that all extra tooltips exist
+	for tt_obj in spell.get_extra_examine_tooltips():
+		if not tt_obj:
+			print(spell)
+			assert(tt_obj)
+
 def make_player_spells():
 	all_player_spells = []
 
@@ -248,38 +276,7 @@ def make_player_spells():
 	unit = Unit()
 	for spell in all_player_spells:
 		unit.add_spell(spell)
-
-	# Insist that all spells are spells (to catch mod bugs mostly)
-	for spell in all_player_spells:
-		if not isinstance(spell, Spell):
-			print(spell.name)
-			assert(isinstance(spell, Spell))
-
-	# Insist that no spells have none descs, a common bug
-	for spell in all_player_spells:
-		if not spell.get_description():
-			print(spell.name)
-			assert(spell.get_description())
-
-	# Insist that no spells have no tags
-	for spell in all_player_spells:
-		if not spell.level or not len(spell.tags):
-			print(spell.name)
-			assert(spell.level)
-			assert(len(spell.tags))
-
-	# Insist that the spell has consistant desc
-	for spell in all_player_spells:
-		if spell.description:
-			print(spell.name)
-			assert(spell.description == spell.get_description())
-
-	# Insist that all extra tooltips exist
-	for spell in all_player_spells:
-		for tt_obj in spell.get_extra_examine_tooltips():
-			if not tt_obj:
-				print(spell)
-				assert(tt_obj)
+		_validate_spell(spell)
 
 	# sort by total req levels
 	all_player_spells.sort(key=lambda s: (s.level, s.name))
