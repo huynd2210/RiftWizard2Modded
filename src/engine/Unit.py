@@ -747,6 +747,17 @@ class Unit(object):
 					self.level.turn_summary.enemy_kill_counts[self.name] += 1
 				else:
 					self.level.turn_summary.ally_kill_counts[self.name] += 1
+			
+			if not self.is_player_controlled:
+				import SteamAdapter
+				SteamAdapter.record_kill(self.name)
+				game_attr = getattr(self.level, 'game', None) or getattr(self, 'game', None)
+				if game_attr:
+					game_attr.session_kills += 1
+				SteamAdapter.unlock_bestiary(self.name)
+				if self.parent:
+					SteamAdapter.unlock_bestiary(self.parent.name)
+
 		self.level.remove_obj(self)
 		self.cur_hp = 0
 		self.killed = True

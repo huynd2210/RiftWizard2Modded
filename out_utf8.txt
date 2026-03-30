@@ -1,0 +1,129 @@
+﻿DEBUG SteamAdapter type: <class 'module'>
+DEBUG record_kill type: <class 'function'>
+DEBUG STATS: <MagicMock name='mock.load()' id='1961114523600'>
+python : ...FF.F.F
+At line:1 char:1
++ python -m unittest src.t
+ests.test_input_handling 
+src.tests.test_stats ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (.  
+  ..FF.F.F:String) [],    
+ RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+==========================
+==========================
+==================
+FAIL: test_given_kill_reco
+rded_when_checking_count_t
+hen_returns_one (src.tests
+.test_stats.TestKillCount.
+test_given_kill_recorded_w
+hen_checking_count_then_re
+turns_one)
+--------------------------
+--------------------------
+------------------
+Traceback (most recent 
+call last):
+  File "C:\Games\Rift 
+Wizard 2\RiftWizMod\src\te
+sts\test_stats.py", line 
+36, in test_given_kill_rec
+orded_when_checking_count_
+then_returns_one
+    self.assertEqual(Steam
+Adapter.get_kill_count("Go
+blin"), 1)
+AssertionError: 0 != 1
+
+==========================
+==========================
+==================
+FAIL: test_given_multiple_
+kills_recorded_when_checki
+ng_count_then_returns_corr
+ect_number (src.tests.test
+_stats.TestKillCount.test_
+given_multiple_kills_recor
+ded_when_checking_count_th
+en_returns_correct_number)
+--------------------------
+--------------------------
+------------------
+Traceback (most recent 
+call last):
+  File "C:\Games\Rift 
+Wizard 2\RiftWizMod\src\te
+sts\test_stats.py", line 
+42, in test_given_multiple
+_kills_recorded_when_check
+ing_count_then_returns_cor
+rect_number
+    self.assertEqual(Steam
+Adapter.get_kill_count("Or
+c"), 2)
+AssertionError: 0 != 2
+
+==========================
+==========================
+==================
+FAIL: test_given_many_runs
+_recorded_when_getting_run
+s_then_limits_to_50 (src.t
+ests.test_stats.TestRunHis
+tory.test_given_many_runs_
+recorded_when_getting_runs
+_then_limits_to_50)
+--------------------------
+--------------------------
+------------------
+Traceback (most recent 
+call last):
+  File "C:\Games\Rift 
+Wizard 2\RiftWizMod\src\te
+sts\test_stats.py", line 
+77, in test_given_many_run
+s_recorded_when_getting_ru
+ns_then_limits_to_50
+    self.assertEqual(len(r
+uns), 50)
+AssertionError: 0 != 50
+
+==========================
+==========================
+==================
+FAIL: test_given_single_ru
+n_recorded_when_getting_ru
+ns_then_returns_run (src.t
+ests.test_stats.TestRunHis
+tory.test_given_single_run
+_recorded_when_getting_run
+s_then_returns_run)
+--------------------------
+--------------------------
+------------------
+Traceback (most recent 
+call last):
+  File "C:\Games\Rift 
+Wizard 2\RiftWizMod\src\te
+sts\test_stats.py", line 
+66, in test_given_single_r
+un_recorded_when_getting_r
+uns_then_returns_run
+    self.assertEqual(len(r
+uns), 1)
+AssertionError: 0 != 1
+
+--------------------------
+--------------------------
+------------------
+Ran 9 tests in 0.160s
+
+FAILED (failures=4)

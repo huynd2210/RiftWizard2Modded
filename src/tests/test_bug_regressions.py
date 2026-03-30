@@ -25,8 +25,6 @@ if _root_dir not in sys.path:
 mock_pygame = MagicMock()
 sys.modules['pygame'] = mock_pygame
 sys.modules['pygame.locals'] = MagicMock()
-sys.modules['SteamAdapter'] = MagicMock()
-sys.modules['steamworks'] = MagicMock()
 
 import UIConstants
 from engine.Game import Game

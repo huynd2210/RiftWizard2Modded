@@ -373,14 +373,6 @@ class UnitSprite(object):
 			else:
 				get_main_view().play_sound("death_enemy")
 
-		SteamAdapter.record_kill(self.unit.name)
-		if hasattr(get_main_view(), 'game') and get_main_view().game and not self.unit.is_player_controlled:
-			get_main_view().game.session_kills += 1
-		SteamAdapter.unlock_bestiary(self.unit.name)
-		if self.unit.parent:
-			SteamAdapter.unlock_bestiary(self.unit.parent.name)
-		
-
 	def on_item(self, evt):
 		get_main_view().play_sound("item_pickup")
 

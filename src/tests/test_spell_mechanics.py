@@ -106,5 +106,78 @@ class TestSpellMechanics(unittest.TestCase):
         # Then
         self.assertEqual(self.caster.cur_hp, initial_hp - 10)
 
+    def test_given_spell_with_cooldown_when_cast_then_cooldown_set(self):
+        # Given
+        self.spell.cool_down = 3
+
+        # When
+        self.level.act_cast(self.caster, self.spell, 5, 8)
+
+        # Then
+        self.assertEqual(self.caster.cool_downs.get(self.spell, 0), 3)
+
+    def test_given_spell_on_cooldown_when_checking_can_pay_then_false(self):
+        # Given
+        self.spell.cool_down = 3
+        self.level.act_cast(self.caster, self.spell, 5, 8)
+
+        # Then
+        self.assertFalse(self.spell.can_pay_costs())
+
+    def test_given_spell_not_self_target_when_cast_on_self_then_cannot_cast(self):
+        # Given
+        self.spell.can_target_self = False
+
+        # Then
+        self.assertFalse(self.spell.can_cast(self.caster.x, self.caster.y))
+
+    def test_given_spell_when_getting_stat_then_returns_base_value(self):
+        # Given / When
+        base_range = self.spell.range
+        stat_range = self.spell.get_stat('range')
+
+        # Then - without any buffs, get_stat should return the base value
+        self.assertEqual(stat_range, base_range)
+
+    def test_given_spell_when_getting_damage_stat_then_returns_positive(self):
+        damage = self.spell.get_stat('damage')
+        self.assertGreater(damage, 0)
+
+    def test_given_spell_with_no_charges_when_checking_can_pay_then_false(self):
+        # Given
+        self.spell.cur_charges = 0
+
+        # Then
+        self.assertFalse(self.spell.can_pay_costs())
+
+
+class TestSpellGetStat(unittest.TestCase):
+    """Tests for Spell.get_stat with and without a statholder."""
+
+    def setUp(self):
+        self.level = Level(15, 15)
+        self.caster = Unit()
+        self.caster.name = "Caster"
+        self.caster.max_hp = 100
+        self.caster.cur_hp = 100
+        self.level.add_obj(self.caster, 5, 5)
+
+        self.spell = FireballSpell()
+        self.caster.add_spell(self.spell)
+
+    def test_given_no_statholder_when_get_stat_then_returns_base(self):
+        # Detach statholder
+        self.spell.statholder = None
+        self.spell.caster = None
+        base_damage = self.spell.damage
+        self.assertEqual(self.spell.get_stat('damage'), base_damage)
+
+    def test_given_caster_as_statholder_when_get_stat_then_returns_modified(self):
+        # With the caster set, get_stat routes through caster.get_stat
+        # Without buffs, should still match base
+        base_damage = self.spell.damage
+        self.assertEqual(self.spell.get_stat('damage'), base_damage)
+
+
 if __name__ == "__main__":
     unittest.main()

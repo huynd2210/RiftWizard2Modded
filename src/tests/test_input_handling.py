@@ -17,12 +17,10 @@ for _sub in ['engine', 'content', 'ui']:
     if _path not in sys.path:
         sys.path.append(_path)
 
-# Mock pygame and dill BEFORE importing RiftWizard2
+# Mock pygame BEFORE importing RiftWizard2
 mock_pygame = MagicMock()
 sys.modules['pygame'] = mock_pygame
 sys.modules['pygame.locals'] = MagicMock()
-sys.modules['dill'] = MagicMock()
-sys.modules['SteamAdapter'] = MagicMock()
 
 # Clear cached modules to ensure they pick up the mock
 _to_clear = ['UIConstants', 'RiftWizard2', 'sprite', 'visual_effects', 'image_utils']
@@ -54,6 +52,7 @@ class TestInputHandling(unittest.TestCase):
              patch('RiftWizard2.pygame.font.Font'), \
              patch('RiftWizard2.pygame.mixer.Sound'), \
              patch('RiftWizard2.pygame.mixer.Channel'), \
+             patch('RiftWizard2.pickle.dump'), \
              patch('RiftWizard2.pickle.load', return_value={}): # Mock options loading
             self.view = RiftWizard2.PyGameView()
             

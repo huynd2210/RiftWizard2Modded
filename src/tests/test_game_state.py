@@ -1,6 +1,7 @@
 import sys
 import os
 import unittest
+from unittest.mock import patch, MagicMock
 
 # Add relevant package paths for testing
 _cur_dir = os.path.dirname(os.path.abspath(__file__))
@@ -10,6 +11,12 @@ for _sub in ['engine', 'content', 'ui']:
     if _path not in sys.path:
         sys.path.append(_path)
 
+# Remove mocked SteamAdapter if present to test actual stats behavior
+for _m in ['SteamAdapter', 'steamworks']:
+    if _m in sys.modules and type(sys.modules[_m]).__name__ == 'MagicMock':
+        del sys.modules[_m]
+
+import SteamAdapter
 from Game import *
 from Level import *
 from Spells import *
@@ -18,6 +25,12 @@ from Monsters import *
 class TestGameState(unittest.TestCase):
 
     def setUp(self):
+        self.original_stats = SteamAdapter.stats.copy()
+        if 'kills' not in SteamAdapter.stats:
+            SteamAdapter.stats['kills'] = {}
+        else:
+            SteamAdapter.stats['kills'] = SteamAdapter.stats['kills'].copy()
+
         self.level = Level(10, 10)
         self.player = Unit()
         self.player.name = "Player"
@@ -27,6 +40,9 @@ class TestGameState(unittest.TestCase):
         self.player.cur_hp = 100
         self.level.add_obj(self.player, 1, 1)
         self.level.player_unit = self.player
+
+    def tearDown(self):
+        SteamAdapter.stats = self.original_stats
 
     def test_given_level_and_unit_when_unit_added_to_level_then_unit_is_at_correct_position(self):
         # Given
@@ -118,6 +134,34 @@ class TestGameState(unittest.TestCase):
         # Both should be hit (dist (4,4) to (5,5) is 1.41, within radius 2)
         self.assertLess(enemy1.cur_hp, enemy1.max_hp)
         self.assertLess(enemy2.cur_hp, enemy2.max_hp)
+
+    def test_given_summoned_ally_when_ally_kills_enemy_then_bestiary_kill_count_increases(self):
+        # Given
+        ally = Unit()
+        ally.name = "Summoned Wolf"
+        ally.team = TEAM_PLAYER
+        # Needs to be a minion/summon so it's not the player directly
+        ally.is_player_controlled = False
+        self.level.add_obj(ally, 2, 2)
+        
+        enemy = Unit()
+        enemy.name = "Goblin"
+        enemy.team = TEAM_ENEMY
+        enemy.max_hp = 5
+        enemy.cur_hp = 5
+        self.level.add_obj(enemy, 2, 3)
+        
+        SteamAdapter.stats['kills']['Goblin'] = 0
+        
+        # When
+        spell = SimpleMeleeAttack(damage=10)
+        ally.add_spell(spell)
+        
+        # We manually perform the cast action for the ally, which kills the enemy
+        self.level.deal_damage(2, 3, 10, Tags.Physical, spell)
+        
+        # Then
+        self.assertEqual(SteamAdapter.get_kill_count("Goblin"), 1)
 
 if __name__ == "__main__":
     unittest.main()

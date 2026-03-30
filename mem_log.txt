@@ -1,0 +1,13 @@
+After level 1:
+function: 31095
+list: 15153
+defaultdict: 14799
+dict: 12638
+tuple: 9089
+Color: 8661
+Sprite: 8452
+Tile: 7839
+ReferenceType: 5087
+builtin_function_or_method: 4882
+
+
