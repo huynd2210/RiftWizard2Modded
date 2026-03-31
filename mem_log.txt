@@ -1,13 +1,39 @@
 After level 1:
-function: 31859
-defaultdict: 15534
-list: 15492
-dict: 12795
-tuple: 9086
-Color: 8696
-Sprite: 8481
+function: 31041
+list: 15297
+defaultdict: 14712
+dict: 12669
+tuple: 9054
+Color: 8675
+Sprite: 8449
 Tile: 7839
-ReferenceType: 5091
-builtin_function_or_method: 4883
+ReferenceType: 5092
+builtin_function_or_method: 4882
+
+
+After level 2:
+function: 34876
+defaultdict: 18515
+list: 18044
+dict: 13309
+Color: 9033
+tuple: 8879
+Sprite: 8619
+Tile: 7839
+ReferenceType: 5092
+builtin_function_or_method: 4882
+
+
+After level 3:
+function: 29599
+list: 14930
+dict: 14769
+defaultdict: 13292
+Color: 10124
+Sprite: 9439
+Tile: 8928
+tuple: 8749
+ReferenceType: 5092
+builtin_function_or_method: 4882
 
 

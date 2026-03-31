@@ -1,22 +1,27 @@
 Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5689, in <module>
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5708, in <module>
     main_view.run()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5619, in run
-    self.process_pick_mode_input()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 4753, in process_pick_mode_input
-    self.new_game()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5229, in new_game
-    self.game = Game(save_enabled=True, mutators=mutators, trial_name=trial_name, seed=seed)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Game.py", line 251, in __init__
-    self.all_player_spells = make_player_spells()
-                             ^^^^^^^^^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\Spells.py", line 280, in make_player_spells
-    _validate_spell(spell)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\Spells.py", line 248, in _validate_spell
-    if not spell.get_description():
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\ChromaticSigilSpell.py", line 19, in get_description
-    return ("Deals [{damage}_arcane:arcane] damage to an enemy and marks them with a random elemental sigil for [{sigil_duration}_turns:duration].\n"
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-KeyError: 'sigil_duration'
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5611, in run
+    self.game.advance()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Game.py", line 553, in advance
+    self.cur_level.advance()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 785, in advance
+    next(self.turns)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 849, in iter_frame
+    yield from self._process_turn_side(turn_units, is_player_turn)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 872, in _process_turn_side
+    yield from self._process_unit_turn(unit)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 909, in _process_unit_turn
+    yield from self._yield_advance_spells()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 863, in _yield_advance_spells
+    yield self.advance_spells()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 819, in advance_spells
+    stopped = next(s, "Stopped")
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 58, in cast
+    self.caster.level.act_move(self.caster, x, y, teleport=True)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 507, in act_move
+    assert(self.can_move(unit, x, y, teleport=teleport, force_swap=force_swap))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

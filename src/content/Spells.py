@@ -43,6 +43,7 @@ def SiegeGolem():
 
 all_player_spell_constructors = [
 	ChromaticSigilSpell,
+	DistortionSpell,
 	#FlameTongue,
 	#SparkSpell,
 	FireballSpell, 

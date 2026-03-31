@@ -231,6 +231,8 @@ tooltip_colors['wizard'] = Color(2, 136, 209)
 tooltip_colors['enemy'] = tooltip_colors['damage']
 tooltip_colors['ally'] = Tags.Conjuration.color
 tooltip_colors['hp_cost'] = Tags.Blood.color
+tooltip_colors['charge'] = COLOR_CHARGES
+tooltip_colors['charges'] = COLOR_CHARGES
 
 tt_attrs = [
 	'damage',

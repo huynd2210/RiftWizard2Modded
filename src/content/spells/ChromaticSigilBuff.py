@@ -30,3 +30,8 @@ class ChromaticSigilBuff(Buff):
     def on_death(self, evt):
         if self.spell and self.spell.cur_charges < self.spell.get_stat('max_charges'):
             self.spell.cur_charges += 1
+
+    def detonate(self):
+        self.owner.deal_damage(self.trigger_damage, self.sigil_element, self)
+        if self.owner.is_alive():
+            self.owner.remove_buff(self)

@@ -312,3 +312,5 @@ from .Starbask import Starbask
 from .StarwhaleDream import StarwhaleDream
 from .ChromaticSigilBuff import ChromaticSigilBuff
 from .ChromaticSigilSpell import ChromaticSigilSpell
+from .DistortionBuff import DistortionBuff, DistortionMarkProp
+from .DistortionSpell import DistortionSpell
