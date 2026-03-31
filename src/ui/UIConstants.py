@@ -278,7 +278,9 @@ tag_keys = {
 	'o': Tags.Orb,
 	'k': Tags.Chaos,
 	'w': Tags.Word,
-	't': Tags.Translocation
+	't': Tags.Translocation,
+	'p': Tags.Physical,
+	'x': Tags.Poison
 }
 
 filter_attrs = [

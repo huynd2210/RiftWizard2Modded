@@ -1,39 +1,52 @@
 After level 1:
-function: 31041
-list: 15297
-defaultdict: 14712
-dict: 12669
-tuple: 9054
-Color: 8675
-Sprite: 8449
+function: 31087
+list: 15147
+defaultdict: 14752
+dict: 12639
+tuple: 9049
+Color: 8663
+Sprite: 8444
 Tile: 7839
-ReferenceType: 5092
-builtin_function_or_method: 4882
+ReferenceType: 5096
+builtin_function_or_method: 4883
 
 
 After level 2:
-function: 34876
-defaultdict: 18515
-list: 18044
-dict: 13309
-Color: 9033
-tuple: 8879
-Sprite: 8619
-Tile: 7839
-ReferenceType: 5092
+function: 29547
+dict: 14840
+list: 14644
+defaultdict: 13245
+Color: 10027
+Sprite: 9433
+Tile: 8928
+tuple: 8694
+ReferenceType: 5094
 builtin_function_or_method: 4882
 
 
 After level 3:
-function: 29599
-list: 14930
-dict: 14769
-defaultdict: 13292
-Color: 10124
-Sprite: 9439
+function: 31290
+list: 16059
+dict: 15171
+defaultdict: 14916
+Color: 10033
+Sprite: 9542
 Tile: 8928
-tuple: 8749
-ReferenceType: 5092
+tuple: 8727
+ReferenceType: 5094
+builtin_function_or_method: 4882
+
+
+After level 4:
+function: 31498
+list: 16174
+dict: 15204
+defaultdict: 15140
+Color: 10239
+Sprite: 9542
+Tile: 8928
+tuple: 8764
+ReferenceType: 5094
 builtin_function_or_method: 4882
 
 

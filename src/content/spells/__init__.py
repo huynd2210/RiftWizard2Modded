@@ -314,3 +314,5 @@ from .ChromaticSigilBuff import ChromaticSigilBuff
 from .ChromaticSigilSpell import ChromaticSigilSpell
 from .DistortionBuff import DistortionBuff, DistortionMarkProp
 from .DistortionSpell import DistortionSpell
+from .BladeDanceBuff import BladeDanceBuff
+from .BladeDanceSpell import BladeDanceSpell

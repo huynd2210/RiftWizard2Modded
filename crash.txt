@@ -1,27 +1,11 @@
 Traceback (most recent call last):
   File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5708, in <module>
     main_view.run()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5611, in run
-    self.game.advance()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Game.py", line 553, in advance
-    self.cur_level.advance()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 785, in advance
-    next(self.turns)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 849, in iter_frame
-    yield from self._process_turn_side(turn_units, is_player_turn)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 872, in _process_turn_side
-    yield from self._process_unit_turn(unit)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 909, in _process_unit_turn
-    yield from self._yield_advance_spells()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 863, in _yield_advance_spells
-    yield self.advance_spells()
-          ^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 819, in advance_spells
-    stopped = next(s, "Stopped")
-              ^^^^^^^^^^^^^^^^^^
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 58, in cast
-    self.caster.level.act_move(self.caster, x, y, teleport=True)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 507, in act_move
-    assert(self.can_move(unit, x, y, teleport=teleport, force_swap=force_swap))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5566, in run
+    self.draw_character()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3635, in draw_character
+    self.draw_spell_icon(skill, self.character_display, cur_x, cur_y)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3454, in draw_spell_icon
+    icon = image.subsurface((0, 0, 16, 16))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: subsurface rectangle outside surface area
