@@ -310,3 +310,5 @@ from .LivingRainBuff import LivingRainBuff
 from .RainStormSpell import RainStormSpell
 from .Starbask import Starbask
 from .StarwhaleDream import StarwhaleDream
+from .ChromaticSigilBuff import ChromaticSigilBuff
+from .ChromaticSigilSpell import ChromaticSigilSpell

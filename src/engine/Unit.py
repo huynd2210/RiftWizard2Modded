@@ -752,6 +752,8 @@ class Unit(object):
 				import SteamAdapter
 				SteamAdapter.record_kill(self.name)
 				game_attr = getattr(self.level, 'game', None) or getattr(self, 'game', None)
+				if not game_attr and self.level.player_unit:
+					game_attr = getattr(self.level.player_unit, 'game', None)
 				if game_attr:
 					game_attr.session_kills += 1
 				SteamAdapter.unlock_bestiary(self.name)

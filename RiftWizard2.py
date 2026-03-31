@@ -121,6 +121,8 @@ class PyGameView(object):
 			self.options['smart_targeting'] = False
 		if 'spell_speed' not in self.options:
 			self.options['spell_speed'] = 0
+		if 'display_mode' not in self.options:
+			self.options['display_mode'] = 0
 
 		UIConstants.main_view = self
 
@@ -191,37 +193,50 @@ class PyGameView(object):
 
 		self.screen = pygame.Surface((RENDER_WIDTH, RENDER_HEIGHT))
 
+		self.init_display()
+
+	def init_display(self):
+		modes = pygame.display.list_modes()
+		info = pygame.display.Info()
+		
 		self.display_res = (info.current_w, info.current_h)
 		if self.display_res not in modes:
 			self.display_res = modes[0]
 
-		if self.windowed:
-			# For windowed- try RENDER_WIDTH x RENDER_HEIGHT(1x), but for smaller displays do 1/2 scale
-			# For now 4K users will have to maximize or resize, and thats ok.
+		# 0 = Fullscreen, 1 = Windowed, 2 = Borderless Window
+		mode = self.options.get('display_mode', 0)
+		
+		# Allow command line overrides
+		if 'windowed' in sys.argv:
+			mode = 1
+		self.native_res = 'current_res' not in sys.argv
+
+		if mode == 1: # Windowed
 			if info.current_w > RENDER_WIDTH:
-				self.display_res = (RENDER_WIDTH, RENDER_HEIGHT)
+				# Default window to 85% of the screen size on high-res displays
+				default_w = int(info.current_w * 0.85)
+				default_h = int(info.current_h * 0.85)
+				self.display_res = (default_w, default_h)
 			else:
 				self.display_res = (RENDER_WIDTH // 2, RENDER_HEIGHT // 2)
 			pygame.display.set_mode(self.display_res, pygame.RESIZABLE)
-		elif self.native_res:
-			# For fullscreen native res- just use the appropriate res as determined by game size
-			assert((RENDER_WIDTH, RENDER_HEIGHT) in modes)
-			self.display_res = (RENDER_WIDTH, RENDER_HEIGHT)
 
-			# If we are the same resolution as desktop resolution we can pass in the scaled flag, which is nice cause it enables teh steam overla
-			# Weird that this flag, which seemingly does something totally unrelated, is crucial to make steam overlay work
-			# It is important NOT to pass it in if we want to resize the display though, as doing so makes the game blurry
-			# This means that users whos desktop resolution isnt equal to the games resolution wont get steam overlay functionality...
-			# Oh well
+		elif mode == 2: # Borderless window
+			self.display_res = (info.current_w, info.current_h)
+			pygame.display.set_mode(self.display_res, pygame.NOFRAME)
 
-			flags = pygame.FULLSCREEN
-			if self.display_res == (info.current_w, info.current_h):
-				flags = flags | pygame.SCALED
+		else: # Fullscreen (mode == 0)
+			if self.native_res:
+				if (RENDER_WIDTH, RENDER_HEIGHT) in modes:
+					self.display_res = (RENDER_WIDTH, RENDER_HEIGHT)
 
-			pygame.display.set_mode(self.display_res, flags)
-		else:
-			# If current_res is requested use the current desktop res (and hope the game fits- on the user if it doesnt, they passed in the flag)
-			pygame.display.set_mode(self.display_res, pygame.FULLSCREEN | pygame.SCALED)
+				flags = pygame.FULLSCREEN
+				if self.display_res == (info.current_w, info.current_h):
+					flags = flags | pygame.SCALED
+
+				pygame.display.set_mode(self.display_res, flags)
+			else:
+				pygame.display.set_mode(self.display_res, pygame.FULLSCREEN | pygame.SCALED)
 
 
 		self.clock = pygame.time.Clock()
@@ -438,8 +453,8 @@ class PyGameView(object):
 
 	def get_draw_scale(self):
 
-		h_scale = pygame.display.get_surface().get_width() // RENDER_WIDTH
-		v_scale = pygame.display.get_surface().get_height() // RENDER_HEIGHT
+		h_scale = pygame.display.get_surface().get_width() / RENDER_WIDTH
+		v_scale = pygame.display.get_surface().get_height() / RENDER_HEIGHT
 
 		# We will attempt to draw at half scale if we cannot even draw at 1.0 scale.  
 		# I currently see no reason to try for .25 scale but perhaps it is worth checking if .25 is better than .5 in this situation.
@@ -1558,6 +1573,23 @@ class PyGameView(object):
 		self.play_sound("menu_confirm")
 		self.state = STATE_TITLE
 		self.examine_target = TITLE_SELECTION_LOAD
+
+	def open_clear_history_prompt(self):
+		self.state = STATE_CONFIRM
+		self.confirm_text = "Really delete ALL run history?"
+		self.confirm_yes = self.confirm_clear_history
+		self.confirm_no = self.abort_clear_history
+		self.examine_target = False
+
+	def confirm_clear_history(self):
+		SteamAdapter.clear_runs()
+		self.play_sound("menu_confirm")
+		self.state = STATE_RUN_HISTORY
+		self.history_page = 0
+
+	def abort_clear_history(self):
+		self.play_sound("menu_abort")
+		self.state = STATE_RUN_HISTORY
 
 	def open_buy_prompt(self, item):
 		self.play_sound("menu_confirm")
@@ -4510,6 +4542,8 @@ class PyGameView(object):
 					direction = -1
 				elif evt.key in self.key_binds[KEY_BIND_RIGHT]:
 					direction = 1
+				elif evt.key == pygame.K_r:
+					self.open_clear_history_prompt()
 
 				if direction != 0:
 					runs = SteamAdapter.get_runs()
@@ -4544,7 +4578,7 @@ class PyGameView(object):
 		title = "Run History (Page %d / %d)" % (self.history_page + 1, total_pages)
 		self.draw_string(title, self.screen, 50, cur_y, (255, 255, 255))
 		
-		self.draw_string("Press [LEFT]/[RIGHT] arrow keys to page. [ESC] to return.", self.screen, 450, cur_y, (150, 150, 150))
+		self.draw_string("Press [LEFT]/[RIGHT] arrow keys to page. [ESC] to return. [R] Reset History", self.screen, 450, cur_y, (150, 150, 150))
 		cur_y += 40
 		
 		if not runs:
@@ -4858,6 +4892,15 @@ class PyGameView(object):
 		self.draw_string("Anim Speed: %6s" % speed_fmt, self.screen, cur_x, cur_y, mouse_content=OPTION_SPELL_SPEED, content_width=rect_w)
 		cur_y += self.linesize
 
+		mode_fmt = "Fullscreen"
+		if self.options['display_mode'] == 1:
+			mode_fmt = "Windowed"
+		elif self.options['display_mode'] == 2:
+			mode_fmt = "Borderless"
+
+		self.draw_string("Display Mode: %4s" % mode_fmt, self.screen, cur_x, cur_y, mouse_content=OPTION_DISPLAY_MODE, content_width=rect_w)
+		cur_y += self.linesize
+
 		self.draw_string("Rebind Controls", self.screen, cur_x, cur_y, mouse_content=OPTION_CONTROLS, content_width=rect_w)
 		cur_y += self.linesize
 
@@ -4976,6 +5019,9 @@ class PyGameView(object):
 					self.toggle_smart_targeting()               
 				if self.examine_target == OPTION_SPELL_SPEED:
 					self.options['spell_speed'] = (self.options['spell_speed'] - 1) % 4
+				if self.examine_target == OPTION_DISPLAY_MODE:
+					self.options['display_mode'] = (self.options['display_mode'] - 1) % 3
+					self.init_display()
 
 			if evt.key in self.key_binds[KEY_BIND_RIGHT]:
 				self.play_sound("menu_confirm")
@@ -4987,6 +5033,9 @@ class PyGameView(object):
 					self.toggle_smart_targeting()               
 				if self.examine_target == OPTION_SPELL_SPEED:
 					self.options['spell_speed'] = (self.options['spell_speed'] + 1) % 4
+				if self.examine_target == OPTION_DISPLAY_MODE:
+					self.options['display_mode'] = (self.options['display_mode'] + 1) % 3
+					self.init_display()
 
 
 			if evt.key in self.key_binds[KEY_BIND_CONFIRM]:
@@ -5007,7 +5056,9 @@ class PyGameView(object):
 					self.open_key_rebind()
 				elif self.examine_target == OPTION_SPELL_SPEED:
 					self.options['spell_speed'] = (self.options['spell_speed'] + 1) % 4
-
+				elif self.examine_target == OPTION_DISPLAY_MODE:
+					self.options['display_mode'] = (self.options['display_mode'] + 1) % 3
+					self.init_display()
 
 			if evt.key in self.key_binds[KEY_BIND_ABORT]:
 				self.state = STATE_LEVEL if self.game else STATE_TITLE
@@ -5053,6 +5104,10 @@ class PyGameView(object):
 						elif self.examine_target == OPTION_SPELL_SPEED:
 							self.options['spell_speed'] = (self.options['spell_speed'] + 1) % 4
 							break
+						elif self.examine_target == OPTION_DISPLAY_MODE:
+							self.options['display_mode'] = (self.options['display_mode'] + 1) % 3
+							self.init_display()
+							break
 
 					if evt.button == pygame.BUTTON_RIGHT:
 						self.play_sound("menu_confirm")
@@ -5064,6 +5119,10 @@ class PyGameView(object):
 							break
 						elif self.examine_target == OPTION_SPELL_SPEED:
 							self.options['spell_speed'] = (self.options['spell_speed'] - 1) % 4
+							break
+						elif self.examine_target == OPTION_DISPLAY_MODE:
+							self.options['display_mode'] = (self.options['display_mode'] - 1) % 3
+							self.init_display()
 							break
 			else:
 				self.play_sound("menu_confirm")

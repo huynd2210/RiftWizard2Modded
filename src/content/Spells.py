@@ -42,6 +42,7 @@ def SiegeGolem():
 	return unit
 
 all_player_spell_constructors = [
+	ChromaticSigilSpell,
 	#FlameTongue,
 	#SparkSpell,
 	FireballSpell, 

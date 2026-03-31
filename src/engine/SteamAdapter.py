@@ -225,6 +225,10 @@ def get_runs():
 		return []
 	return stats["runs"]
 
+def clear_runs():
+	stats["runs"] = []
+	save_stats()
+
 def has_slain(monster_name):
 	return monster_name in stats["bestiary"]
 

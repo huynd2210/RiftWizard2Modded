@@ -1,9 +1,22 @@
 Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5652, in <module>
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5689, in <module>
     main_view.run()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5484, in run
-    self.draw_run_history()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 4526, in draw_run_history
-    self.screen.blit(self.border, (0, 0))
-                     ^^^^^^^^^^^
-AttributeError: 'PyGameView' object has no attribute 'border'
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5619, in run
+    self.process_pick_mode_input()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 4753, in process_pick_mode_input
+    self.new_game()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5229, in new_game
+    self.game = Game(save_enabled=True, mutators=mutators, trial_name=trial_name, seed=seed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Game.py", line 251, in __init__
+    self.all_player_spells = make_player_spells()
+                             ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\Spells.py", line 280, in make_player_spells
+    _validate_spell(spell)
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\Spells.py", line 248, in _validate_spell
+    if not spell.get_description():
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\ChromaticSigilSpell.py", line 19, in get_description
+    return ("Deals [{damage}_arcane:arcane] damage to an enemy and marks them with a random elemental sigil for [{sigil_duration}_turns:duration].\n"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'sigil_duration'
