@@ -1,52 +1,104 @@
 After level 1:
-function: 31087
-list: 15147
-defaultdict: 14752
-dict: 12639
-tuple: 9049
-Color: 8663
-Sprite: 8444
+function: 31458
+list: 15269
+defaultdict: 15094
+dict: 12722
+tuple: 9058
+Color: 8694
+Sprite: 8445
 Tile: 7839
-ReferenceType: 5096
+ReferenceType: 5104
 builtin_function_or_method: 4883
 
 
 After level 2:
-function: 29547
-dict: 14840
-list: 14644
-defaultdict: 13245
-Color: 10027
-Sprite: 9433
-Tile: 8928
-tuple: 8694
-ReferenceType: 5094
-builtin_function_or_method: 4882
+function: 28495
+list: 13671
+dict: 12260
+defaultdict: 12165
+tuple: 8690
+Color: 8618
+Sprite: 8278
+Tile: 7839
+ReferenceType: 5104
+builtin_function_or_method: 4883
 
 
 After level 3:
-function: 31290
-list: 16059
-dict: 15171
-defaultdict: 14916
-Color: 10033
-Sprite: 9542
-Tile: 8928
-tuple: 8727
-ReferenceType: 5094
-builtin_function_or_method: 4882
+function: 28753
+list: 13744
+defaultdict: 12415
+dict: 12275
+tuple: 8733
+Color: 8651
+Sprite: 8270
+Tile: 7839
+ReferenceType: 5104
+builtin_function_or_method: 4883
 
 
 After level 4:
-function: 31498
-list: 16174
-dict: 15204
-defaultdict: 15140
-Color: 10239
-Sprite: 9542
+function: 30904
+list: 17067
+dict: 15022
+defaultdict: 14553
+Color: 10340
+Sprite: 9491
 Tile: 8928
-tuple: 8764
-ReferenceType: 5094
+tuple: 8796
+SimpleSprite: 7988
+Effect: 7978
+
+
+After level 5:
+function: 30590
+list: 16226
+defaultdict: 14244
+dict: 12879
+Color: 9161
+tuple: 8869
+Sprite: 8364
+Tile: 7839
+ReferenceType: 5102
+builtin_function_or_method: 4882
+
+
+After level 6:
+function: 32786
+list: 20138
+defaultdict: 16447
+dict: 15671
+Color: 11307
+Sprite: 9568
+tuple: 8975
+Tile: 8928
+ReferenceType: 5103
+builtin_function_or_method: 4882
+
+
+After level 7:
+function: 36803
+list: 24073
+defaultdict: 20457
+dict: 14676
+Color: 9818
+tuple: 9050
+Sprite: 8812
+Tile: 7839
+ReferenceType: 5102
+builtin_function_or_method: 4882
+
+
+After level 8:
+function: 44907
+list: 35360
+defaultdict: 28559
+dict: 19082
+Color: 12852
+Sprite: 10486
+tuple: 9198
+Tile: 8928
+ReferenceType: 5103
 builtin_function_or_method: 4882
 
 

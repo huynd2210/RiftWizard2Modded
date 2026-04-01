@@ -1,11 +1,14 @@
 Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5708, in <module>
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5747, in <module>
     main_view.run()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5566, in run
-    self.draw_character()
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3635, in draw_character
-    self.draw_spell_icon(skill, self.character_display, cur_x, cur_y)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3454, in draw_spell_icon
-    icon = image.subsurface((0, 0, 16, 16))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: subsurface rectangle outside surface area
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 5607, in run
+    self.draw_examine()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3703, in draw_examine
+    self.draw_examine_spell()
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 4067, in draw_examine_spell
+    lines = self.draw_wrapped_string(spell.get_description(), self.examine_display, cur_x, cur_y, self.examine_display.get_width() - 2*self.border_margin, extra_space=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Games\Rift Wizard 2\RiftWizMod\RiftWizard2.py", line 3360, in draw_wrapped_string
+    cur_color = tooltip_colors[word.lower()].to_tup()
+                ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'radiance'

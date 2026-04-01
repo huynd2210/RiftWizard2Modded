@@ -3407,7 +3407,8 @@ skill_constructors = [
 	Tremors,
 	RazorShaper,
 	ShieldShards,
-	BloodfireSkill
+	BloodfireSkill,
+	Electrocute
 ]
 
 def make_player_skills():

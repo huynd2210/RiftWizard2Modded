@@ -363,6 +363,10 @@ class SimpleSprite(object):
 		surface.blit(self.image, (x, y), sourcerect)
 
 	def advance(self):
+		if self.image is None:
+			self.finished = True
+			return
+
 		if self.sync:
 			if UIConstants.idle_subframe == 0:
 				self.frame += 1

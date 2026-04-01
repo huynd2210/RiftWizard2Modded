@@ -2,9 +2,9 @@ from Level import *
 
 class DistortionMarkProp(Prop):
     def __init__(self, owner):
-        Prop.__init__(self)
+        # Prop has no __init__
         self.name = "Distortion Mark"
-        self.asset = ['status', 'blind'] # existing asset
+        self.asset = ['tiles', 'items', 'animated', 'mana_orb']
         self.owner = owner
 
 class DistortionBuff(Buff):

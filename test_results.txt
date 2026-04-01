@@ -2,6 +2,17 @@ test_given_bolt_effect_when_collected_then_path_includes_intermediate_points (te
 test_given_burst_effect_when_collected_then_includes_points_within_radius (test_aoe_mechanics.TestAoEMechanics.test_given_burst_effect_when_collected_then_includes_points_within_radius) ... ok
 test_given_burst_with_wall_when_collected_then_excludes_wall_tile (test_aoe_mechanics.TestAoEMechanics.test_given_burst_with_wall_when_collected_then_excludes_wall_tile) ... ok
 test_given_cone_effect_when_collected_then_includes_points_within_sweep (test_aoe_mechanics.TestAoEMechanics.test_given_cone_effect_when_collected_then_includes_points_within_sweep) ... ok
+test_given_arena_chest_when_entered_then_grants_items_and_stays (test_arena.TestArena.test_given_arena_chest_when_entered_then_grants_items_and_stays) ... ok
+test_given_high_hp_dummy_when_damaged_then_regens_after_10_turns (test_arena.TestArena.test_given_high_hp_dummy_when_damaged_then_regens_after_10_turns) ... ok
+test_given_respawn_dummy_when_killed_then_respawns_after_one_turn (test_arena.TestArena.test_given_respawn_dummy_when_killed_then_respawns_after_one_turn) ... ok
+test_given_enemy_in_range_when_checking_can_cast_then_true (test_blade_dance.TestBladeDance.test_given_enemy_in_range_when_checking_can_cast_then_true) ... ok
+test_given_enemy_out_of_manhattan_range_when_checking_can_cast_then_false (test_blade_dance.TestBladeDance.test_given_enemy_out_of_manhattan_range_when_checking_can_cast_then_false) ... ok
+test_given_enemy_over_chasm_when_checking_can_cast_then_false (test_blade_dance.TestBladeDance.test_given_enemy_over_chasm_when_checking_can_cast_then_false) ... ok
+test_given_enemy_when_cast_blade_dance_then_dashes_behind_and_deals_damage (test_blade_dance.TestBladeDance.test_given_enemy_when_cast_blade_dance_then_dashes_behind_and_deals_damage) ... ok
+test_given_lethal_damage_when_cast_then_continues_turn (test_blade_dance.TestBladeDance.test_given_lethal_damage_when_cast_then_continues_turn) ... ok
+test_given_non_lethal_non_stun_when_cast_then_puts_on_cooldown (test_blade_dance.TestBladeDance.test_given_non_lethal_non_stun_when_cast_then_puts_on_cooldown) ... ok
+test_given_stacks_when_cast_then_deals_increased_damage_and_updates_tooltip (test_blade_dance.TestBladeDance.test_given_stacks_when_cast_then_deals_increased_damage_and_updates_tooltip) ... ok
+test_given_stunned_enemy_when_cast_then_deals_multiplied_damage_and_continues_turn (test_blade_dance.TestBladeDance.test_given_stunned_enemy_when_cast_then_deals_multiplied_damage_and_continues_turn) ... ok
 test_given_unit_with_buff_when_saved_and_loaded_then_buff_persists (test_buff_persistence.TestBuffPersistence.test_given_unit_with_buff_when_saved_and_loaded_then_buff_persists) ... ok
 test_game_on_loaded_robustness (test_bug_regressions.TestBugRegressions.test_game_on_loaded_robustness)
 2. Game.on_loaded robustness: Verify missing attributes are initialized. ... ok
@@ -25,10 +36,20 @@ test_given_monster_spawner_when_created_then_has_summon_spell (test_common_conte
 test_given_simple_melee_attack_when_cast_then_target_damaged (test_common_content.TestCommonContent.test_given_simple_melee_attack_when_cast_then_target_damaged) ... ok
 test_given_simple_melee_attack_with_trample_when_cast_then_target_moved (test_common_content.TestCommonContent.test_given_simple_melee_attack_with_trample_when_cast_then_target_moved) ... ok
 test_given_simple_ranged_attack_with_radius_when_cast_then_area_damaged (test_common_content.TestCommonContent.test_given_simple_ranged_attack_with_radius_when_cast_then_area_damaged) ... ok
-test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage (test_distortion.TestDistortion.test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage) ... FAIL
-test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates (test_distortion.TestDistortion.test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates) ... FAIL
+test_given_chasm_when_checking_can_cast_then_returns_false (test_distortion.TestDistortion.test_given_chasm_when_checking_can_cast_then_returns_false) ... ok
+test_given_diagonal_enemy_when_cast_distortion_then_deals_damage (test_distortion.TestDistortion.test_given_diagonal_enemy_when_cast_distortion_then_deals_damage) ... ok
+test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage (test_distortion.TestDistortion.test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage) ... ok
+test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates (test_distortion.TestDistortion.test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates) ... ok
 test_given_mark_active_when_duration_expires_then_mark_removed (test_distortion.TestDistortion.test_given_mark_active_when_duration_expires_then_mark_removed) ... FAIL
-test_given_mark_active_when_recast_then_returns_to_mark_and_consumes_no_charge (test_distortion.TestDistortion.test_given_mark_active_when_recast_then_returns_to_mark_and_consumes_no_charge) ... FAIL
+test_given_mark_active_when_recast_then_returns_to_mark_and_is_quick_cast (test_distortion.TestDistortion.test_given_mark_active_when_recast_then_returns_to_mark_and_is_quick_cast) ... ok
+test_given_mark_blocked_when_recast_then_returns_to_nearby_tile (test_distortion.TestDistortion.test_given_mark_blocked_when_recast_then_returns_to_nearby_tile) ... ok
+test_given_cooldown_active_then_no_proc (test_electrocute.TestElectrocute.test_given_cooldown_active_then_no_proc) ... ok
+test_given_three_damage_instances_in_one_turn_then_proc (test_electrocute.TestElectrocute.test_given_three_damage_instances_in_one_turn_then_proc) ... ok
+test_given_three_damage_instances_over_four_turns_then_no_proc (test_electrocute.TestElectrocute.test_given_three_damage_instances_over_four_turns_then_no_proc) ... ok
+test_given_three_damage_instances_over_three_turns_then_proc (test_electrocute.TestElectrocute.test_given_three_damage_instances_over_three_turns_then_proc) ... ok
+test_given_buff_active_when_los_broken_then_buff_removed (test_ethereal_chains.TestEtherealChains.test_given_buff_active_when_los_broken_then_buff_removed) ... ok
+test_given_buff_active_when_stays_in_los_for_two_turns_then_deals_big_damage_and_stuns (test_ethereal_chains.TestEtherealChains.test_given_buff_active_when_stays_in_los_for_two_turns_then_deals_big_damage_and_stuns) ... ok
+test_given_enemy_when_cast_ethereal_chains_then_deals_damage_and_applies_buff (test_ethereal_chains.TestEtherealChains.test_given_enemy_when_cast_ethereal_chains_then_deals_damage_and_applies_buff) ... ok
 test_given_event_handler_when_event_raised_then_entity_and_global_handlers_called (test_event_handlers.TestEventHandlers.test_given_event_handler_when_event_raised_then_entity_and_global_handlers_called) ... ok
 test_given_event_handler_when_state_captured_then_ui_handlers_excluded (test_event_handlers.TestEventHandlers.test_given_event_handler_when_state_captured_then_ui_handlers_excluded) ... ok
 test_given_enemies_in_radius_when_fireball_cast_then_all_enemies_take_damage (test_game_state.TestGameState.test_given_enemies_in_radius_when_fireball_cast_then_all_enemies_take_damage) ... ok
@@ -75,10 +96,16 @@ test_given_rect_exceeding_bounds_when_querying_then_clamps (test_level_grid.Test
 test_given_valid_rect_when_querying_then_returns_correct_count (test_level_grid.TestGetPointsInRect.test_given_valid_rect_when_querying_then_returns_correct_count) ... ok
 test_given_unit_out_of_range_when_querying_then_not_returned (test_level_grid.TestGetUnitsInBall.test_given_unit_out_of_range_when_querying_then_not_returned) ... ok
 test_given_units_in_range_when_querying_then_returns_them (test_level_grid.TestGetUnitsInBall.test_given_units_in_range_when_querying_then_returns_them) ... ok
+test_given_enemy_when_cast_mark_of_death_then_applies_buff (test_mark_of_death.TestMarkOfDeath.test_given_enemy_when_cast_mark_of_death_then_applies_buff) ... ok
+test_given_mark_active_when_takes_damage_then_stores_damage (test_mark_of_death.TestMarkOfDeath.test_given_mark_active_when_takes_damage_then_stores_damage) ... ok
+test_given_mark_expires_when_damage_stored_then_deals_forty_percent_damage (test_mark_of_death.TestMarkOfDeath.test_given_mark_expires_when_damage_stored_then_deals_forty_percent_damage) ... ok
 test_given_chasm_when_path_requested_then_flying_unit_can_pass_but_walking_unit_cannot (test_pathfinding.TestPathfinding.test_given_chasm_when_path_requested_then_flying_unit_can_pass_but_walking_unit_cannot) ... ok
 test_given_clear_level_when_path_requested_then_path_to_target_is_found (test_pathfinding.TestPathfinding.test_given_clear_level_when_path_requested_then_path_to_target_is_found) ... ok
 test_given_unit_blocking_path_when_path_requested_then_path_goes_around_unit (test_pathfinding.TestPathfinding.test_given_unit_blocking_path_when_path_requested_then_path_goes_around_unit) ... ok
 test_given_wall_obstacle_when_path_requested_then_path_goes_around_wall (test_pathfinding.TestPathfinding.test_given_wall_obstacle_when_path_requested_then_path_goes_around_wall) ... ok
+test_given_existing_stacks_when_cast_then_executes_faster (test_radiant_volley.TestRadiantVolley.test_given_existing_stacks_when_cast_then_executes_faster) ... ok
+test_given_high_hp_enemy_when_cast_then_deals_damage_and_adds_stacks (test_radiant_volley.TestRadiantVolley.test_given_high_hp_enemy_when_cast_then_deals_damage_and_adds_stacks) ... ok
+test_given_low_hp_enemy_when_cast_then_executes_mid_volley (test_radiant_volley.TestRadiantVolley.test_given_low_hp_enemy_when_cast_then_executes_mid_volley) ... ok
 test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are_preserved (test_save_load.TestSaveLoad.test_given_complex_game_state_when_game_saved_and_loaded_then_all_attributes_are_preserved) ... ok
 test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved (test_save_load.TestSaveLoad.test_given_game_state_when_game_saved_and_loaded_then_state_is_preserved) ... ok
 test_given_fireball_when_cast_then_area_damaged (test_spell_and_level_mechanics.TestSpellAndLevelMechanics.test_given_fireball_when_cast_then_area_damaged) ... ok
@@ -112,58 +139,14 @@ test_given_player_and_enemy_when_player_moves_to_enemy_then_move_disallowed (tes
 test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed (test_swap_mechanics.TestSwapMechanics.test_given_player_and_stationary_ally_when_player_moves_to_ally_then_move_disallowed) ... ok
 
 ======================================================================
-FAIL: test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage (test_distortion.TestDistortion.test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_distortion.py", line 46, in test_given_enemy_when_cast_distortion_then_dashes_and_deals_damage
-    list(self.spell.cast(1, 3))
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 66, in cast
-    self.caster.level.add_obj(prop, old_x, old_y)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 1252, in add_obj
-    assert(False) # Unknown obj type
-           ^^^^^
-AssertionError
-
-======================================================================
-FAIL: test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates (test_distortion.TestDistortion.test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_distortion.py", line 83, in test_given_enemy_with_sigil_when_hit_by_distortion_then_sigil_detonates
-    list(self.spell.cast(1, 3))
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 66, in cast
-    self.caster.level.add_obj(prop, old_x, old_y)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 1252, in add_obj
-    assert(False) # Unknown obj type
-           ^^^^^
-AssertionError
-
-======================================================================
 FAIL: test_given_mark_active_when_duration_expires_then_mark_removed (test_distortion.TestDistortion.test_given_mark_active_when_duration_expires_then_mark_removed)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_distortion.py", line 92, in test_given_mark_active_when_duration_expires_then_mark_removed
-    list(self.spell.cast(1, 3))
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 66, in cast
-    self.caster.level.add_obj(prop, old_x, old_y)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 1252, in add_obj
-    assert(False) # Unknown obj type
-           ^^^^^
-AssertionError
-
-======================================================================
-FAIL: test_given_mark_active_when_recast_then_returns_to_mark_and_consumes_no_charge (test_distortion.TestDistortion.test_given_mark_active_when_recast_then_returns_to_mark_and_consumes_no_charge)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_distortion.py", line 58, in test_given_mark_active_when_recast_then_returns_to_mark_and_consumes_no_charge
-    list(self.spell.cast(1, 3))
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\content\spells\DistortionSpell.py", line 66, in cast
-    self.caster.level.add_obj(prop, old_x, old_y)
-  File "C:\Games\Rift Wizard 2\RiftWizMod\src\engine\Level.py", line 1252, in add_obj
-    assert(False) # Unknown obj type
-           ^^^^^
-AssertionError
+  File "C:\Games\Rift Wizard 2\RiftWizMod\src\tests\test_distortion.py", line 116, in test_given_mark_active_when_duration_expires_then_mark_removed
+    self.assertFalse(any(p.name == "Distortion Mark" for p in self.level.props))
+AssertionError: True is not false
 
 ----------------------------------------------------------------------
-Ran 107 tests in 22.078s
+Ran 134 tests in 22.463s
 
-FAILED (failures=4)
+FAILED (failures=1)

@@ -102,7 +102,7 @@ class DistortionSpell(Spell):
             
             # Place mark prop and buff
             prop = DistortionMarkProp(self.caster)
-            self.caster.level.add_obj(prop, old_x, old_y)
+            self.caster.level.add_prop(prop, old_x, old_y)
             self.caster.apply_buff(DistortionBuff(old_x, old_y, prop), self.get_stat('duration'))
             spell_logger.debug("Distortion First Cast: Mark placed at (%d, %d)" % (old_x, old_y))
             

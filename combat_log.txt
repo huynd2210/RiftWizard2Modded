@@ -1641651,3 +1641651,684 @@ Level 0, Turn 1 begins.
 [Caster:enemy] uses Fireball
 Caster pays 10 HP to cast Fireball
 [Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Poison) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Dark) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Dark:Dark] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Dark:Dark] damage from Chromatic Sigil (Dark)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Dark) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Ice) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Poison) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Poison) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Arcane) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Arcane:Arcane] damage from Chromatic Sigil (Arcane)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Ice) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Arcane) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Holy:Holy] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Holy:Holy] damage from Chromatic Sigil (Holy)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+Level 1, Turn 1 begins.
+Level 1, Turn 1 begins.
+[Wizard:wizard] takes a step
+Level 1, Turn 2 begins.
+[Wizard:wizard] takes a step
+Level 1, Turn 3 begins.
+[Wizard:wizard] uses Mark of Death
+Mark of Death applied to [High_HP_Dummy:enemy] for [5_turns:duration]
+Level 1, Turn 4 begins.
+[Wizard:wizard] uses Chromatic Sigil
+[Wizard:wizard] deals [9_Arcane:Arcane] damage to [High_HP_Dummy:enemy] with Chromatic Sigil
+Chromatic Sigil (Ice) applied to [High_HP_Dummy:enemy] for [3_turns:duration]
+Level 1, Turn 5 begins.
+[Wizard:wizard] uses Distortion
+[Wizard:wizard] deals [15_Arcane:Arcane] damage to [High_HP_Dummy:enemy] with Distortion
+[High_HP_Dummy:enemy] takes [18_Ice:Ice] damage from Chromatic Sigil (Ice)
+Distortion Mark applied to [Wizard:wizard] for [4_turns:duration]
+[High_HP_Dummy:enemy] uses Melee Attack
+Level 1, Turn 6 begins.
+[Wizard:wizard] uses Distortion
+[Wizard:wizard] takes a step
+Level 1, Turn 7 begins.
+[Wizard:wizard] takes a step
+High HP Dummy's Mark of Death triggers for 16 damage!
+[High_HP_Dummy:enemy] takes [16_Physical:Physical] damage from Mark of Death
+Level 1, Turn 8 begins.
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Dark) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Ice) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Ice:Ice] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Ice:Ice] damage from Chromatic Sigil (Ice)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Poison) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Arcane) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Arcane) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Arcane:Arcane] damage from Chromatic Sigil (Arcane)
+Chromatic Sigil (Physical) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Fire:Fire] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball
+PersistenceBuff applied to [Wizard:wizard] for [0_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Lightning) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Holy) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Poison) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Dark) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Chromatic Sigil
+[Player:enemy] deals [9_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+Chromatic Sigil (Arcane) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Enemy:enemy] takes [18_Arcane:Arcane] damage from Chromatic Sigil (Arcane)
+[Player:enemy] deals [5_Arcane:Arcane] damage to [Enemy:enemy] with Chromatic Sigil
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [1_Physical:Physical] damage from Melee Attack
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Unnamed:enemy] takes [10_Physical:Physical] damage from Physical Ball
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Diagonal_Goblin:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+Chromatic Sigil (Fire) applied to [Enemy:enemy] for [3_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+[Enemy:enemy] takes [18_Fire:Fire] damage from Chromatic Sigil (Fire)
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [15_Arcane:Arcane] damage to [Enemy:enemy] with Distortion
+Distortion Mark applied to [Player:enemy] for [4_turns:duration]
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [1_Physical:Physical] damage to [Enemy:enemy] with Unnamed spell
+[Player:enemy] deals [20_Lightning:Lightning] damage to [Enemy:enemy] with Electrocute
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The tether of Enemy was broken!
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+The Ethereal Chains of Enemy have fully bound!
+[Player:enemy] deals [20_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Stunned applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Arcane:Arcane] damage to [Enemy:enemy] with Ethereal Chains
+Ethereal Chains applied to [Enemy:enemy] for [2_turns:duration]
+[Player:wizard] uses Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Player:wizard] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Wizard:wizard] stands still
+Level 0, Turn 1 begins.
+[Wizard:wizard] stands still
+[Unnamed:enemy] uses Melee Attack
+[Unnamed:enemy] deals [5_Physical:Physical] damage to [Player:wizard] with Melee Attack
+[Player:wizard] deals [5_Physical:Physical] damage to [Unnamed:enemy] with Melee Attack
+[Summoned_Wolf:ally] deals [5_Physical:Physical] damage to [Goblin:enemy] with Melee Attack
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Healing Potion
+[TestUnit:enemy] heals [TestUnit:enemy] for [50:heal] with Healing Potion
+Level 0, Turn 1 begins.
+[TestUnit:enemy] uses Teleporter
+Level 0, Turn 1 begins.
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [10_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+[Player:enemy] deals [20_Fire:Fire] damage to [Enemy:enemy] with Mark of Death
+Mark of Death applied to [Enemy:enemy] for [5_turns:duration]
+[Player:enemy] deals [50_Physical:Physical] damage to [Enemy:enemy] with Mark of Death
+Enemy's Mark of Death triggers for 20 damage!
+[Enemy:enemy] takes [20_Physical:Physical] damage from Mark of Death
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+Radiance applied to [Enemy:enemy] for [0_turns:duration]
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Player:enemy] deals [1_Holy:Holy] damage to [Enemy:enemy] with Radiant Volley
+[Caster:enemy] deals [1_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Unnamed:enemy] with Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+[Caster:enemy] uses Fireball
+Caster pays 10 HP to cast Fireball
+[Caster:enemy] deals [9_Fire:Fire] damage to [Target:enemy] with Fireball

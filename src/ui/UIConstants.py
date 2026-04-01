@@ -184,7 +184,8 @@ TITLE_SELECTION_BESTIARY = 4
 TITLE_SELECTION_HISTORY = 5
 TITLE_SELECTION_DISCORD = 6
 TITLE_SELECTION_MOD = 7
-TITLE_SELECTION_EXIT = 8
+TITLE_SELECTION_ARENA = 8
+TITLE_SELECTION_EXIT = 9
 TITLE_SELECTION_MAX = TITLE_SELECTION_EXIT
 
 OPTION_HELP = 0
@@ -233,6 +234,12 @@ tooltip_colors['ally'] = Tags.Conjuration.color
 tooltip_colors['hp_cost'] = Tags.Blood.color
 tooltip_colors['charge'] = COLOR_CHARGES
 tooltip_colors['charges'] = COLOR_CHARGES
+
+tooltip_colors['radiance'] = Tags.Holy.color
+tooltip_colors['chromatic sigil'] = Tags.Arcane.color
+tooltip_colors['blade dance'] = Tags.Physical.color
+tooltip_colors['ethereal chains'] = Tags.Arcane.color
+tooltip_colors['mark of death'] = Tags.Dark.color
 
 tt_attrs = [
 	'damage',

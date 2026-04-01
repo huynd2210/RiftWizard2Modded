@@ -4504,6 +4504,7 @@ class PyGameView(object):
 		opts.extend([(TITLE_SELECTION_OPTIONS, "OPTIONS"),
 					 (TITLE_SELECTION_BESTIARY, "BESTIARY"),
 					 (TITLE_SELECTION_HISTORY, "RUN HISTORY"),
+					 (TITLE_SELECTION_ARENA, "TESTING ARENA"),
 					 (TITLE_SELECTION_DISCORD, "DISCORD"),
 					 (TITLE_SELECTION_MOD, "MOD"),
 					 (TITLE_SELECTION_EXIT, "QUIT")])
@@ -4685,6 +4686,8 @@ class PyGameView(object):
 		if selection == TITLE_SELECTION_HISTORY:
 			self.state = STATE_RUN_HISTORY
 			self.history_page = 0
+		if selection == TITLE_SELECTION_ARENA:
+			self.setup_arena()
 		if selection == TITLE_SELECTION_MOD:
 			self.state = STATE_MESSAGE
 			self.message = "successs"
@@ -5376,6 +5379,42 @@ class PyGameView(object):
 
 		SteamAdapter.set_presence_menu()
 
+
+	def setup_arena(self):
+		self.game = Game(generate_level=False)
+		self.game.p1.xp = 999
+		
+		# Create 15x15 empty arena
+		level = Level(15, 15)
+		level.tileset = 'stone'
+		self.game.cur_level = level
+		
+		# Fill with floor
+		for x in range(15):
+			for y in range(15):
+				level.make_floor(x, y)
+		
+		# Spawn player at center
+		level.start_pos = Point(7, 7)
+		level.spawn_player(self.game.p1)
+		
+		# Import arena content
+		from Arena import ArenaDummyHighHP, ArenaDummyRespawn, ArenaChest
+		
+		# Spawn Dummies
+		dummy1 = ArenaDummyHighHP()
+		level.add_obj(dummy1, 10, 7)
+		
+		dummy2 = ArenaDummyRespawn()
+		level.add_obj(dummy2, 10, 10)
+		
+		# Spawn Chest
+		chest = ArenaChest()
+		level.add_prop(chest, 5, 7)
+		
+		level.setup_logging(logdir=self.game.logdir, level_num=self.game.level_num)
+		self.state = STATE_LEVEL
+		self.play_battle_music()
 
 	def open_options(self):
 		self.play_sound("menu_confirm")
